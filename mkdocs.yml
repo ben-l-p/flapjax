@@ -87,6 +87,7 @@ nav:
       - Aeroelastic:
           - Simple HALE gust response: tutorials/simple_hale_gust.ipynb
           - Simple HALE single-case gust response: tutorials/simple_hale_single_gust.ipynb
+          - Simple HALE gust load sensitivity: tutorials/simple_hale_gust_sensitivity.ipynb
           - Simple HALE hinged wingtip gust response: tutorials/simple_hale_hinged_gust.ipynb
           - Cantilever wing adjoint: tutorials/cantilever_wing_adjoint.ipynb
           - Cantilever wing polar corrections: tutorials/cantilever_wing_polar_correction.ipynb

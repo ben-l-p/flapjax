@@ -27,7 +27,7 @@ from flapjax.utils.utils import index_to_arr, make_pytree
 @dataclass(frozen=True)
 class OptionalJacobians:
     d_f_ext_dead_d_n: bool = True  # stiffness from dead loads
-    d_f_grav_d_n: bool = True  # stiffness from gravitational loads
+    d_f_grav_d_n: bool = False  # stiffness from gravitational loads
     d_f_gyr_d_q_dot: bool = (
         False  # derivative of gyroscopic forces with respect to Q_dot
     )
@@ -62,33 +62,33 @@ class StructureCase:
     )
 
     def __init__(
-        self,
-        hg: Array,
-        conn: tuple[tuple[int, int], ...],
-        o0: Array,
-        d: Array,
-        eps: Array,
-        varphi: Array,
-        f_ext_follower: Array | None,
-        f_ext_dead: Array | None,
-        f_ext_aero: Array | None,
-        f_grav: Array | None,
-        f_int: Array,
-        f_elem: Array,
-        f_res: Array,
-        t: Array,
-        thrust: dict[str, Array],
-        thrust_nodes: tuple[tuple[str, int], ...],
-        thrust_direction: tuple[tuple[str, tuple[float, float, float]], ...],
-        prescribed_dofs: tuple[int, ...] | Array,
-        v: Array | None = None,
-        v_dot: Array | None = None,
-        a: Array | None = None,
-        f_iner_gyr: Array | None = None,
-        i_ts: int | None = None,
-        local: bool = True,
-        constraint_data: dict[str, dict[str, Array]] | None = None,
-        hinge_conn: tuple[tuple[int, int], ...] = (),
+            self,
+            hg: Array,
+            conn: tuple[tuple[int, int], ...],
+            o0: Array,
+            d: Array,
+            eps: Array,
+            varphi: Array,
+            f_ext_follower: Array | None,
+            f_ext_dead: Array | None,
+            f_ext_aero: Array | None,
+            f_grav: Array | None,
+            f_int: Array,
+            f_elem: Array,
+            f_res: Array,
+            t: Array,
+            thrust: dict[str, Array],
+            thrust_nodes: tuple[tuple[str, int], ...],
+            thrust_direction: tuple[tuple[str, tuple[float, float, float]], ...],
+            prescribed_dofs: tuple[int, ...] | Array,
+            v: Array | None = None,
+            v_dot: Array | None = None,
+            a: Array | None = None,
+            f_iner_gyr: Array | None = None,
+            i_ts: int | None = None,
+            local: bool = True,
+            constraint_data: dict[str, dict[str, Array]] | None = None,
+            hinge_conn: tuple[tuple[int, int], ...] = (),
     ):
         self.hg: Array = hg
         self.conn: tuple[tuple[int, int], ...] = conn
@@ -205,13 +205,16 @@ class StructureCase:
         return self.hg.shape[0]
 
     @overload
-    def to_dynamic(self) -> StructureCase: ...
+    def to_dynamic(self) -> StructureCase:
+        ...
 
     @overload
-    def to_dynamic(self, t: None) -> StructureCase: ...
+    def to_dynamic(self, t: None) -> StructureCase:
+        ...
 
     @overload
-    def to_dynamic(self, t: Array) -> StructureCase: ...
+    def to_dynamic(self, t: Array) -> StructureCase:
+        ...
 
     def to_dynamic(self, t: Array | None = None) -> StructureCase:
         """Convert static structure results to a dynamic snapshot (``t=None``) or
@@ -377,12 +380,12 @@ class StructureCase:
 
     @classmethod
     def initialise(
-        cls,
-        initial_snapshot: StructureCase,
-        t: Array,
-        use_f_ext_follower: bool,
-        use_f_ext_dead: bool,
-        use_f_ext_aero: bool,
+            cls,
+            initial_snapshot: StructureCase,
+            t: Array,
+            use_f_ext_follower: bool,
+            use_f_ext_dead: bool,
+            use_f_ext_aero: bool,
     ) -> StructureCase:
         r"""
         Initialise a batched dynamic Structure from a single dynamic snapshot.
@@ -509,23 +512,25 @@ class StructureCase:
         self._transform(rmat=rmat_t)
 
     @overload
-    def plot(self, directory: os.PathLike | str, n_interp: int = 0) -> Path: ...
+    def plot(self, directory: os.PathLike | str, n_interp: int = 0) -> Path:
+        ...
 
     @overload
     def plot(
-        self,
-        directory: os.PathLike | str,
-        n_interp: int = 0,
-        *,
-        index: slice | Sequence[int] | int | Array | None = None,
-    ) -> Path: ...
+            self,
+            directory: os.PathLike | str,
+            n_interp: int = 0,
+            *,
+            index: slice | Sequence[int] | int | Array | None = None,
+    ) -> Path:
+        ...
 
     def plot(
-        self,
-        directory: os.PathLike | str,
-        n_interp: int = 0,
-        *,
-        index: slice | Sequence[int] | int | Array | None = None,
+            self,
+            directory: os.PathLike | str,
+            n_interp: int = 0,
+            *,
+            index: slice | Sequence[int] | int | Array | None = None,
     ) -> Path:
         r"""
         Plot beam results to VTK/VTU files in the specified directory. For a
@@ -612,7 +617,7 @@ class StructureCase:
         )
 
     def _plot_arrays(
-        self,
+            self,
     ) -> tuple[
         dict[str, Array | None],
         dict[str, Array | None],
@@ -713,12 +718,12 @@ class StructureMinimalStates:
     _static: ClassVar[tuple[str, ...]] = ()
 
     def __init__(
-        self,
-        varphi: Array | None,
-        v: Array,
-        v_dot: Array,
-        a: Array,
-        f_ext_aero: Array | None = None,
+            self,
+            varphi: Array | None,
+            v: Array,
+            v_dot: Array,
+            a: Array,
+            f_ext_aero: Array | None = None,
     ):
         self._varphi: Array | None = varphi
         self.v: Array = v

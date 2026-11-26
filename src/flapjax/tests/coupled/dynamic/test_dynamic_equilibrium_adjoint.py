@@ -15,8 +15,8 @@ from flapjax.utils.data_structures import ConvergenceSettings
 class TestDynamicEquilibriumAdjoint:
     @staticmethod
     def _run(
-        matrix_free: bool,
-        plot=False,
+            matrix_free: bool,
+            plot=False,
     ):
         m = 2
         n = 4
@@ -43,9 +43,9 @@ class TestDynamicEquilibriumAdjoint:
             return states.structure.f_elem[0, 3]
 
         def dynamic_objective(
-            states: AeroelasticFullStates,
-            dv: AeroelasticDesignVariables,
-            i_ts: int | Array | None,
+                states: AeroelasticFullStates,
+                dv: AeroelasticDesignVariables,
+                i_ts: int | Array | None,
         ) -> Array:
             return static_objective(states, dv, i_ts=i_ts) / n_tstep
 
@@ -84,7 +84,7 @@ class TestDynamicEquilibriumAdjoint:
             aero=AeroGradsToCompute(flowfield=True),
         )
 
-        static_grad, static_adj = wing.static_adjoint(
+        static_grad, _ = wing.static_adjoint(
             case=static_sol,
             objective=static_objective,
             grads_to_compute=grads_to_compute,
@@ -94,19 +94,18 @@ class TestDynamicEquilibriumAdjoint:
             case=dynamic_sol,
             objective=dynamic_objective,
             matrix_free=matrix_free,
-            p_varphi_p_x=-static_adj,
             approx_grads=False,
             grads_to_compute=grads_to_compute,
             gmres_precond=matrix_free,
         )
 
         assert (
-            dynamic_grad.aero.flowfield is not None
-            and static_grad.aero.flowfield is not None
-            and dynamic_grad.aero.flowfield is not None
-            and dynamic_grad.structure.m_cs is not None
-            and dynamic_grad.structure.k_cs is not None
-            and static_grad.structure.k_cs is not None
+                dynamic_grad.aero.flowfield is not None
+                and static_grad.aero.flowfield is not None
+                and dynamic_grad.aero.flowfield is not None
+                and dynamic_grad.structure.m_cs is not None
+                and dynamic_grad.structure.k_cs is not None
+                and static_grad.structure.k_cs is not None
         )
 
         assert jnp.allclose(

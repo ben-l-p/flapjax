@@ -171,23 +171,23 @@ class BaseBeamStructure:
         self._time_integrator = value
 
     def __init__(
-        self,
-        num_nodes: int,
-        connectivity: Array,
-        y_vector: Array,
-        k_cs_index: Array | None = None,
-        m_cs_index: Array | None = None,
-        m_lumped_index: Array | None = None,
-        gravity: Array | Sequence[float] | None = None,
-        thrust_nodes: dict[str, int] | None = None,
-        thrust_direction: dict[str, Array] | None = None,
-        optional_jacobians: OptionalJacobians | None = None,
-        relaxation_factor: float = 1.0,
-        spectral_radius: float = 0.9,
-        alpha_m: float = 0.0,
-        beta_k: float = 0.0,
-        struct_convergence_settings: ConvergenceSettings = DEFAULT_STRUCT_CONVERGENCE_SETTINGS,
-        constraints: (dict[str, SoftConstraint | HardConstraint] | None) = None,
+            self,
+            num_nodes: int,
+            connectivity: Array,
+            y_vector: Array,
+            k_cs_index: Array | None = None,
+            m_cs_index: Array | None = None,
+            m_lumped_index: Array | None = None,
+            gravity: Array | Sequence[float] | None = None,
+            thrust_nodes: dict[str, int] | None = None,
+            thrust_direction: dict[str, Array] | None = None,
+            optional_jacobians: OptionalJacobians | None = None,
+            relaxation_factor: float = 1.0,
+            spectral_radius: float = 0.9,
+            alpha_m: float = 0.0,
+            beta_k: float = 0.0,
+            struct_convergence_settings: ConvergenceSettings = DEFAULT_STRUCT_CONVERGENCE_SETTINGS,
+            constraints: (dict[str, SoftConstraint | HardConstraint] | None) = None,
     ) -> None:
         r"""
         Initialise BaseBeamStructure class with all non-design parameters.
@@ -386,15 +386,15 @@ class BaseBeamStructure:
         self.constraints: dict[str, SoftConstraint | HardConstraint] = named_constraints
 
     def set_design_variables(
-        self,
-        coords: Array,
-        k_cs: Array,
-        m_cs: Array | None,
-        m_lumped: Array | None = None,
-        orientation_euler: Array | None = None,
-        thrust_reference: dict[str, Array | float] | None = None,
-        *,
-        remove_checks: bool = False,
+            self,
+            coords: Array,
+            k_cs: Array,
+            m_cs: Array | None,
+            m_lumped: Array | None = None,
+            orientation_euler: Array | None = None,
+            thrust_reference: dict[str, Array | float] | None = None,
+            *,
+            remove_checks: bool = False,
     ) -> None:
         r"""
         Set design variables and compute initial configuration dependent quantities.
@@ -426,7 +426,7 @@ class BaseBeamStructure:
 
         # coordinates — auto-extend for nodes created by multibody constraints
         if self._auto_node_sources and coords.shape[0] == self.n_nodes - len(
-            self._auto_node_sources
+                self._auto_node_sources
         ):
             coords = jnp.concatenate(
                 [coords, coords[jnp.array(self._auto_node_sources)]],
@@ -442,8 +442,8 @@ class BaseBeamStructure:
         check_arr_shape(k_cs, (None, 6, 6), "k_cs")
 
         if (
-            not remove_checks
-            and k_cs.shape[0] != jnp.unique_values(jnp.array(self.k_cs_index)).size
+                not remove_checks
+                and k_cs.shape[0] != jnp.unique_values(jnp.array(self.k_cs_index)).size
         ):
             warn(
                 "Redundant values in k_cs which are not used for solution due to no corresponding entry in k_cs_index."
@@ -465,9 +465,9 @@ class BaseBeamStructure:
         check_arr_shape(m_cs_, (None, 6, 6), "m_cs")
 
         if (
-            not remove_checks
-            and m_cs_.shape[0] != jnp.unique_values(jnp.array(self.m_cs_index)).size
-            and m_cs is not None
+                not remove_checks
+                and m_cs_.shape[0] != jnp.unique_values(jnp.array(self.m_cs_index)).size
+                and m_cs is not None
         ):
             warn(
                 "Redundant values in m_cs which are not used for solution due to no corresponding entry in "
@@ -507,8 +507,8 @@ class BaseBeamStructure:
 
         # ensure out-of-plane vector and beam vector are not collinear
         if not remove_checks and jnp.any(
-            jnp.linalg.norm(jnp.cross(dx, self.y_vector_reference_arr, 1, 1), axis=-1)
-            < 1e-6
+                jnp.linalg.norm(jnp.cross(dx, self.y_vector_reference_arr, 1, 1), axis=-1)
+                < 1e-6
         ):
             raise ValueError(
                 "y_vector is collinear with beam element direction for at least one element. "
@@ -552,10 +552,10 @@ class BaseBeamStructure:
             con.resolve_hg_ref(self.hg0)
 
     def get_design_variables(
-        self,
-        struct_case: StructureCase,
-        thrust_t: dict[str, Array],
-        grads_to_compute: StructureGradsToCompute | None,
+            self,
+            struct_case: StructureCase,
+            thrust_t: dict[str, Array],
+            grads_to_compute: StructureGradsToCompute | None,
     ) -> StructureDesignVariables:
         r"""
         Obtain the design variables for the structural problem. As the external forcing is defined for each solve, the
@@ -609,12 +609,12 @@ class BaseBeamStructure:
             )
 
     def reference_configuration(
-        self,
-        prescribed_dofs: Sequence[int] | Array | slice | int = (),
-        use_f_ext_follower: bool = True,
-        use_f_ext_dead: bool = True,
-        use_f_aero: bool = True,
-        use_f_grav: bool = True,
+            self,
+            prescribed_dofs: Sequence[int] | Array | slice | int = (),
+            use_f_ext_follower: bool = True,
+            use_f_ext_dead: bool = True,
+            use_f_aero: bool = True,
+            use_f_grav: bool = True,
     ) -> StructureCase:
         r"""
         Get the reference configuration of the structure.
@@ -747,13 +747,13 @@ class BaseBeamStructure:
         assert self.m_lumped_index is not None
 
         idx = (
-            jnp.array(self.m_lumped_index)[:, None] * 6 + jnp.arange(6)[None, :]
+                jnp.array(self.m_lumped_index)[:, None] * 6 + jnp.arange(6)[None, :]
         ).ravel()  # (n_lump * 6,)
 
         return vec.at[idx].add(lumped_vec)
 
     def _make_load_steps_f(
-        self, f: Array | None, weighting: Array, apply_alpha_weighting: bool
+            self, f: Array | None, weighting: Array, apply_alpha_weighting: bool
     ) -> Array | None:
         r"""
         This also includes the effect of the time integrator
@@ -781,9 +781,9 @@ class BaseBeamStructure:
 
     @staticmethod
     def make_f_ext_dead_tot(
-        f_ext_dead: Array | None,
-        f_ext_aero: Array | None,
-        i_load_step: int | None,
+            f_ext_dead: Array | None,
+            f_ext_aero: Array | None,
+            i_load_step: int | None,
     ) -> Array | None:
         idx = (i_load_step, ...) if i_load_step is not None else (...,)
 
@@ -798,10 +798,10 @@ class BaseBeamStructure:
             return f_ext_dead[idx] + f_ext_aero[idx]
 
     def make_k_t(
-        self,
-        d: Array,
-        p_d: Array,
-        eps: Array,
+            self,
+            d: Array,
+            p_d: Array,
+            eps: Array,
     ) -> Array:
         r"""
         Assemble tangent stiffness matrix as a function of the element relative configuration vectors
@@ -845,20 +845,29 @@ class BaseBeamStructure:
 
         return k_t
 
-    def _make_k_t_grav(self, d: Array, p_d: Array, rmat: Array, m_t: Array) -> Array:
+    def _make_k_t_grav(
+            self,
+            d: Array,
+            p_d: Array,
+            rmat: Array,
+            m_t: Array,
+            gravity_scale: Array | float = 1.0,
+    ) -> Array:
         r"""
         Compute the contribution to the stiffness matrix from gravity forces.
         :param d: Element relative configuration, ``(n_elem, 6)``
         :param p_d: P(d) operator, ``(n_elem, 6, 12)``
         :param rmat: Nodal rotation matrices, ``(n_node, 3, 3)``
         :param m_t: Disassembled system mass matrix, ``(n_elem, 12, 12)``
+        :param gravity_scale: Scaling factor applied to the gravity vector for load stepping.
         :return: Stiffness matrix contribution from gravity forces, ``(n_elem, 12, 12)``
         """
+        gravity_vec = jnp.array(self.gravity_vec) * gravity_scale
 
         # perturbations in mass matrix integration
         g_ab = jnp.zeros(12)
-        g_ab = g_ab.at[:3].set(jnp.array(self.gravity_vec))
-        g_ab = g_ab.at[6:9].set(jnp.array(self.gravity_vec))
+        g_ab = g_ab.at[:3].set(gravity_vec)
+        g_ab = g_ab.at[6:9].set(gravity_vec)
         p_d_g = jnp.einsum("ijk,k->ij", p_d, g_ab)  # (n_elem, 6)
 
         # computes dm/dd @ p @ g_ab
@@ -876,7 +885,7 @@ class BaseBeamStructure:
 
         # perturbations in gravity direction, (n_nodes, 3, 3)
         d_g_d_omega = vmap(vec_to_skew, 0, 0)(
-            jnp.einsum("ikj,k->ij", rmat, jnp.array(self.gravity_vec))
+            jnp.einsum("ikj,k->ij", rmat, gravity_vec)
         )
 
         # adding terms of (n_elem, 12, 3)
@@ -897,33 +906,37 @@ class BaseBeamStructure:
 
         return d_mg
 
-    def _make_k_t_grav_lumped(self, rmat: Array) -> Array:
+    def _make_k_t_grav_lumped(
+            self, rmat: Array, gravity_scale: Array | float = 1.0
+    ) -> Array:
         r"""
         Compute the contribution to the stiffness matrix from gravity forces for the lumped masses.
         :param rmat: Nodal rotation matrices, ``(n_node, 3, 3)``
+        :param gravity_scale: Scaling factor applied to the gravity vector for load stepping.
         :return: Stiffness contribution from gravity forces for lumped masses, ``(n_lumped, 6, 6)``
         """
+        gravity_vec = jnp.array(self.gravity_vec) * gravity_scale
+
         # (n_lumped, 3, 3)
         d_g_d_omega = vmap(vec_to_skew, 0, 0)(
-            jnp.einsum(
-                "ikj,k->ij", rmat[self.m_lumped_index, ...], jnp.array(self.gravity_vec)
-            )
+            jnp.einsum("ikj,k->ij", rmat[self.m_lumped_index, ...], gravity_vec)
         )
 
         return (
             jnp.zeros_like(self.m_lumped)
             .at[:, :, 3:]
-            .set(jnp.einsum("ijk,ikl->ijl", self.m_lumped[:, :, 3:], d_g_d_omega))
+            .set(jnp.einsum("ijk,ikl->ijl", self.m_lumped[:, :, :3], d_g_d_omega))
         )
 
     def make_k_t_full(
-        self,
-        d: Array,
-        p_d: Array,
-        eps: Array,
-        f_ext_dead: Array | None,
-        rmat: Array,
-        m_t: Array | None,
+            self,
+            d: Array,
+            p_d: Array,
+            eps: Array,
+            f_ext_dead: Array | None,
+            rmat: Array,
+            m_t: Array | None,
+            gravity_scale: Array | float = 1.0,
     ) -> Array:
         r"""
         Compute the full tangent stiffness matrix, with contributions from stiffness, dead forces and gravity.
@@ -933,6 +946,7 @@ class BaseBeamStructure:
         :param f_ext_dead: External dead forces in global reference, ``(n_node, 6)``.
         :param rmat: Nodal rotation matrices, ``(n_node, 3, 3)``.
         :param m_t: Disassembled system mass matrix, ``(n_elem, 12, 12)``.
+        :param gravity_scale: Scaling factor applied to the gravity vector.
         :return: Tangent stiffness matrix with all contributions, ``(n_dof, n_dof)``.
         """
 
@@ -944,17 +958,19 @@ class BaseBeamStructure:
             if m_t is None:
                 raise ValueError("m_t needs to be provided")
             k_t += self.assemble_matrix_from_entries(
-                self._make_k_t_grav(d, p_d, rmat, m_t)
+                self._make_k_t_grav(d, p_d, rmat, m_t, gravity_scale=gravity_scale)
             )
             if self.use_lumped_mass:
-                k_t_lumped = self._make_k_t_grav_lumped(rmat)
+                k_t_lumped = self._make_k_t_grav_lumped(
+                    rmat, gravity_scale=gravity_scale
+                )
                 k_t = self.add_lumped_contributions_to_arr(
                     arr=k_t, lumped_arr=k_t_lumped
                 )
         return k_t
 
     def make_m_t(
-        self, d: Array, int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER
+            self, d: Array, int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER
     ) -> Array:
         r"""
         Assemble tangent mass matrix as a function of the element relative configuration vectors. This does not include
@@ -968,9 +984,9 @@ class BaseBeamStructure:
         )
 
     def make_nodal_m_k(
-        self,
-        case: StructureCase,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            self,
+            case: StructureCase,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
     ) -> tuple[Array, Array]:
         r"""
         Create the global mass and stiffness matrices for a given static structure case. These can be used for modal
@@ -1048,11 +1064,11 @@ class BaseBeamStructure:
         return m_modal, k_modal
 
     def make_modal_m_k(
-        self,
-        case: StructureCase,
-        n_modes: int,
-        remove_complex_conjugate: bool = True,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            self,
+            case: StructureCase,
+            n_modes: int,
+            remove_complex_conjugate: bool = True,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
     ) -> tuple[Array, Array, Array]:
         *_, modes, m_nodal, k_nodal = self.base_modal(
             case=case,
@@ -1068,20 +1084,20 @@ class BaseBeamStructure:
         return m_modal, k_modal, modes
 
     def modal(
-        self,
-        case: StructureCase,
-        remove_complex_conjugate: bool = True,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-        n_modes: int = 20,
-        freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
-        damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
-        vtu_directory: str | os.PathLike = "./modal",
-        n_plot_vtu: int | None = None,
-        aero: UVLM | None = None,
-        n_phase: int = 8,
-        n_interp: int = 0,
-        max_disp: float = 0.2,
-        max_ang: float = 0.2,
+            self,
+            case: StructureCase,
+            remove_complex_conjugate: bool = True,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            n_modes: int = 20,
+            freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
+            damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
+            vtu_directory: str | os.PathLike = "./modal",
+            n_plot_vtu: int | None = None,
+            aero: UVLM | None = None,
+            n_phase: int = 8,
+            n_interp: int = 0,
+            max_disp: float = 0.2,
+            max_ang: float = 0.2,
     ) -> tuple[Array, Array, Array]:
         r"""
         Perform modal analysis on the structure.
@@ -1139,12 +1155,12 @@ class BaseBeamStructure:
 
     @staticmethod
     def _base_modal_symmetric(
-        m_nodal: Array,
-        k_nodal: Array,
-        freq_range: tuple[float | Array, float | Array],
-        damp_range: tuple[float | Array, float | Array],
-        alpha_m: float | Array = 0.0,
-        beta_k: float | Array = 0.0,
+            m_nodal: Array,
+            k_nodal: Array,
+            freq_range: tuple[float | Array, float | Array],
+            damp_range: tuple[float | Array, float | Array],
+            alpha_m: float | Array = 0.0,
+            beta_k: float | Array = 0.0,
     ) -> tuple[Array, Array, Array]:
         # Cholesky-transformed symmetric eigenproblem: K phi = omega^2 M phi
         # ensure symmetry
@@ -1178,21 +1194,21 @@ class BaseBeamStructure:
 
         # eigh returns ascending eigenvalues, so frequency ordering is implicit
         in_range = (
-            (freq_hz >= freq_range[0])
-            & (freq_hz <= freq_range[1])
-            & (damping >= damp_range[0])
-            & (damping <= damp_range[1])
+                (freq_hz >= freq_range[0])
+                & (freq_hz <= freq_range[1])
+                & (damping >= damp_range[0])
+                & (damping <= damp_range[1])
         )
         idx = jnp.argsort(~in_range, stable=True)
         return freq_hz[idx], damping[idx], modes[:, idx]
 
     @staticmethod
     def _base_modal_nonsymmetric(
-        m_nodal: Array,
-        k_nodal: Array,
-        freq_range: tuple[float | Array, float | Array],
-        damp_range: tuple[float | Array, float | Array],
-        remove_complex_conjugate: bool,
+            m_nodal: Array,
+            k_nodal: Array,
+            freq_range: tuple[float | Array, float | Array],
+            damp_range: tuple[float | Array, float | Array],
+            remove_complex_conjugate: bool,
     ) -> tuple[Array, Array, Array]:
         # non-symmetric fallback for follower-load-deformed references
         m_inv_k = jnp.linalg.solve(m_nodal, k_nodal)
@@ -1215,10 +1231,10 @@ class BaseBeamStructure:
         ordered_freq = freq_hz[idx]
         out_damping = damping[idx]
         in_range = (
-            (ordered_freq >= freq_range[0])
-            & (ordered_freq <= freq_range[1])
-            & (out_damping >= damp_range[0])
-            & (out_damping <= damp_range[1])
+                (ordered_freq >= freq_range[0])
+                & (ordered_freq <= freq_range[1])
+                & (out_damping >= damp_range[0])
+                & (out_damping <= damp_range[1])
         )
         range_idx = jnp.argsort(~in_range, stable=True)
         idx = idx[range_idx]
@@ -1231,13 +1247,13 @@ class BaseBeamStructure:
         return ordered_freq, out_damping, out_modes
 
     def base_modal(
-        self,
-        case: StructureCase,
-        remove_complex_conjugate: bool,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-        n_modes: int = 20,
-        freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
-        damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
+            self,
+            case: StructureCase,
+            remove_complex_conjugate: bool,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            n_modes: int = 20,
+            freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
+            damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
     ) -> tuple[Array, Array, Array, Array, Array]:
         m_nodal, k_nodal = self.make_nodal_m_k(case=case, int_order=int_order)
 
@@ -1293,13 +1309,13 @@ class BaseBeamStructure:
         )
 
     def linearise(
-        self,
-        reference: StructureCase,
-        dt: float,
-        n_modes: int | None = None,
-        modal_inputs: bool = False,
-        modal_outputs: bool = False,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            self,
+            reference: StructureCase,
+            dt: float,
+            n_modes: int | None = None,
+            modal_inputs: bool = False,
+            modal_outputs: bool = False,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
     ) -> LinearBeam:
         r"""
         Linearise the beam about a given static structure case. This creates a LinearBeam object which can be used for
@@ -1323,11 +1339,11 @@ class BaseBeamStructure:
         )
 
     def _make_c_t(
-        self,
-        d: Array,
-        d_dot: Array,
-        v: Array,
-        int_order: Literal[1, 2, 3] = BASE_LEGENDRE_ORDER,
+            self,
+            d: Array,
+            d_dot: Array,
+            v: Array,
+            int_order: Literal[1, 2, 3] = BASE_LEGENDRE_ORDER,
     ) -> tuple[Array, Array]:
         r"""
         Assemble tangent gyroscopic matrix. This does not include the lumped mass contribution.
@@ -1375,13 +1391,13 @@ class BaseBeamStructure:
         return c_t_l[:, 0, :, :], c_t_l[:, 1, :, :]
 
     def _make_sys_matrix(
-        self,
-        m_t: Array,
-        c_t: Array,
-        c_t_lumped: Array | None,
-        k_t: Array,
-        t_n: Array,
-        ti: TimeIntegrator,
+            self,
+            m_t: Array,
+            c_t: Array,
+            c_t_lumped: Array | None,
+            k_t: Array,
+            t_n: Array,
+            ti: TimeIntegrator,
     ) -> Array:
         r"""
         Create the system matrix for the static or dynamic analysis.
@@ -1400,10 +1416,10 @@ class BaseBeamStructure:
         ).reshape(self.n_dof, self.n_dof)  # (n_dof, n_dof)
 
         mat = (
-            self.assemble_matrix_from_entries(
-                m_t * ti.beta_prime + c_t * ti.gamma_prime
-            )
-        ) + k_t_tan_n
+                  self.assemble_matrix_from_entries(
+                      m_t * ti.beta_prime + c_t * ti.gamma_prime
+                  )
+              ) + k_t_tan_n
 
         if self.use_lumped_mass:
             if c_t_lumped is None:
@@ -1420,7 +1436,7 @@ class BaseBeamStructure:
             mat += self.beta_k * ti.gamma_prime * k_t
         if self.alpha_m != 0.0:
             mat += (
-                self.alpha_m * ti.gamma_prime * self.assemble_matrix_from_entries(m_t)
+                    self.alpha_m * ti.gamma_prime * self.assemble_matrix_from_entries(m_t)
             )
             if self.use_lumped_mass:
                 mat = self.add_lumped_contributions_to_arr(
@@ -1431,11 +1447,11 @@ class BaseBeamStructure:
         return mat
 
     def apply_nodal_constraint_tangent(
-        self,
-        mat: Array,
-        hg: Array,
-        i_ts: int,
-        gamma_prime: float | Array | None,
+            self,
+            mat: Array,
+            hg: Array,
+            i_ts: int,
+            gamma_prime: float | Array | None,
     ) -> Array:
         r"""
         Add nodal constraint contributions to a system matrix.
@@ -1522,10 +1538,10 @@ class BaseBeamStructure:
         )
 
     def _compute_holonomic_jacobian(
-        self,
-        hg: Array,
-        solve_dofs: Array,
-        phi: Array | None = None,
+            self,
+            hg: Array,
+            solve_dofs: Array,
+            phi: Array | None = None,
     ) -> Array:
         r"""
         Assemble the position-level constraint Jacobian for holonomic constraints.
@@ -1550,10 +1566,10 @@ class BaseBeamStructure:
             jac_i, jac_j = con.jacobian_local(hg[con.node_i], hg_j, phi_i, phi_j)
             nc = con.n_constraints
             dofs_i = con.node_i * 6 + jnp.arange(6)
-            jac_full = jac_full.at[offset : offset + nc, dofs_i].set(jac_i)
+            jac_full = jac_full.at[offset: offset + nc, dofs_i].set(jac_i)
             if not con.is_grounded:
                 dofs_j = con.node_j * 6 + jnp.arange(6)
-                jac_full = jac_full.at[offset : offset + nc, dofs_j].set(jac_j)
+                jac_full = jac_full.at[offset: offset + nc, dofs_j].set(jac_j)
             offset += nc
         return jac_full[:, solve_dofs]
 
@@ -1578,7 +1594,7 @@ class BaseBeamStructure:
         )
 
     def _compute_nonholonomic_a_vel(
-        self, hg: Array, v: Array, solve_dofs: Array
+            self, hg: Array, v: Array, solve_dofs: Array
     ) -> Array:
         r"""
         Assemble velocity Jacobian :math:`\partial g_{vel}/\partial v` for
@@ -1599,19 +1615,19 @@ class BaseBeamStructure:
             av_i, av_j = con.a_vel_local(hg[con.node_i], hg_j, v[con.node_i], v_j)
             nc = con.n_constraints
             dofs_i = con.node_i * 6 + jnp.arange(6)
-            a_full = a_full.at[offset : offset + nc, dofs_i].set(av_i)
+            a_full = a_full.at[offset: offset + nc, dofs_i].set(av_i)
             if not con.is_grounded:
                 dofs_j = con.node_j * 6 + jnp.arange(6)
-                a_full = a_full.at[offset : offset + nc, dofs_j].set(av_j)
+                a_full = a_full.at[offset: offset + nc, dofs_j].set(av_j)
             offset += nc
         return a_full[:, solve_dofs]
 
     def _compute_nonholonomic_a_phi(
-        self,
-        hg: Array,
-        v: Array,
-        solve_dofs: Array,
-        phi: Array | None = None,
+            self,
+            hg: Array,
+            v: Array,
+            solve_dofs: Array,
+            phi: Array | None = None,
     ) -> Array:
         r"""
         Assemble configuration Jacobian :math:`\partial g_{vel}/\partial \varphi`
@@ -1646,23 +1662,23 @@ class BaseBeamStructure:
             )
             nc = con.n_constraints
             dofs_i = con.node_i * 6 + jnp.arange(6)
-            a_full = a_full.at[offset : offset + nc, dofs_i].set(ap_i)
+            a_full = a_full.at[offset: offset + nc, dofs_i].set(ap_i)
             if not con.is_grounded:
                 dofs_j = con.node_j * 6 + jnp.arange(6)
-                a_full = a_full.at[offset : offset + nc, dofs_j].set(ap_j)
+                a_full = a_full.at[offset: offset + nc, dofs_j].set(ap_j)
             offset += nc
         return a_full[:, solve_dofs]
 
     def solve_constrained(
-        self,
-        sys_mat_solve: Array,
-        f_res_solve: Array,
-        hg_eval: Array,
-        solve_dofs: Array,
-        hg_base: Array | None = None,
-        phi: Array | None = None,
-        v: Array | None = None,
-        gamma_prime: float | Array | None = None,
+            self,
+            sys_mat_solve: Array,
+            f_res_solve: Array,
+            hg_eval: Array,
+            solve_dofs: Array,
+            hg_base: Array | None = None,
+            phi: Array | None = None,
+            v: Array | None = None,
+            gamma_prime: float | Array | None = None,
     ) -> tuple[Array, Array, Array]:
         r"""
         Solve the augmented system with Lagrange multipliers, supporting both holonomic and non-holonomic constraints.
@@ -1692,8 +1708,8 @@ class BaseBeamStructure:
         if n_h > 0:
             viol_h = self._compute_holonomic_violation(hg_eval)
             jac_h = self._compute_holonomic_jacobian(hg_jac, solve_dofs, phi)
-            aug = aug.at[:n_s, n_s : n_s + n_h].set(-jac_h.T)
-            aug = aug.at[n_s : n_s + n_h, :n_s].set(jac_h)
+            aug = aug.at[:n_s, n_s: n_s + n_h].set(-jac_h.T)
+            aug = aug.at[n_s: n_s + n_h, :n_s].set(jac_h)
             rhs_parts.append(-viol_h)
             violation_parts.append(viol_h)
 
@@ -1702,8 +1718,8 @@ class BaseBeamStructure:
             vel_viol_nh = self._compute_nonholonomic_vel_violation(hg_eval, v)
             a_vel_solve = self._compute_nonholonomic_a_vel(hg_eval, v, solve_dofs)
             a_phi_solve = self._compute_nonholonomic_a_phi(hg_jac, v, solve_dofs, phi)
-            aug = aug.at[:n_s, n_s + n_h : n_s + n_c].set(-a_vel_solve.T)
-            aug = aug.at[n_s + n_h : n_s + n_c, :n_s].set(
+            aug = aug.at[:n_s, n_s + n_h: n_s + n_c].set(-a_vel_solve.T)
+            aug = aug.at[n_s + n_h: n_s + n_c, :n_s].set(
                 a_phi_solve + gamma_prime * a_vel_solve
             )
             rhs_parts.append(-vel_viol_nh)
@@ -1756,15 +1772,18 @@ class BaseBeamStructure:
 
         return -jnp.einsum("ikj,ikl,il->ij", p_d, self.k_cs[self.k_cs_index, ...], eps)
 
-    def _make_f_grav(self, m_t: Array, rmat: Array) -> Array:
+    def _make_f_grav(
+            self, m_t: Array, rmat: Array, gravity_scale: Array | float = 1.0
+    ) -> Array:
         r"""
         Compute the global gravitational force vector. This does not include the lumped mass contribution.
         :param m_t: Disassembled system mass matrix, ``(n_elem, 12, 12)``.
         :param rmat: Node rotations from reference, ``(n_node, 3, 3)``.
+        :param gravity_scale: Scaling factor applied to the gravity vector for load stepping.
         :return: Gravity force element vector, ``(n_elem, 12)``.
         """
         f_rot = jnp.einsum(
-            "ikj,k->ij", rmat, jnp.array(self.gravity_vec)
+            "ikj,k->ij", rmat, jnp.array(self.gravity_vec) * gravity_scale
         )  # (n_node, 3)
         f_rot_tot = jnp.concatenate(
             (f_rot, jnp.zeros((self.n_nodes, 3))), axis=-1
@@ -1781,14 +1800,19 @@ class BaseBeamStructure:
             ),
         )  # (n_elem, 12)
 
-    def _make_f_grav_lumped(self, rmat: Array) -> Array:
+    def _make_f_grav_lumped(
+            self, rmat: Array, gravity_scale: Array | float = 1.0
+    ) -> Array:
         r"""
         Compute the global gravitational force vector contribution from the lumped masses.
         :param rmat: Rotation matrices at nodes, ``(n_node, 3, 3)``
+        :param gravity_scale: Scaling factor applied to the gravity vector for load stepping.
         :return: Lumped gravity force vector, ``(n_lumped, 6)``
         """
         f_rot = jnp.einsum(
-            "ikj,k->ij", rmat[self.m_lumped_index_arr, ...], jnp.array(self.gravity_vec)
+            "ikj,k->ij",
+            rmat[self.m_lumped_index_arr, ...],
+            jnp.array(self.gravity_vec) * gravity_scale,
         )  # (n_lumped, 3)
         f_rot_tot = jnp.concatenate(
             (f_rot, jnp.zeros_like(f_rot)), axis=-1
@@ -1816,7 +1840,7 @@ class BaseBeamStructure:
         )
 
     def _make_f_iner_gyr(
-        self, m_l: Array, c_l: Array, v: Array, v_dot: Array
+            self, m_l: Array, c_l: Array, v: Array, v_dot: Array
     ) -> tuple[Array, Array]:
         r"""
         Compute the global inertial force vector.
@@ -1841,7 +1865,7 @@ class BaseBeamStructure:
         )  # (n_elem, 12)
 
     def _make_f_rayleigh_damp(
-        self, m_t: Array, k_t_assembled: Array | None, v: Array
+            self, m_t: Array, k_t_assembled: Array | None, v: Array
     ) -> Array:
         r"""
         Compute the Rayleigh structural damping force, returned as a global DOF vector.
@@ -1866,10 +1890,10 @@ class BaseBeamStructure:
             f_damp += self.assemble_vector_from_entries(f_mass_elem)
             if self.use_lumped_mass:
                 f_mass_lumped = (
-                    -self.alpha_m
-                    * jnp.einsum(
-                        "ijk,ik->ij", self.m_lumped, v[self.m_lumped_index_arr, ...]
-                    ).ravel()
+                        -self.alpha_m
+                        * jnp.einsum(
+                    "ijk,ik->ij", self.m_lumped, v[self.m_lumped_index_arr, ...]
+                ).ravel()
                 )
                 f_damp = self.add_lumped_contributions_to_vec(
                     vec=f_damp, lumped_vec=f_mass_lumped
@@ -1878,7 +1902,7 @@ class BaseBeamStructure:
         return f_damp
 
     def _make_f_iner_gyr_lumped(
-        self, c_l_lumped: Array, v: Array, v_dot: Array
+            self, c_l_lumped: Array, v: Array, v_dot: Array
     ) -> tuple[Array, Array]:
         r"""
         Obtain the contribution to the inertial forces from the lumped masses.
@@ -1980,16 +2004,16 @@ class BaseBeamStructure:
 
     @overload
     def resolve_forces(
-        self,
-        hg: Array,
-        dynamic: Literal[True],
-        f_ext_follower: Array | None,
-        f_ext_dead: Array | None,
-        f_ext_aero: Array | None,
-        thrust: dict[str, Array],
-        v: Array,
-        v_dot: Array,
-        approx_gradients: bool = False,
+            self,
+            hg: Array,
+            dynamic: Literal[True],
+            f_ext_follower: Array | None,
+            f_ext_dead: Array | None,
+            f_ext_aero: Array | None,
+            thrust: dict[str, Array],
+            v: Array,
+            v_dot: Array,
+            approx_gradients: bool = False,
     ) -> tuple[
         Array,
         Array,
@@ -2000,20 +2024,21 @@ class BaseBeamStructure:
         Array,
         Array,
         Array,
-    ]: ...
+    ]:
+        ...
 
     @overload
     def resolve_forces(
-        self,
-        hg: Array,
-        dynamic: Literal[False],
-        f_ext_follower: Array | None,
-        f_ext_dead: Array | None,
-        f_ext_aero: Array | None,
-        thrust: dict[str, Array],
-        v: None,
-        v_dot: None,
-        approx_gradients: bool = False,
+            self,
+            hg: Array,
+            dynamic: Literal[False],
+            f_ext_follower: Array | None,
+            f_ext_dead: Array | None,
+            f_ext_aero: Array | None,
+            thrust: dict[str, Array],
+            v: None,
+            v_dot: None,
+            approx_gradients: bool = False,
     ) -> tuple[
         Array,
         Array,
@@ -2024,19 +2049,20 @@ class BaseBeamStructure:
         None,
         None,
         Array,
-    ]: ...
+    ]:
+        ...
 
     def resolve_forces(
-        self,
-        hg: Array,
-        dynamic: bool,
-        f_ext_follower: Array | None,
-        f_ext_dead: Array | None,
-        f_ext_aero: Array | None,
-        thrust: dict[str, Array],
-        v: Array | None,
-        v_dot: Array | None,
-        approx_gradients: bool = False,
+            self,
+            hg: Array,
+            dynamic: bool,
+            f_ext_follower: Array | None,
+            f_ext_dead: Array | None,
+            f_ext_aero: Array | None,
+            thrust: dict[str, Array],
+            v: Array | None,
+            v_dot: Array | None,
+            approx_gradients: bool = False,
     ) -> tuple[
         Array,
         Array,
@@ -2122,10 +2148,10 @@ class BaseBeamStructure:
 
         if dynamic:
             assert (
-                m_t is not None
-                and c_l is not None
-                and v is not None
-                and v_dot is not None
+                    m_t is not None
+                    and c_l is not None
+                    and v is not None
+                    and v_dot is not None
             )
             this_f_iner, this_f_gyr = self._make_f_iner_gyr(m_t, c_l, v, v_dot)
             this_f_iner = self.assemble_vector_from_entries(this_f_iner).reshape(-1, 6)
@@ -2161,61 +2187,66 @@ class BaseBeamStructure:
 
     @overload
     def make_f_res(
-        self,
-        solve_dofs: Array | None,
-        p_d: Array,
-        eps: Array,
-        hg: Array,
-        f_ext_follower_n: Array | None,
-        f_ext_dead_n: Array | None,
-        thrust_n: dict[str, Array],
-        dynamic: Literal[True],
-        m_t: Array,
-        c_l: Array,
-        c_l_lumped: Array | None,
-        v: Array,
-        v_dot: Array,
-        i_ts: int = 0,
-        k_t_assembled: Array | None = None,
-    ) -> tuple[Array, Array]: ...
+            self,
+            solve_dofs: Array | None,
+            p_d: Array,
+            eps: Array,
+            hg: Array,
+            f_ext_follower_n: Array | None,
+            f_ext_dead_n: Array | None,
+            thrust_n: dict[str, Array],
+            dynamic: Literal[True],
+            m_t: Array,
+            c_l: Array,
+            c_l_lumped: Array | None,
+            v: Array,
+            v_dot: Array,
+            i_ts: int = 0,
+            k_t_assembled: Array | None = None,
+            gravity_scale: Array | float = 1.0,
+    ) -> tuple[Array, Array]:
+        ...
 
     @overload
     def make_f_res(
-        self,
-        solve_dofs: Array | None,
-        p_d: Array,
-        eps: Array,
-        hg: Array,
-        f_ext_follower_n: Array | None,
-        f_ext_dead_n: Array | None,
-        thrust_n: dict[str, Array],
-        dynamic: Literal[False],
-        m_t: Array | None,
-        c_l: None,
-        c_l_lumped: None,
-        v: None,
-        v_dot: None,
-        i_ts: int = 0,
-        k_t_assembled: Array | None = None,
-    ) -> tuple[Array, Array]: ...
+            self,
+            solve_dofs: Array | None,
+            p_d: Array,
+            eps: Array,
+            hg: Array,
+            f_ext_follower_n: Array | None,
+            f_ext_dead_n: Array | None,
+            thrust_n: dict[str, Array],
+            dynamic: Literal[False],
+            m_t: Array | None,
+            c_l: None,
+            c_l_lumped: None,
+            v: None,
+            v_dot: None,
+            i_ts: int = 0,
+            k_t_assembled: Array | None = None,
+            gravity_scale: Array | float = 1.0,
+    ) -> tuple[Array, Array]:
+        ...
 
     def make_f_res(
-        self,
-        solve_dofs: Array | None,
-        p_d: Array,
-        eps: Array,
-        hg: Array,
-        f_ext_follower_n: Array | None,
-        f_ext_dead_n: Array | None,
-        thrust_n: dict[str, Array],
-        dynamic: bool,
-        m_t,
-        c_l,
-        c_l_lumped,
-        v,
-        v_dot,
-        i_ts: int = 0,
-        k_t_assembled: Array | None = None,
+            self,
+            solve_dofs: Array | None,
+            p_d: Array,
+            eps: Array,
+            hg: Array,
+            f_ext_follower_n: Array | None,
+            f_ext_dead_n: Array | None,
+            thrust_n: dict[str, Array],
+            dynamic: bool,
+            m_t,
+            c_l,
+            c_l_lumped,
+            v,
+            v_dot,
+            i_ts: int = 0,
+            k_t_assembled: Array | None = None,
+            gravity_scale: Array | float = 1.0,
     ) -> tuple[Array, Array]:
         r"""
         Compute the residual force vector for a given configuration and external forces, used in the nonlinear solve.
@@ -2237,6 +2268,7 @@ class BaseBeamStructure:
         :param i_ts: Time-step index (0 for static solves).
         :param k_t_assembled: Assembled global tangent stiffness matrix ``(n_dof, n_dof)``, required for Rayleigh
         damping.
+        :param gravity_scale: Scaling factor applied to the gravity vector for load stepping.
         :return: Residual force vector, ``(n_dof, )``, absolute sum of forces, ``(n_dof, )``.
         """
 
@@ -2244,7 +2276,7 @@ class BaseBeamStructure:
         f_abs_sum = jnp.abs(f_res)
 
         if self.use_gravity:
-            f_grav = self._make_f_grav(m_t, hg[:, :3, :3])
+            f_grav = self._make_f_grav(m_t, hg[:, :3, :3], gravity_scale=gravity_scale)
             f_res += f_grav
             f_abs_sum += jnp.abs(f_grav)
 
@@ -2284,7 +2316,9 @@ class BaseBeamStructure:
                     f_abs_sum_vect, jnp.abs(f_iner_gyr_lumped)
                 )
             if self.use_gravity:
-                f_grav_lumped = self._make_f_grav_lumped(hg[:, :3, :3]).ravel()
+                f_grav_lumped = self._make_f_grav_lumped(
+                    hg[:, :3, :3], gravity_scale=gravity_scale
+                ).ravel()
                 f_res_vect = self.add_lumped_contributions_to_vec(
                     vec=f_res_vect, lumped_vec=f_grav_lumped
                 )
@@ -2352,8 +2386,8 @@ class BaseBeamStructure:
         )
 
     def make_prescribed_dofs_tuple(
-        self,
-        prescribed_dofs: Sequence[int] | Array | slice | int,
+            self,
+            prescribed_dofs: Sequence[int] | Array | slice | int,
     ) -> tuple[int, ...]:
         if isinstance(prescribed_dofs, slice):
             return tuple(jnp.arange(self.n_dof)[prescribed_dofs].tolist())
@@ -2369,15 +2403,15 @@ class BaseBeamStructure:
             )
 
     def static_solve(
-        self,
-        prescribed_dofs: Sequence[int] | Array | slice | int,
-        f_ext_follower: Array | None = None,
-        f_ext_dead: Array | None = None,
-        f_ext_aero: Array | None = None,
-        load_steps: int = 1,
-        *,
-        print_header: bool = True,
-        postprocess_constraints: bool = True,
+            self,
+            prescribed_dofs: Sequence[int] | Array | slice | int,
+            f_ext_follower: Array | None = None,
+            f_ext_dead: Array | None = None,
+            f_ext_aero: Array | None = None,
+            load_steps: int = 1,
+            *,
+            print_header: bool = True,
+            postprocess_constraints: bool = True,
     ) -> StructureCase:
         r"""
         Perform static solve of the structure under external loads.
@@ -2427,9 +2461,9 @@ class BaseBeamStructure:
         )
 
         def _update(
-            i_load_step: int,
-            converge_status: ConvergenceStatus,
-            hg_n: Array,
+                i_load_step: int,
+                converge_status: ConvergenceStatus,
+                hg_n: Array,
         ) -> tuple[int, ConvergenceStatus, Array]:
             # base parameters
             d_n = self.make_d(hg_n)  # (n_elem, 6)
@@ -2450,6 +2484,7 @@ class BaseBeamStructure:
                 f_ext_dead=total_f_ext_dead_step,
                 rmat=hg_n[:, :3, :3],
                 m_t=m_t,
+                gravity_scale=load_step_weight[i_load_step],
             )
             # apply nodal constraint contributions
             k_t_full_n = self.apply_nodal_constraint_tangent(
@@ -2463,6 +2498,7 @@ class BaseBeamStructure:
                 p_d=p_d_n,
                 eps=eps_n,
                 hg=hg_n,
+                gravity_scale=load_step_weight[i_load_step],
                 f_ext_follower_n=f_ext_follower_steps[i_load_step, ...]
                 if f_ext_follower_steps is not None
                 else None,
@@ -2487,8 +2523,8 @@ class BaseBeamStructure:
                 d_varphi_np1 *= self.relaxation_factor
             else:
                 d_varphi_np1 = (
-                    jnp.linalg.solve(k_t_solve_n, f_res_solve_n)
-                    * self.relaxation_factor
+                        jnp.linalg.solve(k_t_solve_n, f_res_solve_n)
+                        * self.relaxation_factor
                 )
 
             # update configuration, (n_nodes, 4, 4)
@@ -2521,8 +2557,8 @@ class BaseBeamStructure:
             return i_load_step, converge_status, hg_np1_full
 
         def convergence_loop(
-            i_load_step: int,
-            hg_init: Array,
+                i_load_step: int,
+                hg_init: Array,
         ) -> Array:
             r"""
             Convergence loop
@@ -2552,7 +2588,7 @@ class BaseBeamStructure:
             return hg_solve
 
         if print_header and map_verbosity_level(get_verbosity()) >= map_verbosity_level(
-            "normal"
+                "normal"
         ):
             ConvergenceStatus.print_header(dynamic=False)
 
@@ -2565,7 +2601,7 @@ class BaseBeamStructure:
         )
 
         if print_header and map_verbosity_level(get_verbosity()) >= map_verbosity_level(
-            "normal"
+                "normal"
         ):
             ConvergenceStatus.print_line(dynamic=False)
 
@@ -2612,55 +2648,57 @@ class BaseBeamStructure:
 
     @overload
     def base_dynamic_solve(
-        self,
-        struct_case: StructureCase,
-        struct_convergence_status: ConvergenceStatus,
-        t: Array,
-        solve_dofs: tuple[int, ...],
-        load_steps: int,
-        f_ext_dead: Array | None,
-        f_ext_follower: Array | None,
-        thrust_t: dict[str, Array],
-        aero_obj: None,
-        aero_case: None,
-        fsi_convergence_status: None,
-        cs_ang_t: None,
-        cs_vel_t: None,
-    ) -> StructureCase: ...
+            self,
+            struct_case: StructureCase,
+            struct_convergence_status: ConvergenceStatus,
+            t: Array,
+            solve_dofs: tuple[int, ...],
+            load_steps: int,
+            f_ext_dead: Array | None,
+            f_ext_follower: Array | None,
+            thrust_t: dict[str, Array],
+            aero_obj: None,
+            aero_case: None,
+            fsi_convergence_status: None,
+            cs_ang_t: None,
+            cs_vel_t: None,
+    ) -> StructureCase:
+        ...
 
     @overload
     def base_dynamic_solve(
-        self,
-        struct_case: StructureCase,
-        struct_convergence_status: ConvergenceStatus,
-        t: Array,
-        solve_dofs: tuple[int, ...],
-        load_steps: int,
-        f_ext_dead: Array | None,
-        f_ext_follower: Array | None,
-        thrust_t: dict[str, Array],
-        aero_obj: DynamicAeroSolver,
-        aero_case: AeroCase,
-        fsi_convergence_status: ConvergenceStatus,
-        cs_ang_t: dict[str, Array],
-        cs_vel_t: dict[str, Array],
-    ) -> AeroelasticCase: ...
+            self,
+            struct_case: StructureCase,
+            struct_convergence_status: ConvergenceStatus,
+            t: Array,
+            solve_dofs: tuple[int, ...],
+            load_steps: int,
+            f_ext_dead: Array | None,
+            f_ext_follower: Array | None,
+            thrust_t: dict[str, Array],
+            aero_obj: DynamicAeroSolver,
+            aero_case: AeroCase,
+            fsi_convergence_status: ConvergenceStatus,
+            cs_ang_t: dict[str, Array],
+            cs_vel_t: dict[str, Array],
+    ) -> AeroelasticCase:
+        ...
 
     def base_dynamic_solve(
-        self,
-        struct_case: StructureCase,
-        struct_convergence_status: ConvergenceStatus,
-        t: Array,
-        solve_dofs: tuple[int, ...],
-        load_steps: int,
-        f_ext_dead: Array | None,
-        f_ext_follower: Array | None,
-        thrust_t: dict[str, Array],
-        aero_obj: DynamicAeroSolver | None,
-        aero_case: AeroCase | None,
-        fsi_convergence_status: ConvergenceStatus | None,
-        cs_ang_t: dict[str, Array] | None,
-        cs_vel_t: dict[str, Array] | None,
+            self,
+            struct_case: StructureCase,
+            struct_convergence_status: ConvergenceStatus,
+            t: Array,
+            solve_dofs: tuple[int, ...],
+            load_steps: int,
+            f_ext_dead: Array | None,
+            f_ext_follower: Array | None,
+            thrust_t: dict[str, Array],
+            aero_obj: DynamicAeroSolver | None,
+            aero_case: AeroCase | None,
+            fsi_convergence_status: ConvergenceStatus | None,
+            cs_ang_t: dict[str, Array] | None,
+            cs_vel_t: dict[str, Array] | None,
     ) -> StructureCase | AeroelasticCase:
         r"""
         Generic dynamic solver. Both the structural dynamic solve, and aeroelastic dynamic solve, are formed as wrappers
@@ -2691,14 +2729,14 @@ class BaseBeamStructure:
         )
 
         def _update(
-            i_load_step: int,
-            i_ts: int,
-            struct_convergence_status_: ConvergenceStatus,
-            hg_n: Array,
-            phi_alpha: Array,
-            q_alpha: StructureMinimalStates,
-            f_ext_aero_alpha_steps: Array | None,
-            thrust_alpha: dict[str, Array],
+                i_load_step: int,
+                i_ts: int,
+                struct_convergence_status_: ConvergenceStatus,
+                hg_n: Array,
+                phi_alpha: Array,
+                q_alpha: StructureMinimalStates,
+                f_ext_aero_alpha_steps: Array | None,
+                thrust_alpha: dict[str, Array],
         ) -> tuple[
             int,
             int,
@@ -2817,7 +2855,7 @@ class BaseBeamStructure:
                 d_n_np1 *= self.relaxation_factor
             else:
                 d_n_np1 = (
-                    jnp.linalg.solve(sys_mat, f_res_n_solve) * self.relaxation_factor
+                        jnp.linalg.solve(sys_mat, f_res_n_solve) * self.relaxation_factor
                 )
             phi_np1 = phi_alpha.ravel().at[solve_dofs_arr].add(d_n_np1).reshape(-1, 6)
 
@@ -2865,14 +2903,14 @@ class BaseBeamStructure:
 
         @overload
         def time_step_loop(
-            i_ts: int,
-            struct_sol: StructureCase,
-            struct_convergence_status_: ConvergenceStatus,
-            aero_sol: None,
-            fsi_convergence_status_: None,
-            thrust_t_: dict[str, Array],
-            cs_ang_t_: None,
-            cs_vel_t_: None,
+                i_ts: int,
+                struct_sol: StructureCase,
+                struct_convergence_status_: ConvergenceStatus,
+                aero_sol: None,
+                fsi_convergence_status_: None,
+                thrust_t_: dict[str, Array],
+                cs_ang_t_: None,
+                cs_vel_t_: None,
         ) -> tuple[
             StructureCase,
             ConvergenceStatus,
@@ -2881,18 +2919,19 @@ class BaseBeamStructure:
             dict[str, Array],
             None,
             None,
-        ]: ...
+        ]:
+            ...
 
         @overload
         def time_step_loop(
-            i_ts: int,
-            struct_sol: StructureCase,
-            struct_convergence_status_: ConvergenceStatus,
-            aero_sol: AeroCase,
-            fsi_convergence_status_: ConvergenceStatus,
-            thrust_t_: dict[str, Array],
-            cs_ang_t_: dict[str, Array],
-            cs_vel_t_: dict[str, Array],
+                i_ts: int,
+                struct_sol: StructureCase,
+                struct_convergence_status_: ConvergenceStatus,
+                aero_sol: AeroCase,
+                fsi_convergence_status_: ConvergenceStatus,
+                thrust_t_: dict[str, Array],
+                cs_ang_t_: dict[str, Array],
+                cs_vel_t_: dict[str, Array],
         ) -> tuple[
             StructureCase,
             ConvergenceStatus,
@@ -2901,17 +2940,18 @@ class BaseBeamStructure:
             dict[str, Array],
             dict[str, Array],
             dict[str, Array],
-        ]: ...
+        ]:
+            ...
 
         def time_step_loop(
-            i_ts: int,
-            struct_sol: StructureCase,
-            struct_convergence_status_: ConvergenceStatus,
-            aero_sol: AeroCase | None,
-            fsi_convergence_status_: ConvergenceStatus | None,
-            thrust_t_: dict[str, Array],
-            cs_ang_t_: dict[str, Array] | None,
-            cs_vel_t_: dict[str, Array] | None,
+                i_ts: int,
+                struct_sol: StructureCase,
+                struct_convergence_status_: ConvergenceStatus,
+                aero_sol: AeroCase | None,
+                fsi_convergence_status_: ConvergenceStatus | None,
+                thrust_t_: dict[str, Array],
+                cs_ang_t_: dict[str, Array] | None,
+                cs_vel_t_: dict[str, Array] | None,
         ) -> tuple[
             StructureCase,
             ConvergenceStatus,
@@ -2977,11 +3017,11 @@ class BaseBeamStructure:
 
             if include_aero:
                 assert (
-                    aero_sol is not None
-                    and fsi_convergence_status_ is not None
-                    and struct_sol.f_ext_aero is not None
-                    and cs_ang_t_ is not None
-                    and cs_vel_t_ is not None
+                        aero_sol is not None
+                        and fsi_convergence_status_ is not None
+                        and struct_sol.f_ext_aero is not None
+                        and cs_ang_t_ is not None
+                        and cs_vel_t_ is not None
                 )
 
                 fsi_convergence_status_.reset_status()
@@ -3083,9 +3123,9 @@ class BaseBeamStructure:
 
             if include_aero:
                 if (
-                    aero_sol is None
-                    or aero_obj is None
-                    or fsi_convergence_status_ is None
+                        aero_sol is None
+                        or aero_obj is None
+                        or fsi_convergence_status_ is None
                 ):
                     raise ValueError("Missing aero arguments")
 
@@ -3180,19 +3220,19 @@ class BaseBeamStructure:
             )
 
         def fsi_convergence_loop(
-            i_ts: int,
-            struct_sol: StructureCase,
-            aero_sol: AeroCase,
-            struct_convergence_status_: ConvergenceStatus,
-            fsi_convergence_status_: ConvergenceStatus,
-            phi_alpha_init: Array,
-            q_alpha_init: StructureMinimalStates,
-            f_aero_nm1: Array,
-            f_aero_alpha_prev: Array,
-            thrust_alpha: dict[str, Array],
-            cs_ang_n: dict[str, Array],
-            cs_ang_nm1: dict[str, Array],
-            cs_vel_n: dict[str, Array],
+                i_ts: int,
+                struct_sol: StructureCase,
+                aero_sol: AeroCase,
+                struct_convergence_status_: ConvergenceStatus,
+                fsi_convergence_status_: ConvergenceStatus,
+                phi_alpha_init: Array,
+                q_alpha_init: StructureMinimalStates,
+                f_aero_nm1: Array,
+                f_aero_alpha_prev: Array,
+                thrust_alpha: dict[str, Array],
+                cs_ang_n: dict[str, Array],
+                cs_ang_nm1: dict[str, Array],
+                cs_vel_n: dict[str, Array],
         ) -> tuple[
             int,
             StructureCase,
@@ -3295,14 +3335,14 @@ class BaseBeamStructure:
             )
 
         def struct_convergence_loop(
-            i_load_step: int,
-            i_ts: int,
-            struct_convergence_status_: ConvergenceStatus,
-            hg_alpha: Array,
-            phi_alpha: Array,
-            q_alpha: StructureMinimalStates,
-            f_ext_aero_steps: Array | None,
-            thrust_alpha: dict[str, Array],
+                i_load_step: int,
+                i_ts: int,
+                struct_convergence_status_: ConvergenceStatus,
+                hg_alpha: Array,
+                phi_alpha: Array,
+                q_alpha: StructureMinimalStates,
+                f_ext_aero_steps: Array | None,
+                thrust_alpha: dict[str, Array],
         ) -> tuple[
             int,
             ConvergenceStatus,
@@ -3364,13 +3404,13 @@ class BaseBeamStructure:
             )
 
         def load_step_loop(
-            i_ts: int,
-            struct_convergence_status_: ConvergenceStatus,
-            hg_alpha: Array,
-            phi_alpha: Array,
-            q_alpha: StructureMinimalStates,
-            f_ext_aero_steps: Array | None,
-            thrust_alpha: dict[str, Array],
+                i_ts: int,
+                struct_convergence_status_: ConvergenceStatus,
+                hg_alpha: Array,
+                phi_alpha: Array,
+                q_alpha: StructureMinimalStates,
+                f_ext_aero_steps: Array | None,
+                thrust_alpha: dict[str, Array],
         ) -> tuple[
             int,
             ConvergenceStatus,
@@ -3406,15 +3446,15 @@ class BaseBeamStructure:
             )
 
         def time_step_loop_checked(
-            i_ts: int,
-            struct_sol: StructureCase,
-            struct_convergence_status_: ConvergenceStatus,
-            aero_sol: AeroCase | None,
-            fsi_convergence_status_: ConvergenceStatus | None,
-            thrust_t_: dict[str, Array],
-            cs_ang_t_: dict[str, Array] | None,
-            cs_vel_t_: dict[str, Array] | None,
-            diverged: Array,
+                i_ts: int,
+                struct_sol: StructureCase,
+                struct_convergence_status_: ConvergenceStatus,
+                aero_sol: AeroCase | None,
+                fsi_convergence_status_: ConvergenceStatus | None,
+                thrust_t_: dict[str, Array],
+                cs_ang_t_: dict[str, Array] | None,
+                cs_vel_t_: dict[str, Array] | None,
+                diverged: Array,
         ) -> tuple[
             StructureCase,
             ConvergenceStatus,
@@ -3550,16 +3590,16 @@ class BaseBeamStructure:
             return struct_case
 
     def dynamic_solve(
-        self,
-        init_state: StructureCase | None,
-        n_tstep: int,
-        dt: Array | float,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
-        f_ext_follower: Array | None = None,
-        f_ext_dead: Array | None = None,
-        f_ext_aero: Array | None = None,
-        thrust_t: dict[str, Array] | None = None,
-        load_steps: int = 1,
+            self,
+            init_state: StructureCase | None,
+            n_tstep: int,
+            dt: Array | float,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            f_ext_follower: Array | None = None,
+            f_ext_dead: Array | None = None,
+            f_ext_aero: Array | None = None,
+            thrust_t: dict[str, Array] | None = None,
+            load_steps: int = 1,
     ) -> StructureCase:
         r"""
         Perform dynamic solve of the structure under external loads
@@ -3628,7 +3668,7 @@ class BaseBeamStructure:
         )
 
         def evaluate_initial_equilibrium(
-            init_state__: StructureCase,
+                init_state__: StructureCase,
         ) -> StructureCase:
             r"""
             Evaluates the forces for a given initial state to check whether it is in equilibrium. If not, a warning is

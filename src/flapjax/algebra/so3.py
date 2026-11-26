@@ -49,7 +49,7 @@ def alpha(b: Array) -> Array:
     :param b: Input vector, ``(3, )``.
     :return: Alpha value, ().
     """
-    return jnp.sinc(_safe_norm(b) / jnp.pi)
+    return jnp.where(jnp.inner(b, b) > 0, jnp.sinc(_safe_norm(b) / jnp.pi), 1.0)
 
 
 def beta(b: Array) -> Array:
@@ -61,7 +61,9 @@ def beta(b: Array) -> Array:
     :param b: Input vector, ``(3, )``.
     :return: Beta value, ()
     """
-    return jnp.sinc(_safe_norm(b) / (2.0 * jnp.pi)) ** 2
+    return jnp.where(
+        jnp.inner(b, b) > 0, jnp.sinc(_safe_norm(b) / (2.0 * jnp.pi)) ** 2, 0.5
+    )
 
 
 def bound_h_omega(h_omega: Array) -> Array:
@@ -120,11 +122,11 @@ def t_so3(ha_omega: Array) -> Array:
 
     def t_so3_full() -> Array:
         return (
-            jnp.eye(3)
-            - 0.5 * beta(ha_omega) * vec_to_skew(ha_omega)
-            + (1.0 - alpha(ha_omega))
-            / jnp.inner(ha_omega, ha_omega)
-            * matrix2(vec_to_skew(ha_omega))
+                jnp.eye(3)
+                - 0.5 * beta(ha_omega) * vec_to_skew(ha_omega)
+                + (1.0 - alpha(ha_omega))
+                / jnp.inner(ha_omega, ha_omega)
+                * matrix2(vec_to_skew(ha_omega))
         )
 
     def t_so3_small_angle() -> Array:
@@ -145,11 +147,11 @@ def t_inv_so3(ha_omega: Array) -> Array:
 
     def t_inv_so3_full() -> Array:
         return (
-            jnp.eye(3)
-            + 0.5 * vec_to_skew(ha_omega)
-            + (1.0 - alpha(ha_omega) / beta(ha_omega))
-            / jnp.inner(ha_omega, ha_omega)
-            * matrix2(vec_to_skew(ha_omega))
+                jnp.eye(3)
+                + 0.5 * vec_to_skew(ha_omega)
+                + (1.0 - alpha(ha_omega) / beta(ha_omega))
+                / jnp.inner(ha_omega, ha_omega)
+                * matrix2(vec_to_skew(ha_omega))
         )
 
     def t_inv_so3_small_angle() -> Array:
@@ -166,9 +168,9 @@ def exp_so3(ha_omega: Array) -> Array:
     :return: Rotation matrix, ``(3, 3)``
     """
     return (
-        jnp.eye(3)
-        + alpha(ha_omega) * vec_to_skew(ha_omega)
-        + 0.5 * beta(ha_omega) * matrix2(vec_to_skew(ha_omega))
+            jnp.eye(3)
+            + alpha(ha_omega) * vec_to_skew(ha_omega)
+            + 0.5 * beta(ha_omega) * matrix2(vec_to_skew(ha_omega))
     )
 
 

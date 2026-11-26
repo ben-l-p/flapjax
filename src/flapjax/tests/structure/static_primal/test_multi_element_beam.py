@@ -485,7 +485,7 @@ class TestMultiElementStrainsForces:
             f"Incorrect tip coordinate for bending z load static solve, expected {expected_coord_tip}, got {coord_tip}"
         )
 
-    def test_solve_shear_y_load(self, direction_index, y_vect_col, length):
+    def test_solve_shear_y_load(self, direction_index, y_vect_col, length: float):
         r"""
         Ensure y-shear load case is solved correctly.
         Note - this should not be expected to converge for z-bending moment, and as such has weaker tolerances.

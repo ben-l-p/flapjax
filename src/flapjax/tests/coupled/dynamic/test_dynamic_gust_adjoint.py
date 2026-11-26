@@ -94,24 +94,14 @@ class TestDynamicGustAdjoint:
         )
         cls.baseline_obj = _total_objective(cls.wing, cls.dynamic_sol)
 
-        # Forward static adjoint gives p_varphi/p_x (sensitivity of equilibrium states
-        # to design variables), needed to propagate initial condition sensitivity for
-        # parameters like k_cs that affect the static equilibrium.
         grads_to_compute = AeroelasticGradsToCompute(
             structure=StructureGradsToCompute(k_cs=True),
             aero=AeroGradsToCompute(flowfield=True),
         )
 
-        _, static_adj = cls.wing.static_adjoint(
-            case=cls.static_sol,
-            objective=_dynamic_objective,
-            grads_to_compute=grads_to_compute,
-        )
-
         cls.dynamic_grad, *_ = cls.wing.dynamic_adjoint(
             case=cls.dynamic_sol,
             objective=_dynamic_objective,
-            p_varphi_p_x=-static_adj,
             approx_grads=False,
             grads_to_compute=grads_to_compute,
             matrix_free=cls.matrix_free,
@@ -126,9 +116,9 @@ class TestDynamicGustAdjoint:
         wing_minus = _build_wing(k_cs_base, gust_amplitude_base - eps)
 
         fd_grad = (
-            _total_objective(wing_plus, sol_plus)
-            - _total_objective(wing_minus, sol_minus)
-        ) / (2.0 * eps)
+                          _total_objective(wing_plus, sol_plus)
+                          - _total_objective(wing_minus, sol_minus)
+                  ) / (2.0 * eps)
 
         assert self.dynamic_grad.aero.flowfield is not None
 

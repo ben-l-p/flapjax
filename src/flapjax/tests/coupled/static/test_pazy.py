@@ -6,10 +6,11 @@ from flapjax.aero.flowfields import ConstantFlowField
 from flapjax.algebra.so3 import vec_to_skew
 from flapjax.models.pazy.straight.pazy_wing import generate_pazy_wing
 from flapjax.models.pazy.swept.swept_pazy_wing import generate_swept_pazy_wing
+from flapjax.utils.data_structures import ConvergenceSettings
 
 
 def generate_straight_static_aeroelastic(
-    aoa: float | Array, q_inf: float | Array
+        aoa: float | Array, q_inf: float | Array
 ) -> Array:
     r"""
     Function to perform a static aeroelastic analysis of the Pazy wing and return the tip z-displacement.
@@ -34,12 +35,12 @@ def generate_straight_static_aeroelastic(
     )
 
     return 0.5 * (
-        static_sol.aero.zeta_b[0][0, -1, 2] + static_sol.aero.zeta_b[0][-1, -1, 2]
+            static_sol.aero.zeta_b[0][0, -1, 2] + static_sol.aero.zeta_b[0][-1, -1, 2]
     )
 
 
 def generate_swept_static_aeroelastic(
-    aoa: float | Array, q_inf: float | Array
+        aoa: float | Array, q_inf: float | Array
 ) -> Array:
     r"""
     Function to perform a static aeroelastic analysis of the swept Pazy wing and return the tip z-displacement.
@@ -66,11 +67,11 @@ def generate_swept_static_aeroelastic(
     # rotating a swept wing gives a non-zero reference z
     reference_sol = wing_.reference_configuration(prescribed_dofs=tuple(range(6)))
     reference_tip_z = 0.5 * (
-        reference_sol.aero.zeta_b[0][0, -1, 2] + reference_sol.aero.zeta_b[0][-1, -1, 2]
+            reference_sol.aero.zeta_b[0][0, -1, 2] + reference_sol.aero.zeta_b[0][-1, -1, 2]
     )
 
     tip_z = 0.5 * (
-        static_sol.aero.zeta_b[0][0, -1, 2] + static_sol.aero.zeta_b[0][-1, -1, 2]
+            static_sol.aero.zeta_b[0][0, -1, 2] + static_sol.aero.zeta_b[0][-1, -1, 2]
     )
     return (tip_z - reference_tip_z) / 0.55
 
@@ -138,8 +139,16 @@ class TestPazy:
 
         wing.structure.m_lumped = m_lumped[None, ...]
 
+        wing.structure.struct_convergence_settings = ConvergenceSettings(
+            max_n_iter=600,
+            rel_disp_tol=1e-5,
+            abs_disp_tol=1e-7,
+            rel_force_tol=1e-6,
+            abs_force_tol=1e-8,
+        )
+
         static_beam = wing.structure.static_solve(
-            prescribed_dofs=jnp.arange(6), load_steps=10
+            prescribed_dofs=jnp.arange(6), load_steps=30
         )
 
         tip_coord = static_beam.x[-1, :]
@@ -160,7 +169,7 @@ class TestPazy:
         ],
     )
     def test_static_aeroelastic(
-        aoa_deg: float, q_inf: float, z_tip_bounds: tuple[float, float]
+            aoa_deg: float, q_inf: float, z_tip_bounds: tuple[float, float]
     ):
         r"""
         Test the static aeroelastic analysis of the Pazy wing across a sweep of angles of attack and dynamic pressures.
@@ -190,7 +199,7 @@ class TestSwept10Pazy:
         ],
     )
     def test_static_aeroelastic(
-        aoa_deg: float, q_inf: float, z_tip_bounds: tuple[float, float]
+            aoa_deg: float, q_inf: float, z_tip_bounds: tuple[float, float]
     ):
         r"""
         Test the static aeroelastic analysis of the 10-degree swept Pazy wing across a sweep of angles of attack and

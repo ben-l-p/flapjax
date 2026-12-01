@@ -3,7 +3,6 @@ from __future__ import annotations
 import os
 from collections import OrderedDict
 from collections.abc import Sequence
-from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Self, overload
@@ -44,10 +43,10 @@ class AeroelasticCase:
     _static: ClassVar[tuple[str, ...]] = ("released_from_relative_motion",)
 
     def __init__(
-        self,
-        structure: StructureCase,
-        aero: AeroCase,
-        released_from_relative_motion: bool = False,
+            self,
+            structure: StructureCase,
+            aero: AeroCase,
+            released_from_relative_motion: bool = False,
     ):
         self.structure: StructureCase = structure
         self.aero: AeroCase = aero
@@ -63,13 +62,16 @@ class AeroelasticCase:
         return self.structure.is_batched
 
     @overload
-    def to_dynamic(self) -> AeroelasticCase: ...
+    def to_dynamic(self) -> AeroelasticCase:
+        ...
 
     @overload
-    def to_dynamic(self, t: None) -> AeroelasticCase: ...
+    def to_dynamic(self, t: None) -> AeroelasticCase:
+        ...
 
     @overload
-    def to_dynamic(self, t: Array) -> AeroelasticCase: ...
+    def to_dynamic(self, t: Array) -> AeroelasticCase:
+        ...
 
     def to_dynamic(self, t: Array | None = None) -> AeroelasticCase:
         """Convert a static snapshot to a dynamic snapshot (``t=None``) or a batched
@@ -119,13 +121,13 @@ class AeroelasticCase:
 
     @classmethod
     def initialise(
-        cls,
-        initial_snapshot: AeroelasticCase,
-        t: Array,
-        use_f_ext_follower: bool,
-        use_f_ext_dead: bool,
-        structure: BeamStructure,
-        zeta_b0: ArrayList,
+            cls,
+            initial_snapshot: AeroelasticCase,
+            t: Array,
+            use_f_ext_follower: bool,
+            use_f_ext_dead: bool,
+            structure: BeamStructure,
+            zeta_b0: ArrayList,
     ) -> AeroelasticCase:
         """Build a batched AeroelasticCase from any single-timestep case."""
         if initial_snapshot.is_batched:
@@ -204,12 +206,12 @@ class AeroelasticCase:
         )
 
     def plot(
-        self,
-        directory: os.PathLike | str,
-        index: int | Sequence[int] | Array | slice | None = None,
-        n_interp: int = 0,
-        plot_bound: bool = True,
-        plot_wake: bool = True,
+            self,
+            directory: os.PathLike | str,
+            index: int | Sequence[int] | Array | slice | None = None,
+            n_interp: int = 0,
+            plot_bound: bool = True,
+            plot_wake: bool = True,
     ) -> tuple[Path, Sequence[Path]]:
         r"""Plot the aeroelastic case.
         :param directory: Directory to save the plots to.
@@ -255,12 +257,12 @@ class AeroelasticMinimalStates:
 
     @staticmethod
     def from_vector(
-        vect: Array,
-        n_dof: int,
-        aero_shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None],
+            vect: Array,
+            n_dof: int,
+            aero_shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None],
     ) -> AeroelasticMinimalStates:
         struct = StructureMinimalStates.from_mat(vect[: 5 * n_dof].reshape(5, n_dof))
-        aero = AeroFullStates.from_vector(vect[5 * n_dof :], aero_shapes)
+        aero = AeroFullStates.from_vector(vect[5 * n_dof:], aero_shapes)
         return AeroelasticMinimalStates(structure=struct, aero=aero)
 
     def ravel(self) -> Array:
@@ -285,9 +287,9 @@ class AeroelasticDesignVariables(DesignVariables):
     _static: ClassVar[tuple[str, ...]] = ("shapes", "n_x")
 
     def __init__(
-        self,
-        structure_dv: StructureDesignVariables,
-        aero_dv: AeroDesignVariables,
+            self,
+            structure_dv: StructureDesignVariables,
+            aero_dv: AeroDesignVariables,
     ):
         super().__init__()
         self.structure: StructureDesignVariables = structure_dv
@@ -309,9 +311,9 @@ class AeroelasticDesignVariables(DesignVariables):
         }
 
     def split_adjoint(
-        self,
-        d_f_d_x: dict[str, Array | ArrayList | dict[str, Array] | None],
-        f_shape: tuple[int, ...],
+            self,
+            d_f_d_x: dict[str, Array | ArrayList | dict[str, Array] | None],
+            f_shape: tuple[int, ...],
     ) -> AeroelasticDesignVariables:
         struct_dv = StructureDesignVariables(
             **{k: v for k, v in d_f_d_x.items() if k in self.structure.to_dict()},
@@ -334,22 +336,12 @@ class AeroelasticDesignVariables(DesignVariables):
         self.aero += other.aero
         return self
 
-    def add_structure_dv(
-        self, other: StructureDesignVariables
-    ) -> AeroelasticDesignVariables:
-        structure_dv = deepcopy(self.structure)
-        structure_dv += other
-        return AeroelasticDesignVariables(
-            structure_dv=structure_dv,
-            aero_dv=self.aero,
-        )
-
     @staticmethod
     def zeros(
-        system: BaseCoupledAeroelastic,
-        case: AeroelasticCase,
-        grads_to_compute: AeroelasticGradsToCompute | None,
-        j_shape: tuple[int, ...],
+            system: BaseCoupledAeroelastic,
+            case: AeroelasticCase,
+            grads_to_compute: AeroelasticGradsToCompute | None,
+            j_shape: tuple[int, ...],
     ) -> AeroelasticDesignVariables:
         return AeroelasticDesignVariables(
             structure_dv=StructureDesignVariables(
@@ -358,7 +350,7 @@ class AeroelasticDesignVariables(DesignVariables):
                 else None,
                 orientation_euler=jnp.zeros((*j_shape, 3))
                 if grads_to_compute is None
-                or grads_to_compute.structure.orientation_euler
+                   or grads_to_compute.structure.orientation_euler
                 else None,
                 k_cs=jnp.zeros((*j_shape, *system.structure.k_cs.shape))
                 if grads_to_compute is None or grads_to_compute.structure.k_cs
@@ -368,20 +360,20 @@ class AeroelasticDesignVariables(DesignVariables):
                 else None,
                 m_lumped=jnp.zeros((*j_shape, *system.structure.m_lumped.shape))
                 if system.structure.use_lumped_mass
-                and (grads_to_compute is None or grads_to_compute.structure.m_lumped)
+                   and (grads_to_compute is None or grads_to_compute.structure.m_lumped)
                 else None,
                 f_ext_dead=jnp.zeros((*j_shape, *case.structure.f_ext_dead.shape))
                 if case.structure.f_ext_dead is not None
-                and (grads_to_compute is None or grads_to_compute.structure.f_ext_dead)
+                   and (grads_to_compute is None or grads_to_compute.structure.f_ext_dead)
                 else None,
                 f_ext_follower=jnp.zeros(
                     (*j_shape, *case.structure.f_ext_follower.shape)
                 )
                 if case.structure.f_ext_follower is not None
-                and (
-                    grads_to_compute is None
-                    or grads_to_compute.structure.f_ext_follower
-                )
+                   and (
+                           grads_to_compute is None
+                           or grads_to_compute.structure.f_ext_follower
+                   )
                 else None,
                 thrust_t={
                     k: jnp.zeros((*j_shape, *v.shape))
@@ -421,7 +413,7 @@ class AeroelasticDesignVariables(DesignVariables):
 
     @classmethod
     def concatenate(
-        cls, *dvs: AeroelasticDesignVariables
+            cls, *dvs: AeroelasticDesignVariables
     ) -> AeroelasticDesignVariables:
         aero_dvs = AeroDesignVariables.concatenate(*[dv.aero for dv in dvs])
         structure_dv = StructureDesignVariables.concatenate(
@@ -430,10 +422,10 @@ class AeroelasticDesignVariables(DesignVariables):
         return AeroelasticDesignVariables(aero_dv=aero_dvs, structure_dv=structure_dv)
 
     def plot(
-        self,
-        case: AeroelasticCase,
-        i_ts: int | None,
-        directory: os.PathLike | str,
+            self,
+            case: AeroelasticCase,
+            i_ts: int | None,
+            directory: os.PathLike | str,
     ) -> Sequence[Path]:
         paths = []
 

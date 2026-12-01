@@ -1069,19 +1069,19 @@ class BaseBeamStructure:
             n_modes: int,
             remove_complex_conjugate: bool = True,
             int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-    ) -> tuple[Array, Array, Array]:
-        *_, modes, m_nodal, k_nodal = self.base_modal(
+    ) -> tuple[Array, Array, Array, Array]:
+        *_, modes_r, modes_l, m_nodal, k_nodal = self.base_modal(
             case=case,
             int_order=int_order,
             n_modes=n_modes,
             remove_complex_conjugate=remove_complex_conjugate,
         )
 
-        # modes has shape (n_modes, n_free_dof) (rows are mode shapes)
-        m_modal = modes @ m_nodal @ modes.T  # (n_modes, n_modes)
-        k_modal = modes @ k_nodal @ modes.T  # (n_modes, n_modes)
+        # modes_r/modes_l have shape (n_modes, n_free_dof), and coincide for a symmetric system
+        m_modal = modes_l @ m_nodal @ modes_r.T  # (n_modes, n_modes)
+        k_modal = modes_l @ k_nodal @ modes_r.T  # (n_modes, n_modes)
 
-        return m_modal, k_modal, modes
+        return m_modal, k_modal, modes_r, modes_l
 
     def modal(
             self,
@@ -1161,7 +1161,7 @@ class BaseBeamStructure:
             damp_range: tuple[float | Array, float | Array],
             alpha_m: float | Array = 0.0,
             beta_k: float | Array = 0.0,
-    ) -> tuple[Array, Array, Array]:
+    ) -> tuple[Array, Array, Array, Array]:
         # Cholesky-transformed symmetric eigenproblem: K phi = omega^2 M phi
         # ensure symmetry
         m_sym = 0.5 * (m_nodal + m_nodal.T)
@@ -1200,7 +1200,9 @@ class BaseBeamStructure:
                 & (damping <= damp_range[1])
         )
         idx = jnp.argsort(~in_range, stable=True)
-        return freq_hz[idx], damping[idx], modes[:, idx]
+        modes_ordered = modes[:, idx]
+        # symmetric system, so left and right eigenvectors are identical
+        return freq_hz[idx], damping[idx], modes_ordered, modes_ordered
 
     @staticmethod
     def _base_modal_nonsymmetric(
@@ -1209,10 +1211,21 @@ class BaseBeamStructure:
             freq_range: tuple[float | Array, float | Array],
             damp_range: tuple[float | Array, float | Array],
             remove_complex_conjugate: bool,
-    ) -> tuple[Array, Array, Array]:
+    ) -> tuple[Array, Array, Array, Array]:
         # non-symmetric fallback for follower-load-deformed references
         m_inv_k = jnp.linalg.solve(m_nodal, k_nodal)
-        omega_sq, modes = jnp.linalg.eig(m_inv_k)
+        omega_sq, modes_r = jax.lax.linalg.eig(
+            m_inv_k, compute_left_eigenvectors=False, enable_eigvec_derivs=True
+        )
+
+        m_t_inv_k_t = jnp.linalg.solve(m_nodal.T, k_nodal.T)
+        omega_sq_l, modes_l_raw = jax.lax.linalg.eig(
+            m_t_inv_k_t, compute_left_eigenvectors=False, enable_eigvec_derivs=True
+        )
+
+        # match left and right eigendecompositions by eigenvalue
+        match_idx = jnp.argmin(jnp.abs(omega_sq_l[None, :] - omega_sq[:, None]), axis=1)
+        modes_l_matched = modes_l_raw[:, match_idx]
 
         s = jnp.sqrt(-omega_sq)
         s = jnp.where(jnp.imag(s) < 0, -s, s)
@@ -1240,11 +1253,13 @@ class BaseBeamStructure:
         idx = idx[range_idx]
         ordered_freq = ordered_freq[range_idx]
         out_damping = out_damping[range_idx]
-        out_modes = modes[:, idx].real
-        # per-mode mass normalisation: phi^T M phi = 1
-        m_diag = jnp.einsum("im,ij,jm->m", out_modes, m_nodal, out_modes)
-        out_modes /= jnp.sqrt(jnp.abs(m_diag))
-        return ordered_freq, out_damping, out_modes
+        out_modes_r = modes_r[:, idx].real
+        out_modes_l = modes_l_matched[:, idx].real
+
+        # bi-orthogonal mass normalisation: psi_i^T M phi_i = 1 for each retained pair
+        c = jnp.einsum("im,ij,jm->m", out_modes_l, m_nodal, out_modes_r)
+        out_modes_l /= c[None, :]
+        return ordered_freq, out_damping, out_modes_r, out_modes_l
 
     def base_modal(
             self,
@@ -1254,7 +1269,7 @@ class BaseBeamStructure:
             n_modes: int = 20,
             freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
             damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
-    ) -> tuple[Array, Array, Array, Array, Array]:
+    ) -> tuple[Array, Array, Array, Array, Array, Array]:
         m_nodal, k_nodal = self.make_nodal_m_k(case=case, int_order=int_order)
 
         # dispatch based on stiffness symmetry and mass positive-definiteness;
@@ -1265,7 +1280,7 @@ class BaseBeamStructure:
         )
         m_sym = 0.5 * (m_nodal + m_nodal.T)
         m_pd = jnp.linalg.eigvalsh(m_sym)[0] > 0.0
-        ordered_freq, out_damping, out_modes = jax.lax.cond(
+        ordered_freq, out_damping, out_modes_r, out_modes_l = jax.lax.cond(
             (k_asymmetry < 1e-10) & m_pd,
             lambda: self._base_modal_symmetric(
                 m_nodal=m_nodal,
@@ -1303,7 +1318,8 @@ class BaseBeamStructure:
         return (
             ordered_freq[:n_modes],
             out_damping[:n_modes],
-            out_modes[:, :n_modes].T,
+            out_modes_r[:, :n_modes].T,
+            out_modes_l[:, :n_modes].T,
             m_nodal,
             k_nodal,
         )

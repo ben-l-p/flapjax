@@ -1,4 +1,3 @@
-from collections.abc import Sequence
 from typing import Literal
 
 import jax.numpy as jnp
@@ -6,8 +5,8 @@ from jax import Array, vmap
 
 
 def check_if_so3_g(
-    rmat: Array,
-    raise_if_false: bool = True,
+        rmat: Array,
+        raise_if_false: bool = True,
 ) -> bool:
     r"""
     Check if rotation matrix is a valid SO3 group element
@@ -34,8 +33,8 @@ def check_if_so3_g(
 
     # if not orthogonal
     if not (
-        jnp.allclose(rmat.T @ rmat, jnp.eye(3))
-        and jnp.allclose(rmat @ rmat.T, jnp.eye(3))
+            jnp.allclose(rmat.T @ rmat, jnp.eye(3))
+            and jnp.allclose(rmat @ rmat.T, jnp.eye(3))
     ):
         if raise_if_false:
             raise ValueError("Matrix is not SO3 as it is not orthogonal")
@@ -190,56 +189,8 @@ def check_if_all_se3_a(h_tildes: Array, raise_if_false: bool = True) -> bool:
     return True
 
 
-def k_t_expected(coeffs: Array | Sequence[float], length: Array | float) -> Array:
-    r"""
-    Compute expected two-node beam undeformed element stiffness matrix given coefficients and length
-    :param coeffs: Stiffness coefficients which make up the diagonal of the local stiffness matrix, ``(6, )``.
-    :param length: Beam length, ()
-    :return: Beam tangent stiffness matrix, ``(12, 12)``
-    """
-    if (isinstance(coeffs, Array) and coeffs.shape != (6,)) or (
-        isinstance(coeffs, Sequence) and len(coeffs) != 6
-    ):
-        raise ValueError("Coefficients array must be of shape (6, )")
-
-    if isinstance(length, Array) and not jnp.isscalar(length):
-        raise ValueError("Length l0 must be a scalar value")
-
-    eax, *_, gjx, eiy, eiz = coeffs
-
-    k_upper_left = jnp.array(
-        [
-            [eax / length, 0.0, 0.0, 0.0, 0.0, 0.0],
-            [0.0, 12.0 * eiz / length**3, 0.0, 0.0, 0.0, 6.0 * eiz / length**2],
-            [0.0, 0.0, 12.0 * eiy / length**3, 0.0, -6.0 * eiy / length**2, 0.0],
-            [0.0, 0.0, 0.0, gjx / length, 0.0, 0.0],
-            [0.0, 0.0, -6.0 * eiy / length**2, 0.0, 4.0 * eiy / length, 0.0],
-            [0.0, 6.0 * eiz / length**2, 0.0, 0.0, 0.0, 4.0 * eiz / length],
-        ]
-    )
-
-    k_upper_right = jnp.array(
-        [
-            [-eax / length, 0.0, 0.0, 0.0, 0.0, 0.0],
-            [0.0, -12.0 * eiz / length**3, 0.0, 0.0, 0.0, 6.0 * eiz / length**2],
-            [0.0, 0.0, -12.0 * eiy / length**3, 0.0, -6.0 * eiy / length**2, 0.0],
-            [0.0, 0.0, 0.0, -gjx / length, 0.0, 0.0],
-            [0.0, 0.0, 6.0 * eiy / length**2, 0.0, 2.0 * eiy / length, 0.0],
-            [0.0, -6.0 * eiz / length**2, 0.0, 0.0, 0.0, 2.0 * eiz / length],
-        ]
-    )
-
-    k_lower_left = k_upper_right.T
-
-    k_lower_right = k_upper_left
-    k_lower_right = k_lower_right.at[1:3, 4:6].mul(-1.0)
-    k_lower_right = k_lower_right.at[4:6, 1:3].mul(-1.0)
-
-    return jnp.block([[k_upper_left, k_upper_right], [k_lower_left, k_lower_right]])
-
-
 def const_curvature_beam(
-    kappa: float | Array, s: float | Array, direction: Literal["y", "z"]
+        kappa: float | Array, s: float | Array, direction: Literal["y", "z"]
 ) -> Array:
     r"""
     For a beam with constant curvature, with base node at the origin and curvature in the positive z direction
@@ -260,21 +211,3 @@ def const_curvature_beam(
             return jnp.array([x, v_deflection, 0.0])
         case _:
             raise ValueError("Direction must be 'y' or 'z'")
-
-
-def get_curvature(d: Array) -> Array:
-    r"""
-    Obtain curvature from relative configuration vector
-    :param d: Relative configuration vector, ``(6, )``
-    :return: Curvature of neutral axis, ()
-    """
-    return jnp.linalg.norm(jnp.cross(d[3:], d[:3])) / jnp.linalg.norm(d[:3])
-
-
-def get_torsion(d: Array) -> Array:
-    r"""
-    Obtain torsion from relative configuration vector
-    :param d: Relative configuration vector, ``(6, )``
-    :return: Torsion of neutral axis, ()
-    """
-    return -jnp.inner(d[3:], d[:3]) / jnp.linalg.norm(d[:3])

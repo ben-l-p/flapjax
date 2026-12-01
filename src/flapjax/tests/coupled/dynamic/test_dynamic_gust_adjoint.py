@@ -45,18 +45,18 @@ def _build_wing(k_cs: Array, gust_amplitude: float | Array):
     )
     conv = ConvergenceSettings(
         max_n_iter=100,
-        rel_disp_tol=0.0,
-        abs_disp_tol=0.0,
-        rel_force_tol=0.0,
-        abs_force_tol=0.0,
+        rel_disp_tol=1e-7,
+        abs_disp_tol=1e-9,
+        rel_force_tol=1e-7,
+        abs_force_tol=1e-9,
     )
     wing.structure.struct_convergence_settings = conv
     wing.fsi_convergence_settings = ConvergenceSettings(
         max_n_iter=40,
-        rel_disp_tol=0.0,
-        abs_disp_tol=0.0,
-        rel_force_tol=0.0,
-        abs_force_tol=0.0,
+        rel_disp_tol=1e-6,
+        abs_disp_tol=1e-8,
+        rel_force_tol=1e-6,
+        abs_force_tol=1e-8,
     )
     wing.structure.spectral_radius = 1.0
     wing.aero.gamma_dot_relaxation = 0.7
@@ -74,6 +74,16 @@ def _run_primal(k_cs: Array, gust_amplitude: float | Array):
     return wing, static_sol, dynamic_sol
 
 
+_primal_cache: dict = {}
+
+
+def _run_primal_cached(k_cs: Array, gust_amplitude: float | Array):
+    key = (tuple(jnp.asarray(k_cs).flatten().tolist()), float(gust_amplitude))
+    if key not in _primal_cache:
+        _primal_cache[key] = _run_primal(k_cs, gust_amplitude)
+    return _primal_cache[key]
+
+
 def _total_objective(wing: CoupledAeroelastic, dynamic_sol: AeroelasticCase) -> Array:
     """Sum the per-timestep objective over the full trajectory."""
     dv = wing.get_design_variables(case=dynamic_sol, grads_to_compute=None)
@@ -89,7 +99,7 @@ class TestDynamicGustAdjoint:
 
     @classmethod
     def setup_class(cls):
-        cls.wing, cls.static_sol, cls.dynamic_sol = _run_primal(
+        cls.wing, cls.static_sol, cls.dynamic_sol = _run_primal_cached(
             k_cs_base, gust_amplitude_base
         )
         cls.baseline_obj = _total_objective(cls.wing, cls.dynamic_sol)
@@ -110,10 +120,10 @@ class TestDynamicGustAdjoint:
     def test_gust_amplitude_gradient(self):
         """Adjoint gradient w.r.t. gust_amplitude verified by centered finite differences."""
         eps = 1e-3
-        _, _, sol_plus = _run_primal(k_cs_base, gust_amplitude_base + eps)
-        _, _, sol_minus = _run_primal(k_cs_base, gust_amplitude_base - eps)
-        wing_plus = _build_wing(k_cs_base, gust_amplitude_base + eps)
-        wing_minus = _build_wing(k_cs_base, gust_amplitude_base - eps)
+        wing_plus, _, sol_plus = _run_primal_cached(k_cs_base, gust_amplitude_base + eps)
+        wing_minus, _, sol_minus = _run_primal_cached(
+            k_cs_base, gust_amplitude_base - eps
+        )
 
         fd_grad = (
                           _total_objective(wing_plus, sol_plus)
@@ -132,7 +142,7 @@ class TestDynamicGustAdjoint:
         """Adjoint gradient w.r.t. `k_cs[3, 3]` verified by forward finite differences."""
         eps = 1e-3
         k_cs_plus = k_cs_base.at[3, 3].add(eps)
-        wing_plus, _, sol_plus = _run_primal(k_cs_plus, gust_amplitude_base)
+        wing_plus, _, sol_plus = _run_primal_cached(k_cs_plus, gust_amplitude_base)
 
         fd_grad = (_total_objective(wing_plus, sol_plus) - self.baseline_obj) / eps
         if self.dynamic_grad.structure.k_cs is None:

@@ -51,6 +51,19 @@ def _solve(u_inf: Array, k_cs: Array):
     return wing, sol
 
 
+_solve_cache: dict = {}
+
+
+def _solve_cached(u_inf: Array, k_cs: Array):
+    key = (
+        tuple(jnp.asarray(u_inf).flatten().tolist()),
+        tuple(jnp.asarray(k_cs).flatten().tolist()),
+    )
+    if key not in _solve_cache:
+        _solve_cache[key] = _solve(u_inf, k_cs)
+    return _solve_cache[key]
+
+
 class TestForwardStaticAeroelasticAdjoint:
     ad_mode: Literal["forward", "reverse"] = "forward"
 
@@ -61,7 +74,7 @@ class TestForwardStaticAeroelasticAdjoint:
 
     @classmethod
     def setup_class(cls):
-        cls.wing, cls.sol = _solve(u_inf=u_inf_base, k_cs=k_cs_base)
+        cls.wing, cls.sol = _solve_cached(u_inf=u_inf_base, k_cs=k_cs_base)
         cls.grad: AeroelasticDesignVariables = cls.wing.static_adjoint(
             case=cls.sol,
             objective=_objective,
@@ -80,7 +93,9 @@ class TestForwardStaticAeroelasticAdjoint:
         """Adjoint gradient w.r.t. u_inf verified by finite differences."""
 
         eps = 1e-2
-        new_wing, new_sol = _solve(u_inf=u_inf_base.at[0].add(eps), k_cs=k_cs_base)
+        new_wing, new_sol = _solve_cached(
+            u_inf=u_inf_base.at[0].add(eps), k_cs=k_cs_base
+        )
 
         new_obj = _objective(
             new_sol.get_full_states(),
@@ -103,7 +118,9 @@ class TestForwardStaticAeroelasticAdjoint:
         """Adjoint gradient w.r.t. k_cs verified by finite differences."""
         eps = 1e-2
 
-        new_wing, new_sol = _solve(u_inf=u_inf_base, k_cs=k_cs_base.at[3, 3].add(eps))
+        new_wing, new_sol = _solve_cached(
+            u_inf=u_inf_base, k_cs=k_cs_base.at[3, 3].add(eps)
+        )
 
         new_obj = _objective(
             new_sol.get_full_states(),

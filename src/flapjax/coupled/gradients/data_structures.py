@@ -6,14 +6,8 @@ from typing import ClassVar
 from jax import Array
 from jax import numpy as jnp
 
-from flapjax.aero.gradients.data_structures import (
-    AeroGradsToCompute,
-    AeroJacobianApproximations,
-)
-from flapjax.structure.gradients.data_structures import (
-    StructureGradsToCompute,
-    StructureJacobianApproximations,
-)
+from flapjax.aero.gradients.data_structures import AeroGradsToCompute
+from flapjax.structure.gradients.data_structures import StructureGradsToCompute
 from flapjax.utils.print_utils import jax_print, print_table_line
 from flapjax.utils.utils import make_pytree
 
@@ -26,24 +20,16 @@ class AeroelasticGradsToCompute:
     aero: AeroGradsToCompute = field(default_factory=AeroGradsToCompute)
 
 
-@dataclass
-class AeroelasticJacobianApproximations:
-    structure: StructureJacobianApproximations = field(
-        default_factory=StructureJacobianApproximations
-    )
-    aero: AeroJacobianApproximations = field(default_factory=AeroJacobianApproximations)
-
-
 @make_pytree
 class TrimVariables:
     _static: ClassVar[tuple[str, ...]] = ()
 
     def __init__(
-        self,
-        cs_ang: dict[str, Array],
-        thrust: dict[str, Array],
-        trim_angles: dict[str, Array],
-        hinge_angle: dict[str, Array] | None = None,
+            self,
+            cs_ang: dict[str, Array],
+            thrust: dict[str, Array],
+            trim_angles: dict[str, Array],
+            hinge_angle: dict[str, Array] | None = None,
     ):
         self.cs_ang: dict[str, Array] = cs_ang
         self.thrust: dict[str, Array] = thrust

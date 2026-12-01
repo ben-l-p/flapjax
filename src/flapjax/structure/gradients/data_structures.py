@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from math import prod
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Self
@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING, ClassVar, Self
 from jax import Array
 from jax import numpy as jnp
 
-from flapjax.aero.gradients.data_structures import ApproxJacobianEntry
 from flapjax.algebra.array_utils import ArrayListShape
 from flapjax.plotting.beam import plot_beam_to_vtk
 from flapjax.utils.data_structures import DesignVariables
@@ -54,65 +53,21 @@ class StructureGradsToCompute:
     thrust_t: bool = False
 
 
-@dataclass
-class VarphiApprox:
-    varphi_nm1: ApproxJacobianEntry = None
-    varphi_n: ApproxJacobianEntry = None
-    v_nm1: ApproxJacobianEntry = None
-    a_nm1: ApproxJacobianEntry = None
-    a_n: ApproxJacobianEntry = None
-
-
-@dataclass
-class VApprox:
-    v_nm1: ApproxJacobianEntry = None
-    v_n: ApproxJacobianEntry = None
-    a_nm1: ApproxJacobianEntry = None
-    a_n: ApproxJacobianEntry = None
-
-
-@dataclass
-class VDotApprox:
-    varphi_nm1: ApproxJacobianEntry = None
-    varphi_n: ApproxJacobianEntry = None
-    v_nm1: ApproxJacobianEntry = None
-    v_n: ApproxJacobianEntry = None
-    v_dot_nm1: ApproxJacobianEntry = None
-    v_dot_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-
-
-@dataclass
-class AApprox:
-    v_dot_nm1: ApproxJacobianEntry = None
-    v_dot_n: ApproxJacobianEntry = None
-    a_nm1: ApproxJacobianEntry = None
-    a_n: ApproxJacobianEntry = None
-
-
-@dataclass
-class StructureJacobianApproximations:
-    varphi: VarphiApprox = field(default_factory=VarphiApprox)
-    v: VApprox = field(default_factory=VApprox)
-    v_dot: VDotApprox = field(default_factory=VDotApprox)
-    a: AApprox = field(default_factory=AApprox)
-
-
 @make_pytree
 class StructureDesignVariables(DesignVariables):
     _static: ClassVar[tuple[str, ...]] = ("f_shape", "f_size", "n_x", "shapes")
 
     def __init__(
-        self,
-        x0: Array | None,
-        orientation_euler: Array | None,
-        k_cs: Array | None,
-        m_cs: Array | None,
-        m_lumped: Array | None,
-        f_ext_follower: Array | None,
-        f_ext_dead: Array | None,
-        thrust_t: dict[str, Array] | None,
-        f_shape: tuple[int, ...],
+            self,
+            x0: Array | None,
+            orientation_euler: Array | None,
+            k_cs: Array | None,
+            m_cs: Array | None,
+            m_lumped: Array | None,
+            f_ext_follower: Array | None,
+            f_ext_dead: Array | None,
+            thrust_t: dict[str, Array] | None,
+            f_shape: tuple[int, ...],
     ):
         super().__init__()
         self.x0: Array | None = x0
@@ -218,10 +173,10 @@ class StructureDesignVariables(DesignVariables):
         )
 
     def plot(
-        self,
-        case: StructureCase,
-        directory: os.PathLike | str,
-        n_interp: int = 0,
+            self,
+            case: StructureCase,
+            directory: os.PathLike | str,
+            n_interp: int = 0,
     ) -> Path:
         if self.f_size != 1:
             raise ValueError("Can only plot gradients for scalar objective functions.")

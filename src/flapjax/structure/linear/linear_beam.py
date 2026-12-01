@@ -55,15 +55,15 @@ class LinearBeam(
     )
 
     def __init__(
-        self,
-        beam: BaseBeamStructure,
-        reference: StructureCase,
-        n_modes: int | None,
-        dt: float | Array,
-        modal_inputs: bool = False,
-        modal_outputs: bool = False,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            self,
+            beam: BaseBeamStructure,
+            reference: StructureCase,
+            n_modes: int | None,
+            dt: float | Array,
+            modal_inputs: bool = False,
+            modal_outputs: bool = False,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
     ):
         if prescribed_dofs is not None:
             prescribed_dofs = beam.make_prescribed_dofs_tuple(prescribed_dofs)
@@ -86,10 +86,10 @@ class LinearBeam(
                 "Modal projection for inputs or outputs requires the system states to be modal."
             )
 
-        # compute m, k, mode_shapes so that the superclass has access when initialised
+        # compute m, k, mode_shapes so that the superclass has access when initialised.
         if self.modal_states:
             assert n_modes is not None
-            self.m, self.k, self.mode_shapes = beam.make_modal_m_k(
+            self.m, self.k, self.mode_shapes, self.mode_shapes_left = beam.make_modal_m_k(
                 case=reference,
                 int_order=int_order,
                 n_modes=n_modes,
@@ -97,6 +97,7 @@ class LinearBeam(
         else:
             self.m, self.k = beam.make_nodal_m_k(case=reference, int_order=int_order)
             self.mode_shapes = None
+            self.mode_shapes_left = None
 
         # Rayleigh damping matrix
         self.alpha_m: float = beam.alpha_m
@@ -121,16 +122,18 @@ class LinearBeam(
 
     def nodal_to_modal(self, q_nodal: Array) -> Array:
         r"""
-        Convert a nodal property to a modal property.
+        Convert a nodal property to a modal property, via the bi-orthogonal test/projection basis
+        (``mode_shapes_left``; equal to ``mode_shapes`` for a symmetric structural system).
         :param q_nodal: Nodal property, ``(n_free_dof, )``.
         :return: Modal property, ``(n_modes, )``.
         """
 
-        return self.mode_shapes @ q_nodal
+        return self.mode_shapes_left @ q_nodal
 
     def modal_to_nodal(self, q_modal: Array) -> Array:
         r"""
-        Convert a modal property to a nodal property.
+        Convert a modal property to a nodal property, via the trial/reconstruction basis
+        (``mode_shapes``).
         :param q_modal: Mode property, ``(n_modes, )``.
         :return: Nodal property, ``(n_free_dofs, )``.
         """
@@ -138,7 +141,7 @@ class LinearBeam(
         return q_modal @ self.mode_shapes
 
     def extract_reference_inputs(
-        self,
+            self,
     ) -> dict[str, Array | None]:
         # combine follower and dead reference forces into a single global-frame reference
         rmat_ref = self.reference.hg[:, :3, :3]
@@ -165,12 +168,12 @@ class LinearBeam(
             return {"f_ext": f_ext_ref}
 
         # modal_inputs: project the free-dof global-frame reference onto modes
-        assert self.mode_shapes is not None
+        assert self.mode_shapes_left is not None
         free_dofs_arr = jnp.array(self.free_dofs)
         return {"f_ext": self.nodal_to_modal(f_ext_ref.ravel()[free_dofs_arr])}
 
     def extract_reference_states(
-        self,
+            self,
     ) -> dict[str, Array | None]:
         return {
             "q": jnp.zeros(self.n_modes)
@@ -182,7 +185,7 @@ class LinearBeam(
         }
 
     def extract_reference_outputs(
-        self,
+            self,
     ) -> dict[str, Array | None]:
         return {
             "q": jnp.zeros(self.n_modes)
@@ -199,19 +202,19 @@ class LinearBeam(
 
     @property
     def state_object(
-        self,
+            self,
     ) -> type[StructureStateUnflattened]:
         return StructureStateUnflattened
 
     @property
     def output_object(
-        self,
+            self,
     ) -> type[StructureOutputUnflattened]:
         return StructureOutputUnflattened
 
     def _make_input_slices(
-        self,
-        reference: StructureCase,
+            self,
+            reference: StructureCase,
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create input slices for the input vector.
@@ -228,7 +231,7 @@ class LinearBeam(
         return self._make_slices(slice_entries)
 
     def _make_state_slices(
-        self, reference: StructureCase
+            self, reference: StructureCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create state slices for the state vector.
@@ -249,7 +252,7 @@ class LinearBeam(
         return self._make_slices(slice_entries)
 
     def _make_output_slices(
-        self, reference: StructureCase
+            self, reference: StructureCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create output slices for the output vector.
@@ -282,8 +285,10 @@ class LinearBeam(
 
         * States: nodal-free-dof :math:`[q, \dot q]` of length ``2 * n_free_dof`` when ``n_modes is None``, or modal
           :math:`[q_m, \dot q_m]` of length ``2 * n_modes`` when ``modal_states``. Modal mass and stiffness are the
-          projected :math:`\Phi M \Phi^T` / :math:`\Phi K \Phi^T` with ``Phi = mode_shapes`` of shape
-          ``[n_modes, n_free_dof]`` (rows are mode shapes).
+          projected :math:`\Psi M \Phi^T` / :math:`\Psi K \Phi^T` with ``Phi = mode_shapes`` (trial/reconstruction
+          basis) and ``Psi = mode_shapes_left`` (bi-orthogonal test/projection basis), both of shape
+          ``[n_modes, n_free_dof]`` (rows are mode shapes); ``Psi`` coincides with ``Phi`` for a symmetric structural
+          system, but not for a non-symmetric (follower-load-deformed) one.
         * Inputs: a single global-frame external force ``f_ext``. Non-modal inputs are per-node ``[n_nodes, 6]``. Modal
           inputs are direct modal forces of length ``n_modes``, requiring the user to have already applied the modal
           projection.
@@ -356,9 +361,9 @@ class LinearBeam(
 
     # noinspection PyMethodOverriding
     def run(
-        self,
-        u: StructureInputUnflattened,
-        x0: StructureStateUnflattened | None = None,
+            self,
+            u: StructureInputUnflattened,
+            x0: StructureStateUnflattened | None = None,
     ) -> StructureLinearResult:
         r"""
         Run the linear system.
@@ -368,7 +373,7 @@ class LinearBeam(
         """
 
         assert (
-            isinstance(self.reference, StructureCase) and not self.reference.is_dynamic
+                isinstance(self.reference, StructureCase) and not self.reference.is_dynamic
         ), "Reference structure must be a static Structure"
 
         # has to be specified in the input object, as the linear system does not know how many time steps to run for in
@@ -396,7 +401,7 @@ class LinearBeam(
                         q0__ = self.nodal_to_modal(q0_nodal)
                     else:
                         q0__ = q0_nodal
-                case (self.n_modes,):
+                case (self.n_modes, ):
                     if not self.modal_states:
                         raise NotImplementedError(
                             "Inputs cannot be modal for a nodal system"

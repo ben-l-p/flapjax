@@ -42,7 +42,6 @@ from flapjax.utils.linear import (
 from flapjax.utils.print_utils import (
     jax_print,
     print_table_line,
-    print_table_title,
 )
 from flapjax.utils.utils import make_pytree
 
@@ -73,19 +72,19 @@ class LinearCoupled(
     )
 
     def __init__(
-        self,
-        case: BaseCoupledAeroelastic,
-        reference: AeroelasticCase,
-        batch_size: int | None,
-        n_struct_modes: int | None,
-        wake_type: LinearWakeType = "frozen",
-        bound_upwash: bool = True,
-        wake_upwash: bool = False,
-        unsteady_force: bool = True,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-        *,
-        skip_checks: bool = False,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            self,
+            case: BaseCoupledAeroelastic,
+            reference: AeroelasticCase,
+            batch_size: int | None,
+            n_struct_modes: int | None,
+            wake_type: LinearWakeType = "frozen",
+            bound_upwash: bool = True,
+            wake_upwash: bool = False,
+            unsteady_force: bool = True,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            *,
+            skip_checks: bool = False,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
     ):
         if prescribed_dofs is not None:
             prescribed_dofs = case.structure.make_prescribed_dofs_tuple(prescribed_dofs)
@@ -151,11 +150,11 @@ class LinearCoupled(
         return self._reference
 
     def extract_reference_inputs(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         inputs = (
-            self.aero.extract_reference_inputs()
-            | self.structure.extract_reference_inputs()
+                self.aero.extract_reference_inputs()
+                | self.structure.extract_reference_inputs()
         )
 
         # remove redundant
@@ -164,11 +163,11 @@ class LinearCoupled(
         return inputs
 
     def extract_reference_states(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         states = (
-            self.aero.extract_reference_states()
-            | self.structure.extract_reference_states()
+                self.aero.extract_reference_states()
+                | self.structure.extract_reference_states()
         )
 
         # remove redundant
@@ -176,11 +175,11 @@ class LinearCoupled(
         return states
 
     def extract_reference_outputs(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         states = (
-            self.aero.extract_reference_outputs()
-            | self.structure.extract_reference_outputs()
+                self.aero.extract_reference_outputs()
+                | self.structure.extract_reference_outputs()
         )
 
         # remove redundant
@@ -194,18 +193,18 @@ class LinearCoupled(
 
     @property
     def state_object(
-        self,
+            self,
     ) -> type[AeroelasticStateUnflattened]:
         return AeroelasticStateUnflattened
 
     @property
     def output_object(
-        self,
+            self,
     ) -> type[AeroelasticOutputUnflattened]:
         return AeroelasticOutputUnflattened
 
     def _make_input_slices(
-        self, reference: AeroelasticCase
+            self, reference: AeroelasticCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create input slices for the input vector.
@@ -242,7 +241,7 @@ class LinearCoupled(
         return self._make_slices(slice_entries)
 
     def _make_state_slices(
-        self, reference: AeroelasticCase
+            self, reference: AeroelasticCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create state slices for the state vector.
@@ -273,7 +272,7 @@ class LinearCoupled(
         return self._make_slices(slice_entries)
 
     def _make_output_slices(
-        self, reference: AeroelasticCase
+            self, reference: AeroelasticCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create output slices for the output vector.
@@ -286,16 +285,16 @@ class LinearCoupled(
         return self._make_slices(slice_entries)
 
     def step(
-        self,
-        gamma_b_vec: Array | None = None,
-        gamma_w_vec: Array | None = None,
-        gamma_b_nm1_vec: Array | None = None,
-        zeta_w_vec: Array | None = None,
-        nu_b_vec: Array | None = None,
-        nu_w_vec: Array | None = None,
-        f_ext: Array | None = None,
-        q_nodal: Array | None = None,
-        q_dot_nodal: Array | None = None,
+            self,
+            gamma_b_vec: Array | None = None,
+            gamma_w_vec: Array | None = None,
+            gamma_b_nm1_vec: Array | None = None,
+            zeta_w_vec: Array | None = None,
+            nu_b_vec: Array | None = None,
+            nu_w_vec: Array | None = None,
+            f_ext: Array | None = None,
+            q_nodal: Array | None = None,
+            q_dot_nodal: Array | None = None,
     ) -> tuple[AeroelasticStateUnflattened, AeroelasticOutputUnflattened]:
         r"""
         Step solution from states at timestep n and inputs at timestep n+1 to give states at timestep n+1 and outputs
@@ -458,8 +457,8 @@ class LinearCoupled(
         # scatter free-dof forcing to full (n_nodes * 6) vectors expected by the beam B operator, and add aero
         # forcing (global frame, perturbation) as an external force
         f_ext_full = (
-            jnp.zeros(self.n_nodes * 6).at[self.free_dofs].set(f_ext_)
-            + delta_f_aero_beam.ravel()
+                jnp.zeros(self.n_nodes * 6).at[self.free_dofs].set(f_ext_)
+                + delta_f_aero_beam.ravel()
         )  # [n_nodes * 6]
 
         if self.structure.modal_inputs:
@@ -478,13 +477,13 @@ class LinearCoupled(
         )
 
         x_beam_np1 = (
-            self.structure.sys.a @ x_beam_n
-            + self.structure.sys.b[:, self.structure.input_slices["f_ext"].slices]
-            @ f_ext_full
+                self.structure.sys.a @ x_beam_n
+                + self.structure.sys.b[:, self.structure.input_slices["f_ext"].slices]
+                @ f_ext_full
         )
 
         q_np1 = x_beam_np1[: self.n_beam_state_dof]
-        q_dot_np1 = x_beam_np1[self.n_beam_state_dof :]
+        q_dot_np1 = x_beam_np1[self.n_beam_state_dof:]
 
         state_np1 = AeroelasticStateUnflattened(
             gamma_b=x_np1_aero.gamma_b,
@@ -499,13 +498,13 @@ class LinearCoupled(
         return state_np1, output_n
 
     def gamma_b_step(
-        self,
-        gamma_b_n_vec: Array,
-        gamma_w_n_vec: Array,
-        q_n: Array,
-        q_dot_n: Array,
-        zeta_w_n_vec: Array | None = None,
-        nu_b_n_vec: Array | None = None,
+            self,
+            gamma_b_n_vec: Array,
+            gamma_w_n_vec: Array,
+            q_n: Array,
+            q_dot_n: Array,
+            zeta_w_n_vec: Array | None = None,
+            nu_b_n_vec: Array | None = None,
     ) -> Array:
         r"""
         Bound circulation at timestep n+1 as a function of states at n and inputs at n+1.
@@ -525,12 +524,12 @@ class LinearCoupled(
         return x_np1.gamma_b.ravel()
 
     def wake_prop_step(
-        self,
-        gamma_b_n_vec: Array,
-        gamma_w_n_vec: Array,
-        q_n: Array,
-        zeta_w_n_vec: Array | None = None,
-        nu_w_n_vec: Array | None = None,
+            self,
+            gamma_b_n_vec: Array,
+            gamma_w_n_vec: Array,
+            q_n: Array,
+            zeta_w_n_vec: Array | None = None,
+            nu_w_n_vec: Array | None = None,
     ) -> tuple[Array | None, Array]:
         r"""
         Wake propagation as a function of states at n and inputs at n+1.
@@ -553,16 +552,16 @@ class LinearCoupled(
         )
 
     def q_step(
-        self,
-        q_n: Array,
-        q_dot_n: Array,
-        gamma_b_n_vec: Array,
-        gamma_w_n_vec: Array,
-        f_ext: Array | None,
-        zeta_w_n_vec: Array | None = None,
-        gamma_b_nm1_vec: Array | None = None,
-        nu_b_n_vec: Array | None = None,
-        nu_w_n_vec: Array | None = None,
+            self,
+            q_n: Array,
+            q_dot_n: Array,
+            gamma_b_n_vec: Array,
+            gamma_w_n_vec: Array,
+            f_ext: Array | None,
+            zeta_w_n_vec: Array | None = None,
+            gamma_b_nm1_vec: Array | None = None,
+            nu_b_n_vec: Array | None = None,
+            nu_w_n_vec: Array | None = None,
     ) -> Array:
         r"""
         Beam displacement at timestep n+1 as a function of states at n and external forcing.
@@ -585,16 +584,16 @@ class LinearCoupled(
         return x_new.q.ravel()
 
     def q_dot_step(
-        self,
-        q_n: Array,
-        q_dot_n: Array,
-        gamma_b_n_vec: Array,
-        gamma_w_n_vec: Array,
-        f_ext: Array | None,
-        zeta_w_n_vec: Array | None,
-        gamma_b_nm1_vec: Array | None = None,
-        nu_b_n_vec: Array | None = None,
-        nu_w_n_vec: Array | None = None,
+            self,
+            q_n: Array,
+            q_dot_n: Array,
+            gamma_b_n_vec: Array,
+            gamma_w_n_vec: Array,
+            f_ext: Array | None,
+            zeta_w_n_vec: Array | None,
+            gamma_b_nm1_vec: Array | None = None,
+            nu_b_n_vec: Array | None = None,
+            nu_w_n_vec: Array | None = None,
     ) -> Array:
         r"""
         Beam velocity at timestep n+1 as a function of states at n and external forcing.
@@ -617,7 +616,7 @@ class LinearCoupled(
         return x_new.q_dot.ravel()
 
     def compute_jacobians(
-        self,
+            self,
     ) -> tuple[
         dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
         dict[str, dict[str, Callable[..., Array]]],
@@ -735,15 +734,15 @@ class LinearCoupled(
                     : self.n_beam_state_dof, : self.n_beam_state_dof
                 ],
                 "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
-                    : self.n_beam_state_dof, self.n_beam_state_dof :
+                    : self.n_beam_state_dof, self.n_beam_state_dof:
                 ],
             },
             "q_dot": {
                 "q_n": lambda *args, **kwargs: self.structure.sys.a[
-                    self.n_beam_state_dof :, : self.n_beam_state_dof
+                    self.n_beam_state_dof:, : self.n_beam_state_dof
                 ],
                 "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
-                    self.n_beam_state_dof :, self.n_beam_state_dof :
+                    self.n_beam_state_dof:, self.n_beam_state_dof:
                 ],
             },
         }
@@ -811,34 +810,25 @@ class LinearCoupled(
         )
 
     def create_jacobians(
-        self,
-        mode: ADMode | dict[str, ADMode] = "reverse",
-        batch_size: int | None = None,
-        n_profile_loops: int | None = None,
-        jac_options: dict[str, dict[str, Callable[..., Any] | None]] | None = None,
-    ) -> tuple[
-        dict[str, dict[str, Array]],
-        dict[str, dict[str, float]] | None,
-        dict[str, dict[str, float]] | None,
-    ]:
+            self,
+            mode: ADMode | dict[str, ADMode] = "reverse",
+            batch_size: int | None = None,
+            jac_options: dict[str, dict[str, Callable[..., Any] | None]] | None = None,
+    ) -> dict[str, dict[str, Array]]:
         """
-        Assemble the per-residual Jacobians for the coupled linearisation. When
-        ``n_profile_loops`` is set, all Jacobian constructions are looped locally so that they can be timed.
+        Assemble the per-residual Jacobians for the coupled linearisation.
         """
         res_args, jac_options_exp = self.compute_jacobians()
         jac_options_total: dict[str, dict[str, Callable[..., Any] | None]] = (
-            jac_options if jac_options is not None else {}
-        ) | jac_options_exp
+                                                                                 jac_options if jac_options is not None else {}
+                                                                             ) | jac_options_exp
 
         jacobians: dict[str, dict[str, Array]] = {}
-        compile_time: dict[str, dict[str, float]] = {}
-        run_time: dict[str, dict[str, float]] = {}
 
         aero_residual_names = {"gamma_b", "gamma_w", "gamma_b_nm1", "zeta_w"}
-        delegate_aero = n_profile_loops is None
 
         for res_name, (res_func, args, diff_arg_names) in res_args.items():
-            if delegate_aero and res_name in aero_residual_names:
+            if res_name in aero_residual_names:
                 continue
 
             res_jac_options: dict[str, Callable[..., Any] | None] = {
@@ -859,54 +849,40 @@ class LinearCoupled(
             else:
                 raise NotImplementedError
 
-            jacs, res_compile_time, res_run_time = jacrev_custom(
+            jacobians[res_name] = jacrev_custom(
                 func=res_func,
                 jac_options=res_jac_options,
-                n_profile_loops=n_profile_loops,
-                func_name=res_name,
                 map_batch_size=batch_size,
                 mode=res_mode,
             )(**args)
 
-            jacobians[res_name] = jacs
-            if n_profile_loops is not None:
-                assert res_compile_time is not None and res_run_time is not None
-                compile_time[res_name] = res_compile_time
-                run_time[res_name] = res_run_time
-
-        if delegate_aero:
-            # delegate aero linearisation to the aero system, with the beam kinematics wrapped as an input projection
-            beam_proj = self._build_beam_projection()
-            aero_mode: ADMode | dict[str, ADMode]
-            if isinstance(mode, dict):
-                aero_mode = {k: mode[k] for k in aero_residual_names if k in mode}
-            else:
-                aero_mode = mode
-            needed_aero_residuals = {"gamma_b", "gamma_w"}
-            if self.aero.unsteady_force:
-                needed_aero_residuals.add("gamma_b_nm1")
-            if self.aero.prescribed_wake:
-                needed_aero_residuals.add("zeta_w")
-            aero_jacs = self.aero.create_jacobians(
-                mode=aero_mode,
-                batch_size=batch_size,
-                input_projection=beam_proj,
-                residual_names=tuple(needed_aero_residuals),
-            )
-            jacobians.update(aero_jacs)
-
-        return (
-            jacobians,
-            compile_time if n_profile_loops is not None else None,
-            run_time if n_profile_loops is not None else None,
+        # delegate aero linearisation to the aero system, with the beam kinematics wrapped as an input projection
+        beam_proj = self._build_beam_projection()
+        aero_mode: ADMode | dict[str, ADMode]
+        if isinstance(mode, dict):
+            aero_mode = {k: mode[k] for k in aero_residual_names if k in mode}
+        else:
+            aero_mode = mode
+        needed_aero_residuals = {"gamma_b", "gamma_w"}
+        if self.aero.unsteady_force:
+            needed_aero_residuals.add("gamma_b_nm1")
+        if self.aero.prescribed_wake:
+            needed_aero_residuals.add("zeta_w")
+        aero_jacs = self.aero.create_jacobians(
+            mode=aero_mode,
+            batch_size=batch_size,
+            input_projection=beam_proj,
+            residual_names=tuple(needed_aero_residuals),
         )
+        jacobians.update(aero_jacs)
+
+        return jacobians
 
     def linearise(
-        self,
-        batch_size: int | None = None,
+            self,
+            batch_size: int | None = None,
     ) -> LinearSystem:
-        jacobians, _, _ = self.create_jacobians(
-            n_profile_loops=None,
+        jacobians = self.create_jacobians(
             jac_options=None,
             batch_size=batch_size,
             mode={"gamma_b": "forward"} if self.structure.modal_states else {},  # type: ignore
@@ -968,7 +944,7 @@ class LinearCoupled(
             },
             {
                 "q_dot_n": self.structure.sys.c[
-                    self.n_beam_output_dof :, self.n_beam_state_dof :
+                    self.n_beam_output_dof:, self.n_beam_state_dof:
                 ]
             },
         )
@@ -982,50 +958,24 @@ class LinearCoupled(
 
         return LinearSystem(a=a, b=b, c=c, d=d, dt=self.dt, removed_u_np1=False)
 
-    def linearise_profile(
-        self,
-        n_profile_loops: int = 3,
-    ) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, float]]]:
-        r"""
-        Profile forming the Jacobians required for the linearised model.
-        :param n_profile_loops: Number of times to loop Jacobian creation for averaging.
-        :return: Dictionaries of compile and run times for each sub function.
-        """
-
-        print_table_title(inner_width=95, title="Aeroelastic Adjoint Profile")
-
-        _, compile_time, run_time = self.create_jacobians(
-            n_profile_loops=n_profile_loops,
-            jac_options=None,
-            mode={"gamma_b": "forward"} if self.structure.modal_states else {},  # type: ignore
-        )
-
-        assert compile_time is not None and run_time is not None, (
-            "No output timings passed"
-        )
-
-        print_table_line(inner_width=95)
-
-        return compile_time, run_time
-
     def modal(
-        self,
-        n_modes: int | None = None,
-        freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
-        damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
-        min_struct_content: float | Array = 0.0,
-        remove_complex_conjugate: bool = True,
-        plot_eigvals: bool = False,
-        sort: Literal["frequency", "damping"] = "frequency",
-        plot_xlim: tuple[float, float] = (-500.0, 50.0),
-        plot_ylim: tuple[float, float] = (-400.0, 400.0),
-        n_plot_vtk: int = 0,
-        vtu_directory: os.PathLike | str = "./modal",
-        n_phase: int = 8,
-        n_interp: int = 0,
-        max_disp: float = 0.2,
-        max_ang: float = 0.2,
-        max_gamma: float = 100.0,
+            self,
+            n_modes: int | None = None,
+            freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
+            damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
+            min_struct_content: float | Array = 0.0,
+            remove_complex_conjugate: bool = True,
+            plot_eigvals: bool = False,
+            sort: Literal["frequency", "damping"] = "frequency",
+            plot_xlim: tuple[float, float] = (-500.0, 50.0),
+            plot_ylim: tuple[float, float] = (-400.0, 400.0),
+            n_plot_vtk: int = 0,
+            vtu_directory: os.PathLike | str = "./modal",
+            n_phase: int = 8,
+            n_interp: int = 0,
+            max_disp: float = 0.2,
+            max_ang: float = 0.2,
+            max_gamma: float = 100.0,
     ) -> tuple[Array, Array]:
         r"""
         Compute stability eigenvalues of the linear system A matrix.
@@ -1060,7 +1010,7 @@ class LinearCoupled(
         # order from most to least damped and truncate
         omega_damped = jnp.abs(evals.imag)
         damping = -evals.real / jnp.abs(evals)
-        omega_natural = omega_damped / jnp.sqrt(1.0 - damping**2)
+        omega_natural = omega_damped / jnp.sqrt(1.0 - damping ** 2)
 
         freq_natural_hz = omega_natural / (2.0 * jnp.pi)
 
@@ -1084,17 +1034,17 @@ class LinearCoupled(
         q_dot_slice = self.state_slices["q_dot"].slices
         evec_sq = jnp.abs(evecs) ** 2
         struct_content = (
-            evec_sq[q_slice].sum(axis=0) + evec_sq[q_dot_slice].sum(axis=0)
-        ) / evec_sq.sum(axis=0)
+                                 evec_sq[q_slice].sum(axis=0) + evec_sq[q_dot_slice].sum(axis=0)
+                         ) / evec_sq.sum(axis=0)
 
         # push modes outside the requested natural-frequency / damping window to the back so truncation to
         # n_modes keeps only the in-range ones.
         in_range = (
-            (freq_natural_hz[idx] >= freq_range[0])
-            & (freq_natural_hz[idx] <= freq_range[1])
-            & (damping[idx] >= damp_range[0])
-            & (damping[idx] <= damp_range[1])
-            & (struct_content[idx] >= min_struct_content)
+                (freq_natural_hz[idx] >= freq_range[0])
+                & (freq_natural_hz[idx] <= freq_range[1])
+                & (damping[idx] >= damp_range[0])
+                & (damping[idx] <= damp_range[1])
+                & (struct_content[idx] >= min_struct_content)
         )
         idx = idx[jnp.argsort(~in_range, stable=True)]
 
@@ -1186,16 +1136,16 @@ class LinearCoupled(
         return evals[idx], evecs[:, idx].T
 
     def modal_rescaled(
-        self,
-        velocity: float | Array | None = None,
-        density: float | Array | None = None,
-        chord: float | Array | None = None,
-        n_modes: int | None = None,
-        freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
-        damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
-        min_struct_content: float | Array = 0.0,
-        remove_complex_conjugate: bool = True,
-        sort: Literal["frequency", "damping"] = "frequency",
+            self,
+            velocity: float | Array | None = None,
+            density: float | Array | None = None,
+            chord: float | Array | None = None,
+            n_modes: int | None = None,
+            freq_range: tuple[float | Array, float | Array] = (0.0, jnp.inf),
+            damp_range: tuple[float | Array, float | Array] = (-jnp.inf, jnp.inf),
+            min_struct_content: float | Array = 0.0,
+            remove_complex_conjugate: bool = True,
+            sort: Literal["frequency", "damping"] = "frequency",
     ) -> tuple[Array, Array]:
         r"""
         Compute eigenvalues of the rescaled linear system at a new velocity, density, and chord length without
@@ -1234,7 +1184,7 @@ class LinearCoupled(
         batch_shape = velocity.shape
 
         def _single(
-            velocity_: Array, density_: Array, chord_: Array
+                velocity_: Array, density_: Array, chord_: Array
         ) -> tuple[Array, Array]:
             r"""
             Rescale and diagonalise the linear system at a single (velocity, density, chord) point.
@@ -1278,7 +1228,7 @@ class LinearCoupled(
             base_force_scale = (density_ * velocity_) / (rho_ref * u_ref)
             force_col_scale = jnp.ones(n_total) * base_force_scale
             force_col_scale = force_col_scale.at[q_state_slice].set(
-                (density_ * velocity_**2) / (rho_ref * u_ref**2)
+                (density_ * velocity_ ** 2) / (rho_ref * u_ref ** 2)
             )
             delta_new = b_d_f_new @ (force_jac * force_col_scale[None, :])
 
@@ -1294,7 +1244,7 @@ class LinearCoupled(
 
             omega_damped = jnp.abs(evals.imag)
             damping = -evals.real / jnp.abs(evals)
-            omega_natural = omega_damped / jnp.sqrt(1.0 - damping**2)
+            omega_natural = omega_damped / jnp.sqrt(1.0 - damping ** 2)
             freq_natural_hz = omega_natural / (2.0 * jnp.pi)
 
             match sort:
@@ -1313,15 +1263,15 @@ class LinearCoupled(
             q_dot_slice = self.state_slices["q_dot"].slices
             evec_sq = jnp.abs(evecs) ** 2
             struct_content = (
-                evec_sq[q_slice].sum(axis=0) + evec_sq[q_dot_slice].sum(axis=0)
-            ) / evec_sq.sum(axis=0)
+                                     evec_sq[q_slice].sum(axis=0) + evec_sq[q_dot_slice].sum(axis=0)
+                             ) / evec_sq.sum(axis=0)
 
             in_range = (
-                (freq_natural_hz[idx] >= freq_range[0])
-                & (freq_natural_hz[idx] <= freq_range[1])
-                & (damping[idx] >= damp_range[0])
-                & (damping[idx] <= damp_range[1])
-                & (struct_content[idx] >= min_struct_content)
+                    (freq_natural_hz[idx] >= freq_range[0])
+                    & (freq_natural_hz[idx] <= freq_range[1])
+                    & (damping[idx] >= damp_range[0])
+                    & (damping[idx] <= damp_range[1])
+                    & (struct_content[idx] >= min_struct_content)
             )
             idx = idx[jnp.argsort(~in_range, stable=True)]
 
@@ -1350,16 +1300,16 @@ class LinearCoupled(
 
     # noinspection PyMethodOverriding
     def run(
-        self,
-        u: AeroelasticInputUnflattened,
-        x0: AeroelasticStateUnflattened | None = None,
+            self,
+            u: AeroelasticInputUnflattened,
+            x0: AeroelasticStateUnflattened | None = None,
     ) -> AeroelasticLinearResult:
         raise NotImplementedError
 
     def frf(
-        self,
-        omega: Array,
-        flowfield: FrequencyFlowField | None,
+            self,
+            omega: Array,
+            flowfield: FrequencyFlowField | None,
     ) -> AeroelasticOutputUnflattened:
         r"""
         Compute the frequency response function for a gust input.
@@ -1373,9 +1323,9 @@ class LinearCoupled(
         return AeroelasticOutputUnflattened(q=h[:, :n_out], q_dot=h[:, n_out:])
 
     def frf_base(
-        self,
-        omega: Array,
-        flowfield: FrequencyFlowField | None,
+            self,
+            omega: Array,
+            flowfield: FrequencyFlowField | None,
     ) -> Array:
         r"""
         Compute the gust FRF as a flat vector.

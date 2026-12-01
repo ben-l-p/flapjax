@@ -31,19 +31,6 @@ def bracket_se3(a_vec: Array, b_vec: Array) -> Array:
     return mat1 @ mat2 - mat2 @ mat1
 
 
-def bracket_neg_se3(a_vec: Array, b_vec: Array) -> Array:
-    r"""
-    Computes the negative Lie bracket of two se(3) elements, :math:`\tilde{a}\tilde{b} + \tilde{b}\tilde{a}`.
-    :param a_vec: Lie algebra vector in se(3), ``(6, )``.
-    :param b_vec: Lie algebra vector in se(3), ``(6, )``.
-    :return: Negative lie bracket, ``(4, 4)``.
-    """
-    mat1 = ha_to_ha_tilde(a_vec)
-    mat2 = ha_to_ha_tilde(b_vec)
-
-    return mat1 @ mat2 + mat2 @ mat1
-
-
 def t_u_omega_plus(ha: Array) -> Array:
     r"""
     Computes the :math:`\mathbf{T}_{U \omega+}` matrix, used for computing the tangent application for SE(3). Formulation
@@ -62,15 +49,15 @@ def t_u_omega_plus(ha: Array) -> Array:
         beta_ = beta(b)
 
         return (
-            -0.5 * beta_ * vec_to_skew(a)
-            + (1.0 - alpha_) / b_norm2 * bracket_neg_so3(a, b)
-            + jnp.inner(b, a)
-            / b_norm2
-            * (
-                (beta_ - alpha_) * vec_to_skew(b)
-                + (0.5 * beta_ - 3.0 * (1.0 - alpha_) / b_norm2)
-                * matrix2(vec_to_skew(b))
-            )
+                -0.5 * beta_ * vec_to_skew(a)
+                + (1.0 - alpha_) / b_norm2 * bracket_neg_so3(a, b)
+                + jnp.inner(b, a)
+                / b_norm2
+                * (
+                        (beta_ - alpha_) * vec_to_skew(b)
+                        + (0.5 * beta_ - 3.0 * (1.0 - alpha_) / b_norm2)
+                        * matrix2(vec_to_skew(b))
+                )
         )
 
     def t_u_omega_plus_small_angle() -> Array:
@@ -185,16 +172,6 @@ def x_rmat_to_hg(x: Array, rmat: Array) -> Array:
     :return: SE(3) group element, ``(4, 4)``.
     """
     return jnp.block([[rmat, x[:, None]], [jnp.zeros((1, 3)), jnp.ones((1, 1))]])
-
-
-def x_rmat_to_ha(x: Array, rmat: Array) -> Array:
-    r"""
-    Combines a translation vector and rotation matrix into an element of the se(3) algebra.
-    :param x: Translation vector, ``(3, )``.
-    :param rmat: Rotation matrix, ``(3, 3)``.
-    :return: se(3) algebra vector, ``(6, )``.
-    """
-    return log_se3(x_rmat_to_hg(x, rmat))
 
 
 def hg_to_x_rmat(hg: Array) -> tuple[Array, Array]:
@@ -329,8 +306,8 @@ def hg_to_d(hg1: Array, hg2: Array) -> Array:
 
 
 def p(
-    d: Array,
-    ad_inv: Array,
+        d: Array,
+        ad_inv: Array,
 ) -> Array:
     r"""
     Computes the :math:`\mathbf{P}(\mathbf{d}) = \frac{d \mathbf{d}}{d \mathbf{h}_{AB}}` matrix. Formulation

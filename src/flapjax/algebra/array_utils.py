@@ -15,7 +15,7 @@ from flapjax.utils.utils import make_pytree
 
 
 def check_arr_shape(
-    arr: Array, expected_shape: tuple[int | None, ...], name: str | None
+        arr: Array, expected_shape: tuple[int | None, ...], name: str | None
 ) -> None:
     """Asserts that the shape of the given array matches the expected shape.
     :param arr: Input array to check.
@@ -38,21 +38,6 @@ def check_arr_shape(
     if name is not None:
         message += f"Issue with input '{name}'"
     raise ValueError(message)
-
-
-def check_arr_ndim(arr: Array, expected_ndim: int, name: str | None) -> None:
-    """Asserts that the number of dimensions of the given array matches the expected number.
-    :param arr: Input array to check.
-    :param expected_ndim: Expected number of dimensions of the array.
-    :param name: Name of the input array. This is used to provide more informative error messages.
-    :raises ValueError: If the number of dimensions of the array does not match the expected value.
-    """
-    actual_ndim = arr.ndim
-    if actual_ndim != expected_ndim:
-        message = f"Expected {expected_ndim} dimensions, but got {actual_ndim}."
-        if name is not None:
-            message += f"Issue with input '{name}'"
-        raise ValueError(message)
 
 
 def check_arr_dtype(arr: Array, expected_dtype: type, name: str | None) -> None:
@@ -244,13 +229,13 @@ class ArrayList:
         idx = 0
         for shape in shapes.shapes:
             size = math.prod(shape)
-            arrs.append(vect[idx : idx + size].reshape(shape))
+            arrs.append(vect[idx: idx + size].reshape(shape))
             idx += size
         return cls(arrs)
 
     def index_all(
-        self,
-        *idx: EllipsisType | int | slice | Array | None,
+            self,
+            *idx: EllipsisType | int | slice | Array | None,
     ) -> ArrayList:
         r"""
         Get the value of all arrays at the given index. This is equivalent to `self[i][idx] for i in range(varphi)`.
@@ -372,7 +357,7 @@ def _(arrs: ArrayList, axes: int | Sequence[int]) -> ArrayList:
 
 
 def vect_to_arrs(
-    vect: Array, shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None]
+        vect: Array, shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None]
 ) -> OrderedDict[str, Array | ArrayList | None]:
     r"""
     Reconstruct a dictionary with a combination of key-Array and key-ArrayList pairs. The shapes of the arrays and array
@@ -388,12 +373,12 @@ def vect_to_arrs(
     for name, shape in shapes.items():
         if isinstance(shape, tuple):
             sz = prod(shape)
-            out_vals[name] = vect[cnt : cnt + sz].reshape(shape)
+            out_vals[name] = vect[cnt: cnt + sz].reshape(shape)
             cnt += sz
         elif isinstance(shape, ArrayListShape):
             sz = shape.total_size()
             out_vals[name] = ArrayList.from_vector(
-                vect=vect[cnt : cnt + sz], shapes=shape
+                vect=vect[cnt: cnt + sz], shapes=shape
             )
             cnt += sz
         elif shape is None:
@@ -404,10 +389,10 @@ def vect_to_arrs(
 
 
 def construct_named_block_jacobian(
-    entries: tuple[dict, ...],
-    keys: Sequence[str],
-    widths: Sequence[int],
-    heights: Sequence[int],
+        entries: tuple[dict, ...],
+        keys: Sequence[str],
+        widths: Sequence[int],
+        heights: Sequence[int],
 ) -> Array:
     r"""
     Assemble a block Jacobian matrix from named partial derivatives.

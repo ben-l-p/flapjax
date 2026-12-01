@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Sequence
-from dataclasses import fields
 from functools import singledispatchmethod
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol
@@ -22,12 +21,6 @@ from flapjax.aero.gradients.data_structures import (
     AeroDesignVariables,
     AeroFullStates,
     AeroGradsToCompute,
-    AeroJacobianApproximations,
-    FAeroApprox,
-    GammaBApprox,
-    GammaBDotApprox,
-    GammaWApprox,
-    ZetaWApprox,
 )
 from flapjax.aero.utils import (
     KernelFunction,
@@ -52,7 +45,7 @@ from flapjax.algebra.array_utils import (
     neighbour_average,
     split_to_vertex,
 )
-from flapjax.algebra.base import ADMode, construct_approximation, jacrev_custom
+from flapjax.algebra.base import ADMode, jacrev_custom
 from flapjax.algebra.se3 import vect_product as se3_vect_product
 from flapjax.algebra.test_routines import check_if_all_se3_a, check_if_all_se3_g
 from flapjax.structure.utils import transform_nodal_vect
@@ -62,7 +55,7 @@ from flapjax.utils.utils import dv_or, make_pytree, pytree_clone
 if TYPE_CHECKING:
     from flapjax.aero.linear.linear_uvlm import LinearUVLM, LinearWakeType
     from flapjax.coupled.data_structures import AeroelasticDesignVariables
-    from flapjax.structure import BeamStructure, StructureCase
+    from flapjax.structure import BeamStructure
 from flapjax.utils.print_utils import jax_print, warn
 
 
@@ -168,21 +161,21 @@ class UVLM:
         self._hg_ref = value
 
     def __init__(
-        self,
-        grid_shapes: Sequence[GridDiscretisation | tuple[int, int, int]],
-        dof_mapping: ArrayList | Sequence[Array] | Array,
-        variable_wake_disc: bool = False,
-        mirror_point: Array | None = None,
-        mirror_normal: Array | None = None,
-        kernel: KernelFunction | None = None,
-        grid_func: AeroGridFunction | None = None,
-        free_wake: bool = False,
-        gamma_dot_relaxation: float | Array = 0.7,
-        include_unsteady_force: bool = True,
-        batch_size: int | None = 64,
-        polar_data: Sequence[Any | None] | None = None,
-        polar_function: Sequence[PolarFunction | None] | None = None,
-        polar_circulation_scale: float = 0.0,
+            self,
+            grid_shapes: Sequence[GridDiscretisation | tuple[int, int, int]],
+            dof_mapping: ArrayList | Sequence[Array] | Array,
+            variable_wake_disc: bool = False,
+            mirror_point: Array | None = None,
+            mirror_normal: Array | None = None,
+            kernel: KernelFunction | None = None,
+            grid_func: AeroGridFunction | None = None,
+            free_wake: bool = False,
+            gamma_dot_relaxation: float | Array = 0.7,
+            include_unsteady_force: bool = True,
+            batch_size: int | None = 64,
+            polar_data: Sequence[Any | None] | None = None,
+            polar_function: Sequence[PolarFunction | None] | None = None,
+            polar_circulation_scale: float = 0.0,
     ) -> None:
         r"""
         Initialise UVLM class with all non-design parameters.
@@ -386,12 +379,12 @@ class UVLM:
         self._dt = value
 
     def linearise(
-        self,
-        reference: AeroCase,
-        wake_type: LinearWakeType,
-        bound_upwash: bool = True,
-        wake_upwash: bool = True,
-        unsteady_force: bool = True,
+            self,
+            reference: AeroCase,
+            wake_type: LinearWakeType,
+            bound_upwash: bool = True,
+            wake_upwash: bool = True,
+            unsteady_force: bool = True,
     ) -> LinearUVLM:
         r"""
         Create linearised aerodynamic model.
@@ -417,13 +410,13 @@ class UVLM:
         )
 
     def set_design_variables(
-        self,
-        dt: float | Array,
-        flowfield: FlowField,
-        zeta_b0: ArrayList | Sequence[Array] | Array,
-        hg0: Array,
-        delta_w: Sequence[Array | None] | Array | None = None,
-        reference_cs_angles: dict[str, Array] | None = None,
+            self,
+            dt: float | Array,
+            flowfield: FlowField,
+            zeta_b0: ArrayList | Sequence[Array] | Array,
+            hg0: Array,
+            delta_w: Sequence[Array | None] | Array | None = None,
+            reference_cs_angles: dict[str, Array] | None = None,
     ) -> None:
         r"""
         Set aerodynamic design variables for solution.
@@ -544,10 +537,10 @@ class UVLM:
         return inner_case
 
     def get_design_variables(
-        self,
-        cs_ang_t: dict[str, Array],
-        cs_vel_t: dict[str, Array],
-        grads_to_compute: AeroGradsToCompute | None,
+            self,
+            cs_ang_t: dict[str, Array],
+            cs_vel_t: dict[str, Array],
+            grads_to_compute: AeroGradsToCompute | None,
     ) -> AeroDesignVariables:
         r"""
         Extract design variables from the aerodynamic case. As the control input time histories are defined when
@@ -580,10 +573,10 @@ class UVLM:
             )
 
     def hg_to_zeta_b(
-        self,
-        hg_n: Array,
-        cs_ang_n: dict[str, Array] | None = None,
-        zeta_b0_cs: ArrayList | None = None,
+            self,
+            hg_n: Array,
+            cs_ang_n: dict[str, Array] | None = None,
+            zeta_b0_cs: ArrayList | None = None,
     ) -> ArrayList:
         r"""
         Convert beam global grid coordinates to aerodynamic global grid coordinates.
@@ -623,11 +616,11 @@ class UVLM:
         return zetas
 
     def hg_dot_to_zeta_b_dot(
-        self,
-        hg_n: Array,
-        hg_dot_n: Array,
-        cs_ang_n: dict[str, Array],
-        cs_vel_n: dict[str, Array],
+            self,
+            hg_n: Array,
+            hg_dot_n: Array,
+            cs_ang_n: dict[str, Array],
+            cs_vel_n: dict[str, Array],
     ) -> ArrayList:
         r"""
         Convert beam global grid velocities to aerodynamic global grid velocities.
@@ -729,7 +722,7 @@ class UVLM:
         )
 
     def _make_surf_horseshoe_wake(
-        self, zeta_b: Array, i_surf: int, horseshoe_length: float
+            self, zeta_b: Array, i_surf: int, horseshoe_length: float
     ) -> Array:
         r"""
         Create a horseshoe wake grid for a given surface at a given time step.
@@ -743,7 +736,7 @@ class UVLM:
             return zeta_te[None, :]
         else:
             wake_end = (
-                zeta_te + (self.flowfield.u_inf_dir * horseshoe_length)[None, :]
+                    zeta_te + (self.flowfield.u_inf_dir * horseshoe_length)[None, :]
             )  # [zeta_n, 3]
             return jnp.stack((zeta_te, wake_end), axis=0)
 
@@ -764,9 +757,9 @@ class UVLM:
             # set wake grid coordinates as trailing edge + displacement
             if this_delta_w is None:
                 this_delta_w = (
-                    jnp.ones(self.grid_disc[i_surf].m_star)
-                    * self.dt
-                    * self.flowfield.u_inf_mag
+                        jnp.ones(self.grid_disc[i_surf].m_star)
+                        * self.dt
+                        * self.flowfield.u_inf_mag
                 )
             grid_s = jnp.concatenate((jnp.zeros(1), jnp.cumsum(this_delta_w)))
 
@@ -778,11 +771,11 @@ class UVLM:
 
     @staticmethod
     def compute_gamma_dot(
-        gamma_b_n: ArrayList,
-        gamma_b_nm1: ArrayList,
-        gamma_b_dot_nm1: ArrayList,
-        dt: Array,
-        gamma_dot_relaxation: float | Array,
+            gamma_b_n: ArrayList,
+            gamma_b_nm1: ArrayList,
+            gamma_b_dot_nm1: ArrayList,
+            dt: Array,
+            gamma_dot_relaxation: float | Array,
     ) -> ArrayList:
         r"""
         Calculate time derivative of bound circulation strengths at specified time step using finite difference.
@@ -798,7 +791,7 @@ class UVLM:
 
         # blend with relaxation parameter
         return gamma_b_dot_curr * gamma_dot_relaxation + gamma_b_dot_nm1 * (
-            1.0 - gamma_dot_relaxation
+                1.0 - gamma_dot_relaxation
         )
 
     @singledispatchmethod
@@ -823,7 +816,7 @@ class UVLM:
 
     @set_gamma_w.register(Sequence)
     def _(
-        self, gamma_list: Sequence[Array] | ArrayList, case: AeroCase, i_ts: int
+            self, gamma_list: Sequence[Array] | ArrayList, case: AeroCase, i_ts: int
     ) -> None:
         for i_surf in range(self.n_surf):
             case.gamma_w[i_surf] = (
@@ -831,17 +824,17 @@ class UVLM:
             )
 
     def base_solve(
-        self,
-        q_nm1: AeroFullStates | None,
-        t_n: Array,
-        hg_n: Array | None,
-        hg_nm1: Array | None,
-        hg_dot_n: Array | None,
-        static: bool,
-        horseshoe: bool,
-        cs_ang_n: dict[str, Array],
-        cs_ang_nm1: dict[str, Array] | None,
-        cs_vel_n: dict[str, Array] | None,
+            self,
+            q_nm1: AeroFullStates | None,
+            t_n: Array,
+            hg_n: Array | None,
+            hg_nm1: Array | None,
+            hg_dot_n: Array | None,
+            static: bool,
+            horseshoe: bool,
+            cs_ang_n: dict[str, Array],
+            cs_ang_nm1: dict[str, Array] | None,
+            cs_vel_n: dict[str, Array] | None,
     ) -> tuple[
         ArrayList,
         ArrayList,
@@ -886,10 +879,10 @@ class UVLM:
             zeta_b_nm1: ArrayList | None = None
         else:
             assert (
-                hg_n is not None
-                and cs_vel_n is not None
-                and hg_nm1 is not None
-                and cs_ang_nm1 is not None
+                    hg_n is not None
+                    and cs_vel_n is not None
+                    and hg_nm1 is not None
+                    and cs_ang_nm1 is not None
             )
             zeta_b_dot_n = self.hg_dot_to_zeta_b_dot(
                 hg_n=hg_n, hg_dot_n=hg_dot_n, cs_ang_n=cs_ang_n, cs_vel_n=cs_vel_n
@@ -907,18 +900,18 @@ class UVLM:
         )
 
     def base_solve_from_grid(
-        self,
-        q_nm1: AeroFullStates | None,
-        t_n: Array,
-        zeta_b_n: ArrayList,
-        zeta_b_nm1: ArrayList | None,
-        zeta_b_dot_n: ArrayList | None,
-        static: bool,
-        horseshoe: bool,
-        *,
-        linearise_variable_wake: bool = False,
-        nu_b: ArrayList | None = None,
-        nu_w: ArrayList | None = None,
+            self,
+            q_nm1: AeroFullStates | None,
+            t_n: Array,
+            zeta_b_n: ArrayList,
+            zeta_b_nm1: ArrayList | None,
+            zeta_b_dot_n: ArrayList | None,
+            static: bool,
+            horseshoe: bool,
+            *,
+            linearise_variable_wake: bool = False,
+            nu_b: ArrayList | None = None,
+            nu_w: ArrayList | None = None,
     ) -> tuple[
         ArrayList,
         ArrayList,
@@ -956,8 +949,8 @@ class UVLM:
         angle of attack, and per-strip lift, drag and moment coefficients sampled from the polars.
         """
         if isinstance(
-            self.gamma_dot_relaxation,
-            (int, float),  # prevents evaluating if value is traced
+                self.gamma_dot_relaxation,
+                (int, float),  # prevents evaluating if value is traced
         ) and not (0.0 < self.gamma_dot_relaxation <= 1.0):
             warn("Gamma_dot relaxation factor not in (0, 1]")
 
@@ -1059,7 +1052,7 @@ class UVLM:
                 )
 
             zeta_w_bar_n = ArrayList([_pg(z) for z in zeta_w_n])
-            gamma_w_bar_n = ArrayList([beta**2 * gw for gw in gamma_w_n])
+            gamma_w_bar_n = ArrayList([beta ** 2 * gw for gw in gamma_w_n])
 
         aic_solve = compute_aic_solve(
             cs=c_n_bar,
@@ -1103,7 +1096,7 @@ class UVLM:
 
         gamma_b_bar_vec_n = jnp.linalg.solve(aic_solve, -v_bc_n.ravel())
         gamma_b_n = ArrayList(
-            [g / beta**2 for g in self._vec_to_gamma_b_list(gamma_b_bar_vec_n)]
+            [g / beta ** 2 for g in self._vec_to_gamma_b_list(gamma_b_bar_vec_n)]
         )
 
         def _static_wake_from_gamma_b(gamma_b: ArrayList) -> ArrayList:
@@ -1243,17 +1236,17 @@ class UVLM:
         )
 
     def case_solve(
-        self,
-        case: AeroCase,
-        i_ts: int,
-        hg_n: Array | None,
-        hg_nm1: Array | None,
-        hg_dot_n: Array | None,
-        static: bool,
-        horseshoe: bool,
-        cs_ang_n: dict[str, Array],
-        cs_ang_nm1: dict[str, Array] | None,
-        cs_vel_n: dict[str, Array] | None,
+            self,
+            case: AeroCase,
+            i_ts: int,
+            hg_n: Array | None,
+            hg_nm1: Array | None,
+            hg_dot_n: Array | None,
+            static: bool,
+            horseshoe: bool,
+            cs_ang_n: dict[str, Array],
+            cs_ang_nm1: dict[str, Array] | None,
+            cs_vel_n: dict[str, Array] | None,
     ) -> AeroCase:
         r"""
         Solve the UVLM equations for a single time step. Can be used for both static and dynamic solves. The solution
@@ -1347,13 +1340,13 @@ class UVLM:
         return case
 
     def initialise_case_object(
-        self,
-        n_tstep: int,
-        static_horseshoe: bool,
-        free_wake: bool,
-        gamma_dot_relaxation: float | Array,
-        cs_ang_t: dict[str, Array],
-        cs_vel_t: dict[str, Array],
+            self,
+            n_tstep: int,
+            static_horseshoe: bool,
+            free_wake: bool,
+            gamma_dot_relaxation: float | Array,
+            cs_ang_t: dict[str, Array],
+            cs_vel_t: dict[str, Array],
     ) -> AeroCase:
         r"""
         Initialise an AeroCase object to store the solution of the aerodynamic case for a given number of time
@@ -1423,11 +1416,11 @@ class UVLM:
         )
 
     def static_solve(
-        self,
-        hg: Array | None = None,
-        t: Array | float = 0.0,
-        horseshoe: bool = False,
-        cs_ang: dict[str, Array] | None = None,
+            self,
+            hg: Array | None = None,
+            t: Array | float = 0.0,
+            horseshoe: bool = False,
+            cs_ang: dict[str, Array] | None = None,
     ) -> AeroCase:
         r"""
         Solve the VLM for given static beam coordinates.
@@ -1472,12 +1465,12 @@ class UVLM:
         return out_case
 
     def prescribed_dynamic_solve(
-        self,
-        init_case: AeroCase,
-        hg_t: Array,
-        hg_dot_t: Array,
-        cs_ang_t: dict[str, Array] | None = None,
-        cs_vel_t: dict[str, Array] | None = None,
+            self,
+            init_case: AeroCase,
+            hg_t: Array,
+            hg_dot_t: Array,
+            cs_ang_t: dict[str, Array] | None = None,
+            cs_vel_t: dict[str, Array] | None = None,
     ) -> AeroCase:
         r"""
         Solve the UVLM for prescribed grid motions.
@@ -1592,7 +1585,7 @@ class UVLM:
         )
 
     def plot_reference(
-        self, directory: os.PathLike | str, plot_wake: bool = True
+            self, directory: os.PathLike | str, plot_wake: bool = True
     ) -> Sequence[Path]:
         r"""
         Plot the reference (initial) snapshot of the aerodynamic case. This will set the timestep as -1.
@@ -1603,93 +1596,18 @@ class UVLM:
             Path(directory).resolve(), plot_wake=plot_wake
         )
 
-    def _base_solve_from_dv(
-        self,
-        hg_n: Array,
-        hg_nm1: Array,
-        hg_dot_n: Array,
-        t_n: Array,
-        q_nm1: AeroFullStates,
-        dv: AeroDesignVariables,
-        cs_ang_n: dict[str, Array],
-        cs_ang_nm1: dict[str, Array] | None,
-        cs_vel_n: dict[str, Array] | None,
-    ) -> tuple[ArrayList, ArrayList, ArrayList, ArrayList, Array]:
-        r"""
-        Perform base_solve from design variables and return intermediate quantities.
-        :param hg_n: Beam coordinates at time step n, ``(n_nodes, 4, 4)``.
-        :param hg_nm1: Beam coordinates at time step n-1, ``(n_nodes, 4, 4)``.
-        :param hg_dot_n: Beam velocities at time step n, ``(n_nodes, 4, 4)``.
-        :param t_n: Time at step n.
-        :param q_nm1: Aero minimal states at timestep n-1.
-        :param dv: Aero design variables.
-        :param cs_ang_n: Control surface angles at time step n, {name, ()}.
-        :param cs_ang_nm1: Control surface angles at time step n-1, {name, ()}.
-        :param cs_vel_n: Control velocity at time step n-1, {name, ()}.
-        :return: Bound circulation, wake circulation, bound circulation time derivative, wake grid and aerodynamic
-        force projected onto local beam coordinates.
-        """
-        inner_case = self.case_from_dv(dv=dv)
-
-        (
-            _,
-            _,
-            gamma_b_n,
-            gamma_w_n,
-            gamma_b_dot_n,
-            _,
-            zeta_w_n,
-            _,
-            f_steady,
-            f_unsteady,
-            _,
-            _,
-            _,
-            _,
-        ) = inner_case.base_solve(
-            q_nm1=q_nm1,
-            t_n=t_n,
-            hg_n=hg_n,
-            hg_nm1=hg_nm1,
-            hg_dot_n=hg_dot_n,
-            static=False,
-            horseshoe=False,
-            cs_ang_n=cs_ang_n,
-            cs_ang_nm1=cs_ang_nm1,
-            cs_vel_n=cs_vel_n,
-        )
-
-        assert gamma_b_dot_n is not None and f_unsteady is not None
-
-        # project forcing onto beam
-        f_total_zeta = f_steady + f_unsteady
-        f_aero_beam_global = project_forcing_to_beam(
-            f_total=f_total_zeta,
-            rmat=hg_n[:, :3, :3],
-            dof_mapping=self.dof_mapping,
-            zeta_b0=inner_case.zeta_b0,
-            mirror_edge_low=inner_case.mirror_edge_low,
-            mirror_edge_high=inner_case.mirror_edge_high,
-            beam_m=self.beam_m,
-        )
-        f_aero_beam_local = transform_nodal_vect(
-            vect=f_aero_beam_global, rmat=jnp.swapaxes(hg_n[:, :3, :3], -2, -1)
-        )
-
-        return gamma_b_n, gamma_w_n, gamma_b_dot_n, zeta_w_n, f_aero_beam_local
-
     def gamma_b_res_func(
-        self,
-        i_ts: int | Array,
-        t_n: Array,
-        varphi_n: Array,
-        v_n: Array,
-        gamma_b_n: Array,
-        gamma_w_n: Array,
-        zeta_w_n: Array,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        struct_obj: BeamStructure,
+            self,
+            i_ts: int | Array,
+            t_n: Array,
+            varphi_n: Array,
+            v_n: Array,
+            gamma_b_n: Array,
+            gamma_w_n: Array,
+            zeta_w_n: Array,
+            dv: AeroelasticDesignVariables,
+            dv_full: AeroelasticDesignVariables,
+            struct_obj: BeamStructure,
     ) -> Array:
         r"""
         Bound circulation residual used for adjoint computations.
@@ -1769,7 +1687,7 @@ class UVLM:
         c_dot_n_bar = ArrayList([_pg(cd) for cd in c_dot_n])
 
         zeta_w_bar_n = ArrayList([_pg(z) for z in zeta_w_n])
-        gamma_w_bar_n = ArrayList([beta**2 * gw for gw in gamma_w_n])
+        gamma_w_bar_n = ArrayList([beta ** 2 * gw for gw in gamma_w_n])
 
         aic_solve = compute_aic_solve(
             cs=c_n_bar,
@@ -1807,25 +1725,25 @@ class UVLM:
 
         gamma_b_bar_vec_n = jnp.linalg.solve(aic_solve, -v_bc_n.ravel())
         gamma_b_nm1_update = ArrayList(
-            [g / beta**2 for g in self._vec_to_gamma_b_list(gamma_b_bar_vec_n)]
+            [g / beta ** 2 for g in self._vec_to_gamma_b_list(gamma_b_bar_vec_n)]
         )
 
         return (gamma_b_nm1_update - gamma_b_n).ravel()
 
     def wake_prop_res_func(
-        self,
-        i_ts: int | Array,
-        t_n: Array,
-        varphi_nm1: Array,
-        varphi_n: Array,
-        gamma_b_nm1: Array,
-        gamma_w_nm1: Array,
-        gamma_w_n: Array,
-        zeta_w_nm1: Array,
-        zeta_w_n: Array,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        struct_obj: BeamStructure,
+            self,
+            i_ts: int | Array,
+            t_n: Array,
+            varphi_nm1: Array,
+            varphi_n: Array,
+            gamma_b_nm1: Array,
+            gamma_w_nm1: Array,
+            gamma_w_n: Array,
+            zeta_w_nm1: Array,
+            zeta_w_n: Array,
+            dv: AeroelasticDesignVariables,
+            dv_full: AeroelasticDesignVariables,
+            struct_obj: BeamStructure,
     ) -> tuple[Array, Array]:
         r"""
         Wake propagation residual for both grid coordinates and circulation strengths.
@@ -1920,16 +1838,16 @@ class UVLM:
         )
 
         return (zeta_w_nm1_update - zeta_w_n).ravel(), (
-            gamma_w_nm1_update - gamma_w_n
+                gamma_w_nm1_update - gamma_w_n
         ).ravel()
 
     def gamma_b_dot_res_func(
-        self,
-        gamma_b_nm1: Array,
-        gamma_b_n: Array,
-        gamma_b_dot_nm1: Array,
-        gamma_b_dot_n: Array,
-        dv: AeroelasticDesignVariables,
+            self,
+            gamma_b_nm1: Array,
+            gamma_b_n: Array,
+            gamma_b_dot_nm1: Array,
+            gamma_b_dot_n: Array,
+            dv: AeroelasticDesignVariables,
     ) -> Array:
         r"""
         Bound circulation time derivative residual.
@@ -1968,27 +1886,27 @@ class UVLM:
         )
 
         return (
-            self.gamma_dot_relaxation / self.dt * (gamma_b_n - gamma_b_nm1)
-            + (1.0 - self.gamma_dot_relaxation) * gamma_b_dot_nm1
-            - gamma_b_dot_n
+                self.gamma_dot_relaxation / self.dt * (gamma_b_n - gamma_b_nm1)
+                + (1.0 - self.gamma_dot_relaxation) * gamma_b_dot_nm1
+                - gamma_b_dot_n
         ).ravel()
 
     def f_aero_res_func(
-        self,
-        i_ts: int | Array,
-        t_n: Array,
-        varphi_n: Array,
-        v_n: Array,
-        gamma_b_n: Array,
-        gamma_w_n: Array,
-        gamma_b_dot_n: Array,
-        zeta_w_n: Array,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        struct_obj: BeamStructure,
-        f_aero_beam_n: Array,
-        block_grid_gradients: bool,
-        solve_dofs: tuple[int, ...],
+            self,
+            i_ts: int | Array,
+            t_n: Array,
+            varphi_n: Array,
+            v_n: Array,
+            gamma_b_n: Array,
+            gamma_w_n: Array,
+            gamma_b_dot_n: Array,
+            zeta_w_n: Array,
+            dv: AeroelasticDesignVariables,
+            dv_full: AeroelasticDesignVariables,
+            struct_obj: BeamStructure,
+            f_aero_beam_n: Array,
+            block_grid_gradients: bool,
+            solve_dofs: tuple[int, ...],
     ) -> Array:
         r"""
         Aerodynamic forcing residual, compared in the local frame for compatibility with the structure.
@@ -2125,19 +2043,19 @@ class UVLM:
         return (f_tot_beam_local - f_aero_beam_n).ravel()[jnp.array(solve_dofs)]
 
     def timestep_residual(
-        self,
-        i_ts: int | Array,
-        varphi_nm1: Array,
-        varphi_n: Array,
-        v_n: Array,
-        t_n: Array,
-        q_n: AeroFullStates,
-        q_nm1: AeroFullStates,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        f_aero_beam_n: Array,
-        struct_obj: BeamStructure,
-        approx_grads: bool,
+            self,
+            i_ts: int | Array,
+            varphi_nm1: Array,
+            varphi_n: Array,
+            v_n: Array,
+            t_n: Array,
+            q_n: AeroFullStates,
+            q_nm1: AeroFullStates,
+            dv: AeroelasticDesignVariables,
+            dv_full: AeroelasticDesignVariables,
+            f_aero_beam_n: Array,
+            struct_obj: BeamStructure,
+            approx_grads: bool,
     ) -> Array:
         r"""
         Compute the residual vector to the UVLM equations. These are given as:
@@ -2231,168 +2149,78 @@ class UVLM:
             )
         )
 
-    def construct_approximate_jacobians(
-        self,
-        aero_sol: AeroCase,
-        structure_sol: StructureCase,
-        struct_obj: BeamStructure,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        solve_dofs: tuple[int, ...],
-        jacobian_approximations: AeroJacobianApproximations,
-    ) -> dict[str, dict[str, Callable[..., Any] | None]]:
-        r"""
-        Compute approximations for the aerodynamic residual Jacobians specified in the ``jacobian_approximations`` data
-        structure. The residuals covered are the bound circulation, wake propagation, bound circulation rate, and
-        aerodynamic forcing.
-        :param aero_sol: Aerodynamic solution from which to extract states for the initial time step.
-        :param structure_sol: Structural solution from which to extract states for the initial time step.
-        :param struct_obj: Beam structure used by the residual functions for the kinematic transformations.
-        :param dv: Aeroelastic design variables.
-        :param dv_full: Aeroelastic design variables without omissions for the variables where gradients aren't
-        requested.
-        :param solve_dofs: Active structural degrees of freedom.
-        :param jacobian_approximations: Data structure which defines which approximations to create.
-        :return: Dictionary of approximations keyed by residual name.
-        """
-        q_nm1 = aero_sol.get_states(0)
-        q_n = aero_sol.get_states(1)
-        struct_nm1 = structure_sol.get_minimal_states(0)
-        struct_n = structure_sol.get_minimal_states(1)
-
-        varphi_nm1 = struct_nm1.varphi.ravel()
-        varphi_n = struct_n.varphi.ravel()
-        v_n = struct_n.v.ravel()
-        gamma_b_nm1 = q_nm1.gamma_b.ravel()
-        gamma_b_n = q_n.gamma_b.ravel()
-        gamma_w_nm1 = q_nm1.gamma_w.ravel()
-        gamma_w_n = q_n.gamma_w.ravel()
-        gamma_b_dot_nm1 = q_nm1.gamma_b_dot.ravel()
-        gamma_b_dot_n = q_n.gamma_b_dot.ravel()
-        zeta_w_nm1 = q_nm1.zeta_w.ravel()
-        zeta_w_n = q_n.zeta_w.ravel()
-
-        if struct_n.f_ext_aero is None:
-            raise ValueError("Missing aerodynamic forcing states")
-        f_aero_beam_n = struct_n.f_ext_aero.ravel()
-
-        t_n = aero_sol.t[1]
-
-        gamma_b_args = {
-            "i_ts": 1,
-            "t_n": t_n,
-            "varphi_n": varphi_n,
-            "v_n": v_n,
-            "gamma_b_n": gamma_b_n,
-            "gamma_w_n": gamma_w_n,
-            "zeta_w_n": zeta_w_n,
-            "dv": dv,
-            "dv_full": dv_full,
-            "struct_obj": struct_obj,
-        }
-
-        wake_args = {
-            "i_ts": 1,
-            "t_n": t_n,
-            "varphi_nm1": varphi_nm1,
-            "varphi_n": varphi_n,
-            "gamma_b_nm1": gamma_b_nm1,
-            "gamma_w_nm1": gamma_w_nm1,
-            "gamma_w_n": gamma_w_n,
-            "zeta_w_nm1": zeta_w_nm1,
-            "zeta_w_n": zeta_w_n,
-            "dv": dv,
-            "dv_full": dv_full,
-            "struct_obj": struct_obj,
-        }
-
-        gamma_b_dot_args = {
-            "gamma_b_nm1": gamma_b_nm1,
-            "gamma_b_n": gamma_b_n,
-            "gamma_b_dot_nm1": gamma_b_dot_nm1,
-            "gamma_b_dot_n": gamma_b_dot_n,
-            "dv": dv,
-        }
-
-        f_aero_args = {
-            "i_ts": 1,
-            "t_n": t_n,
-            "varphi_n": varphi_n,
-            "v_n": v_n,
-            "gamma_b_n": gamma_b_n,
-            "gamma_w_n": gamma_w_n,
-            "gamma_b_dot_n": gamma_b_dot_n,
-            "zeta_w_n": zeta_w_n,
-            "dv": dv,
-            "dv_full": dv_full,
-            "struct_obj": struct_obj,
-            "f_aero_beam_n": f_aero_beam_n,
-            "block_grid_gradients": True,
-            "solve_dofs": solve_dofs,
-        }
-
-        res_args: dict[
-            str, tuple[Callable[..., Array], dict[str, Any], Sequence[str]]
-        ] = {
-            "gamma_b": (
-                self.gamma_b_res_func,
-                gamma_b_args,
-                [f.name for f in fields(GammaBApprox)],
-            ),
-            "gamma_w": (
-                lambda **kwargs: self.wake_prop_res_func(**kwargs)[1],
-                wake_args,
-                [f.name for f in fields(GammaWApprox)],
-            ),
-            "zeta_w": (
-                lambda **kwargs: self.wake_prop_res_func(**kwargs)[0],
-                wake_args,
-                [f.name for f in fields(ZetaWApprox)],
-            ),
-            "gamma_b_dot": (
-                self.gamma_b_dot_res_func,
-                gamma_b_dot_args,
-                [f.name for f in fields(GammaBDotApprox)],
-            ),
-            "f_aero": (
-                self.f_aero_res_func,
-                f_aero_args,
-                [f.name for f in fields(FAeroApprox)],
-            ),
-        }
-
-        return construct_approximation(
-            res_args=res_args, jacobian_approximations=jacobian_approximations
-        )
+    # Jacobian-options for jacrev_custom for the aerodynamic residuals (bound circulation, wake
+    # propagation, bound circulation rate, and aerodynamic forcing)
+    JAC_OPTIONS: ClassVar[dict[str, dict[str, None]]] = {
+        "gamma_b": dict.fromkeys(
+            ("varphi_n", "v_n", "gamma_b_n", "gamma_w_n", "zeta_w_n", "dv")
+        ),
+        "gamma_w": dict.fromkeys(
+            (
+                "varphi_nm1",
+                "varphi_n",
+                "gamma_b_nm1",
+                "gamma_w_nm1",
+                "gamma_w_n",
+                "zeta_w_nm1",
+                "zeta_w_n",
+                "dv",
+            )
+        ),
+        "zeta_w": dict.fromkeys(
+            (
+                "varphi_nm1",
+                "varphi_n",
+                "gamma_b_nm1",
+                "gamma_w_nm1",
+                "gamma_w_n",
+                "zeta_w_nm1",
+                "zeta_w_n",
+                "dv",
+            )
+        ),
+        "gamma_b_dot": dict.fromkeys(
+            ("gamma_b_nm1", "gamma_b_n", "gamma_b_dot_nm1", "gamma_b_dot_n", "dv")
+        ),
+        "f_aero": dict.fromkeys(
+            (
+                "varphi_n",
+                "v_n",
+                "gamma_b_n",
+                "gamma_w_n",
+                "gamma_b_dot_n",
+                "zeta_w_n",
+                "dv",
+                "f_aero_beam_n",
+            )
+        ),
+    }
 
     def timestep_residual_jacobians(
-        self,
-        i_ts: int | Array,
-        varphi_nm1: Array,
-        varphi_n: Array,
-        v_n: Array,
-        t_n: Array,
-        q_n: AeroFullStates,
-        q_nm1: AeroFullStates,
-        dv: AeroelasticDesignVariables,
-        dv_full: AeroelasticDesignVariables,
-        f_aero_beam_n: Array,
-        struct_obj: BeamStructure,
-        approx_grads: bool,
-        solve_dofs: tuple[int, ...],
-        n_profile_loops: int | None,
-        jac_options: dict[str, dict[str, Any]],
-        compute_wake_gradients: bool = True,
-        mode: ADMode = "reverse",
-        map_batch_size: int | None = None,
+            self,
+            i_ts: int | Array,
+            varphi_nm1: Array,
+            varphi_n: Array,
+            v_n: Array,
+            t_n: Array,
+            q_n: AeroFullStates,
+            q_nm1: AeroFullStates,
+            dv: AeroelasticDesignVariables,
+            dv_full: AeroelasticDesignVariables,
+            f_aero_beam_n: Array,
+            struct_obj: BeamStructure,
+            approx_grads: bool,
+            solve_dofs: tuple[int, ...],
+            jac_options: dict[str, dict[str, Any]],
+            compute_wake_gradients: bool = True,
+            mode: ADMode = "reverse",
+            map_batch_size: int | None = None,
     ) -> tuple[
         Array,
         Array,
         AeroelasticDesignVariables,
         Array,
         Array,
-        dict[str, dict[str, float]] | None,
-        dict[str, dict[str, float]] | None,
     ]:
         r"""
         Compute the Jacobians of the aerodynamic problem.
@@ -2409,7 +2237,6 @@ class UVLM:
         :param struct_obj: Structural object.
         :param approx_grads: If true, eliminate grid gradients from force computation.
         :param solve_dofs: Degrees of freedom to solve for. This removes non-active forcing entries.
-        :param n_profile_loops: Optional number of loops for profiling function.
         :param jac_options: Dictionary of optional functions which can be used to substitute Jacobian evaluations from
         AD.
         :param compute_wake_gradients: If False, skip Jacobians involving the wake for ``zeta_w`` and ``gamma_w``.
@@ -2417,11 +2244,8 @@ class UVLM:
         :param map_batch_size: Batch size for vectorising Jacobian construction.
         :return: Gradients of aerodynamic residual with respect to previous states, current states, and design
         variables. Additionally, includes Jacobians of the aerodynamic residual with respect to the structural
-        displacement and velocity, and profiling times for compilation and run time.
+        displacement and velocity.
         """
-
-        compile_time: dict[str, dict[str, float]] = {}
-        run_time: dict[str, dict[str, float]] = {}
 
         varphi_nm1 = varphi_nm1.ravel()
         varphi_n = varphi_n.ravel()
@@ -2443,9 +2267,9 @@ class UVLM:
 
             # remove entries that involve the wake
             for res_name, wake_keys in (
-                ("gamma_b", ("zeta_w_n", "gamma_w_n")),
-                ("gamma_w", ("zeta_w_n", "zeta_w_nm1")),
-                ("f_aero", ("zeta_w_n", "gamma_w_n")),
+                    ("gamma_b", ("zeta_w_n", "gamma_w_n")),
+                    ("gamma_w", ("zeta_w_n", "zeta_w_nm1")),
+                    ("f_aero", ("zeta_w_n", "gamma_w_n")),
             ):
                 for key in wake_keys:
                     jac_options[res_name].pop(key, None)
@@ -2460,11 +2284,9 @@ class UVLM:
             jax.lax.stop_gradient(zeta_w_n) if not compute_wake_gradients else zeta_w_n
         )
 
-        d_gamma_b, compile_time["gamma_b"], run_time["gamma_b"] = jacrev_custom(
+        d_gamma_b = jacrev_custom(
             func=self.gamma_b_res_func,
             jac_options=jac_options["gamma_b"],
-            n_profile_loops=n_profile_loops,
-            func_name="gamma_b",
             mode=mode,
             map_batch_size=map_batch_size,
         )(
@@ -2481,11 +2303,9 @@ class UVLM:
         )
 
         if compute_wake_gradients:
-            d_gamma_w, compile_time["gamma_w"], run_time["gamma_w"] = jacrev_custom(
+            d_gamma_w = jacrev_custom(
                 func=lambda **kwargs: self.wake_prop_res_func(**kwargs)[1],
                 jac_options=jac_options["gamma_w"],
-                n_profile_loops=n_profile_loops,
-                func_name="gamma_w",
                 mode=mode,
                 map_batch_size=map_batch_size,
             )(
@@ -2503,11 +2323,9 @@ class UVLM:
                 struct_obj=struct_obj,
             )
 
-            d_zeta_w, compile_time["zeta_w"], run_time["zeta_w"] = jacrev_custom(
+            d_zeta_w = jacrev_custom(
                 func=lambda **kwargs: self.wake_prop_res_func(**kwargs)[0],
                 jac_options=jac_options["zeta_w"],
-                n_profile_loops=n_profile_loops,
-                func_name="zeta_w",
                 mode=mode,
                 map_batch_size=map_batch_size,
             )(
@@ -2529,21 +2347,17 @@ class UVLM:
             d_gamma_w = {}
             d_zeta_w = {}
 
-        d_gamma_b_dot, compile_time["gamma_b_dot"], run_time["gamma_b_dot"] = (
-            jacrev_custom(
-                func=self.gamma_b_dot_res_func,
-                jac_options=jac_options["gamma_b_dot"],
-                n_profile_loops=n_profile_loops,
-                func_name="gamma_b_dot",
-                mode=mode,
-                map_batch_size=map_batch_size,
-            )(
-                gamma_b_nm1=gamma_b_nm1,
-                gamma_b_n=gamma_b_n,
-                gamma_b_dot_nm1=gamma_b_dot_nm1,
-                gamma_b_dot_n=gamma_b_dot_n,
-                dv=dv,
-            )
+        d_gamma_b_dot = jacrev_custom(
+            func=self.gamma_b_dot_res_func,
+            jac_options=jac_options["gamma_b_dot"],
+            mode=mode,
+            map_batch_size=map_batch_size,
+        )(
+            gamma_b_nm1=gamma_b_nm1,
+            gamma_b_n=gamma_b_n,
+            gamma_b_dot_nm1=gamma_b_dot_nm1,
+            gamma_b_dot_n=gamma_b_dot_n,
+            dv=dv,
         )
 
         f_aero_gamma_w_n_input = (
@@ -2555,12 +2369,9 @@ class UVLM:
             jax.lax.stop_gradient(zeta_w_n) if not compute_wake_gradients else zeta_w_n
         )
 
-        d_f_aero, compile_time["f_aero"], run_time["f_aero"] = jacrev_custom(
+        d_f_aero = jacrev_custom(
             func=self.f_aero_res_func,
             jac_options=jac_options["f_aero"],
-            n_profile_loops=n_profile_loops,
-            func_name="f_aero",
-            static_argnames=("block_grid_gradients", "solve_dofs"),
             mode=mode,
             map_batch_size=map_batch_size,
         )(
@@ -2670,6 +2481,4 @@ class UVLM:
             d_res_d_dv,
             d_struct_res_d_q_nm1,
             d_struct_res_d_q_n,
-            compile_time if n_profile_loops is not None else None,
-            run_time if n_profile_loops is not None else None,
         )

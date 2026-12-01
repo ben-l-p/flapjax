@@ -27,7 +27,6 @@ from flapjax.coupled.data_structures import (
 )
 from flapjax.coupled.gradients.data_structures import (
     AeroelasticGradsToCompute,
-    AeroelasticJacobianApproximations,
     TrimVariables,
 )
 from flapjax.coupled.gradients.utils import (
@@ -749,204 +748,6 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
 
         return jnp.concatenate((struct_res, aero_res_solve))
 
-    def timestep_residual_jacobians(
-            self,
-            i_ts: int | Array,
-            t: Array,
-            q_nm1: AeroelasticMinimalStates,
-            q_n: AeroelasticMinimalStates,
-            dv_: AeroelasticDesignVariables,
-            dv_full: AeroelasticDesignVariables,
-            thrust_t: dict[str, Array],
-            solve_dofs: tuple[int, ...],
-            approx_grads: bool,
-            n_profile_loops: int | None,
-            jac_options: dict,
-            mode: ADMode = "reverse",
-            map_batch_size: int | None = None,
-    ) -> tuple[
-        Array,
-        Array,
-        StructureDesignVariables,
-        AeroelasticDesignVariables,
-        dict[str, dict[str, float]] | None,
-        dict[str, dict[str, float]] | None,
-    ]:
-        r"""
-        Compute the required time-domain residual Jacobians for the adjoint solution.
-        :param i_ts: Time step index.
-        :param t: Time.
-        :param q_nm1: Minimal degrees of freedom at timestep n-1.
-        :param q_n: Minimal degrees of freedom at timestep n.
-        :param dv_: Design variables for which to obtain gradients.
-        :param dv_full: All design variables.
-        :param thrust_t: Thrust at each time step.
-        :param solve_dofs: Degrees of freedom to solve for.
-        :param approx_grads: Whether to use approximate gradients for the structural dynamic subproblem.
-        :param n_profile_loops: Number of profile loops. Used for profiling routines only.
-        :param jac_options: Options for Jacobian computation, allowing for approximations to be introduced.
-        :param mode: Mode for automatic differentiation, either ``forward`` or ``reverse``.
-        :param map_batch_size: Batch size used for vectorising Jacobian construction.
-        :return: Jacobian of residual with respect to previous degrees of freedom, Jacobian of residual with respect to
-        current degrees of freedom. Jacobian of v_dot residual with respect to structural design variables, Jacobian of
-        aero residual with respect to design variables. Can also include compile time and run time when profiling is
-        used.
-        """
-
-        assert (
-                q_n.structure.f_ext_aero is not None
-                and q_nm1.structure.f_ext_aero is not None
-        )
-
-        (
-            p_aero_res_p_q_aero_nm1,
-            p_aero_res_p_q_aero_n,
-            p_aero_res_d_dv,
-            p_aero_res_p_q_struct_nm1,
-            p_aero_res_p_q_struct_n,
-            aero_compile_time,
-            aero_run_time,
-        ) = self.aero.timestep_residual_jacobians(
-            i_ts=i_ts,
-            varphi_nm1=q_nm1.structure.varphi,
-            varphi_n=q_n.structure.varphi,
-            v_n=q_n.structure.v,
-            t_n=t,
-            q_n=q_n.aero,
-            q_nm1=q_nm1.aero,
-            dv=dv_,
-            dv_full=dv_full,
-            f_aero_beam_n=q_n.structure.f_ext_aero,
-            struct_obj=self.structure,
-            approx_grads=approx_grads,
-            solve_dofs=solve_dofs,
-            n_profile_loops=n_profile_loops,
-            jac_options=jac_options,
-            mode=mode,
-            map_batch_size=map_batch_size,
-        )
-
-        n_aero_dof, _ = p_aero_res_p_q_struct_nm1.shape
-
-        (
-            p_struct_res_p_q_struct_nm1,
-            p_struct_res_p_q_struct_n,
-            p_v_dot_res_p_struct_dv,
-            p_v_dot_res_p_f_ext_nm1,
-            p_v_dot_res_p_f_ext_n,
-            struct_compile_time,
-            struct_run_time,
-        ) = self.structure.timestep_residual_jacobians(
-            i_ts=i_ts,
-            q_nm1=q_nm1.structure,
-            q_n=q_n.structure,
-            f_ext_aero_n=q_n.structure.f_ext_aero,
-            f_ext_aero_nm1=q_nm1.structure.f_ext_aero,
-            thrust_t=thrust_t,
-            dv=dv_.structure,
-            solve_dofs=solve_dofs,
-            approx_grads=approx_grads,
-            n_profile_loops=n_profile_loops,
-            jac_options=jac_options,
-            mode=mode,
-        )
-
-        assert p_v_dot_res_p_f_ext_nm1 is not None and p_v_dot_res_p_f_ext_n is not None
-
-        # reduce aero-to-struct Jacobian columns to solve_dofs
-        n_solve = len(solve_dofs)
-        n_struct_res = p_struct_res_p_q_struct_nm1.shape[0]
-        solve_dofs_arr = jnp.array(solve_dofs)
-        struct_col_ix = jnp.concatenate(
-            [solve_dofs_arr + i * self.structure.n_dof for i in range(4)]
-        )
-        p_aero_res_p_q_struct_nm1 = p_aero_res_p_q_struct_nm1[:, struct_col_ix]
-        p_aero_res_p_q_struct_n = p_aero_res_p_q_struct_n[:, struct_col_ix]
-
-        # create struct-to-aero cross-coupling (only v_dot residual depends on f_ext_aero)
-        # f_aero block is n_solve-wide (last n_solve cols of aero state), so slice Jacobian to solve_dofs cols
-        p_struct_res_p_q_aero_nm1 = jnp.zeros((n_struct_res, n_aero_dof))
-        p_struct_res_p_q_aero_nm1 = p_struct_res_p_q_aero_nm1.at[
-            jnp.arange(n_solve) + 2 * n_solve, -n_solve:
-        ].set(p_v_dot_res_p_f_ext_nm1[:, solve_dofs_arr])
-
-        p_struct_res_p_q_aero_n = jnp.zeros((n_struct_res, n_aero_dof))
-        p_struct_res_p_q_aero_n = p_struct_res_p_q_aero_n.at[
-            jnp.arange(n_solve) + 2 * n_solve, -n_solve:
-        ].set(p_v_dot_res_p_f_ext_n[:, solve_dofs_arr])
-
-        p_res_p_q_nm1 = jnp.block(
-            [
-                [p_struct_res_p_q_struct_nm1, p_struct_res_p_q_aero_nm1],
-                [p_aero_res_p_q_struct_nm1, p_aero_res_p_q_aero_nm1],
-            ]
-        )
-
-        p_res_p_q_n = jnp.block(
-            [
-                [p_struct_res_p_q_struct_n, p_struct_res_p_q_aero_n],
-                [p_aero_res_p_q_struct_n, p_aero_res_p_q_aero_n],
-            ]
-        )
-
-        if n_profile_loops is not None:
-            assert (
-                    aero_compile_time is not None
-                    and aero_run_time is not None
-                    and struct_compile_time is not None
-                    and struct_run_time is not None
-            )
-            compile_time = aero_compile_time | struct_compile_time
-            run_time = aero_run_time | struct_run_time
-        else:
-            compile_time = None
-            run_time = None
-        return (
-            p_res_p_q_nm1,
-            p_res_p_q_n,
-            p_v_dot_res_p_struct_dv,
-            p_aero_res_d_dv,
-            compile_time,
-            run_time,
-        )
-
-    def construct_approximate_jacobians(
-            self,
-            sol: AeroelasticCase,
-            jacobian_approximations: AeroelasticJacobianApproximations,
-    ) -> dict[str, dict[str, Callable[..., Any] | None]]:
-        r"""
-        Compute approximations for Jacobians which are specified in the jacobian_approximations data structure. The
-        aerodynamic residual approximations are delegated to ``UVLM.construct_approximate_jacobians``, and the
-        structural residual approximations to ``BeamStructure.construct_approximate_jacobians``. The two
-        dictionaries are merged into a single result.
-        :param sol: Solution for which approximations will be created for the initial time step.
-        :param jacobian_approximations: Data structure which defines which approximations to create.
-        :return: Dictionary of approximations keyed by residual name.
-        """
-        dv = self.get_design_variables(case=sol, grads_to_compute=None)
-        solve_dofs = get_solve_dofs(
-            n_dof=self.structure.n_dof,
-            prescribed_dofs=sol.structure.prescribed_dofs,
-        )
-
-        aero_options = self.aero.construct_approximate_jacobians(
-            aero_sol=sol.aero,
-            structure_sol=sol.structure,
-            struct_obj=self.structure,
-            dv=dv,
-            dv_full=dv,
-            solve_dofs=solve_dofs,
-            jacobian_approximations=jacobian_approximations.aero,
-        )
-
-        struct_options = self.structure.construct_approximate_jacobians(
-            sol=sol.structure,
-            jacobian_approximations=jacobian_approximations.structure,
-        )
-
-        return aero_options | struct_options
-
     def evaluate_dynamic_objective(
             self, case: AeroelasticCase, objective: AeroelasticObjectiveFunction
     ) -> Array:
@@ -966,13 +767,11 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
             )
         )(jnp.arange(n_tstep)).reshape(n_tstep, -1)
 
-    @jax.jit(static_argnums=(0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16))
     def dynamic_adjoint(
             self,
             case: AeroelasticCase,
             objective: AeroelasticObjectiveFunction,
             matrix_free: bool = True,
-            jacobian_approximations: AeroelasticJacobianApproximations | None = None,
             grads_to_compute: AeroelasticGradsToCompute | None = DEFAULT_GRADS_TO_COMPUTE,
             p_varphi_p_x: Array | None = None,
             save_adjoint: bool = False,
@@ -994,8 +793,6 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
         :param matrix_free: If True, solve the reduced structural adjoint system with GMRES using a matrix-free
         matvec instead of materialising its Jacobian via ``jax.jacrev``. If False, solve it directly via a dense
         factorisation.
-        :param jacobian_approximations: Data structure which specifies Jacobian approximations to use for each part of
-        the problem.
         :param grads_to_compute: Specify which design variables for which to compute gradients for. If None, all
         available gradients are computed.
         :param p_varphi_p_x: Optional override for the gradient of initial deformation with respect to design
@@ -1007,8 +804,10 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
         :param approx_grads: Whether to use gradient approximation or not. This removes some negligible contributions
         in the structural dynamic system.
         :param i_ts_adjoint_range: Optional ``(start, end)`` window of time steps for which to compute the adjoint.
-         Either entry may be ``None`` to leave that side untruncated. When ``start > 1`` the initial-state gradient
-         contribution is automatically skipped.
+         ``start`` defaults to the first step (``1``) when ``None``; when ``start > 1`` the initial-state gradient
+         contribution is automatically skipped. ``end``, when ``None`` (the default), is auto-detected as the last
+         time step at which ``objective`` has a non-zero gradient with respect to either the system states or the
+         design variables.
         :param include_initial_state_grad: If False, skip the ``_initial_timestep_grad_contribution`` call that
         accounts for the initial-equilibrium sensitivity. Intended for profiling only.
         :param gmres_mode: If ``matrix_free``, sets the solve method for GMRES.
@@ -1022,6 +821,91 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
         structure-Jacobian preconditioner. Useful for profiling.
         :return: Gradient of sum of objective across timesteps with respect to design variables, objective at each time
         step, and optional adjoint states.
+        """
+        i_ts_start_adj, i_ts_end_adj = i_ts_adjoint_range
+        if i_ts_end_adj is None:
+            dv_detect = self.get_design_variables(
+                case=case, grads_to_compute=grads_to_compute
+            )
+            i_ts_end_adj = self._detect_adjoint_i_ts_end(
+                case=case, objective=objective, dv=dv_detect
+            )
+
+        return self._dynamic_adjoint_jit(
+            case,
+            objective,
+            matrix_free,
+            grads_to_compute,
+            p_varphi_p_x,
+            save_adjoint,
+            approx_grads,
+            (i_ts_start_adj, i_ts_end_adj),
+            include_initial_state_grad,
+            gmres_mode,
+            gmres_warm_start,
+            gmres_precond,
+            gmres_restart,
+            preconditioner,
+            release_velocity,
+        )
+
+    @staticmethod
+    def _detect_adjoint_i_ts_end(
+            case: AeroelasticCase,
+            objective: AeroelasticObjectiveFunction,
+            dv: AeroelasticDesignVariables,
+    ) -> int:
+        r"""
+        Detect the last time step at which ``objective`` has a non-zero gradient with respect to either the full
+        states or the design variables, evaluated eagerly (``case`` is concrete here, prior to entering
+        ``_dynamic_adjoint_jit``). Used to auto-detect the ``end`` of ``i_ts_adjoint_range`` in ``dynamic_adjoint``.
+        :param case: Dynamic aeroelastic case.
+        :param objective: Objective function, as passed to ``dynamic_adjoint``.
+        :param dv: Design variables obtained via ``get_design_variables`` for the same ``grads_to_compute`` that will
+        be used by ``dynamic_adjoint``.
+        :return: Last time step index at which ``objective`` has a non-zero gradient, or ``n_tstep - 1`` if none is
+        found.
+        """
+        n_tstep = case.structure.n_tstep
+
+        def _step_has_nonzero_grad(i_ts: Array) -> Array:
+            full_states_i = case.get_full_states(i_ts=i_ts)
+            p_j_p_q, p_j_p_x = jax.jacrev(
+                lambda fs, dv_: jnp.atleast_1d(objective(fs, dv_, i_ts)),
+                argnums=(0, 1),
+                allow_int=True,
+            )(full_states_i, dv)
+            leaves = jax.tree_util.tree_leaves((p_j_p_q, p_j_p_x))
+            if not leaves:
+                return jnp.array(False)
+            return jnp.any(jnp.array([jnp.any(leaf != 0) for leaf in leaves]))
+
+        nonzero = jax.vmap(_step_has_nonzero_grad)(jnp.arange(n_tstep))
+        nonzero_idx = jnp.flatnonzero(nonzero)
+        return int(nonzero_idx[-1]) if nonzero_idx.size > 0 else n_tstep - 1
+
+    @jax.jit(static_argnums=(0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15))
+    def _dynamic_adjoint_jit(
+            self,
+            case: AeroelasticCase,
+            objective: AeroelasticObjectiveFunction,
+            matrix_free: bool = True,
+            grads_to_compute: AeroelasticGradsToCompute | None = DEFAULT_GRADS_TO_COMPUTE,
+            p_varphi_p_x: Array | None = None,
+            save_adjoint: bool = False,
+            approx_grads: bool = True,
+            i_ts_adjoint_range: tuple[int | None, int | None] = (None, None),
+            include_initial_state_grad: bool = True,
+            gmres_mode: Literal["batched", "incremental"] = "incremental",
+            gmres_warm_start: bool = True,
+            gmres_precond: bool = True,
+            gmres_restart: int = 50,
+            preconditioner: Callable[[Array], Array] | None = None,
+            release_velocity: bool | None = None,
+    ) -> tuple[AeroelasticDesignVariables, Array, Array | None]:
+        r"""
+        Jitted core of ``dynamic_adjoint``. ``i_ts_adjoint_range`` must already have a concrete (non-``None``) end,
+        as resolved by ``dynamic_adjoint``.
         """
 
         case = deepcopy(case)
@@ -1066,12 +950,7 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
             )
         )(jnp.arange(n_tstep)).reshape(n_tstep, n_j)
 
-        jac_options = self.construct_approximate_jacobians(
-            sol=case,
-            jacobian_approximations=jacobian_approximations
-            if jacobian_approximations is not None
-            else AeroelasticJacobianApproximations(),
-        )
+        jac_options = self.aero.JAC_OPTIONS | self.structure.JAC_OPTIONS
 
         i_ts_start_adj, i_ts_end_adj = i_ts_adjoint_range
         i_ts_start_adj_: int = 1 if i_ts_start_adj is None else i_ts_start_adj
@@ -1291,7 +1170,6 @@ class CoupledAeroelastic(BaseCoupledAeroelastic):
                 dv=dv.structure,
                 solve_dofs=solve_dofs,
                 approx_grads=approx_grads,
-                n_profile_loops=None,
                 jac_options=jac_options,
             )
             assert p_v_dot_res_p_f_ext_n is not None

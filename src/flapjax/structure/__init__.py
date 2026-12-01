@@ -7,7 +7,6 @@ from flapjax.structure.gradients.data_structures import (
     StructureDesignVariables,
     StructureFullStates,
     StructureGradsToCompute,
-    StructureJacobianApproximations,
 )
 from flapjax.structure.linear.data_structures import (
     StructureInputUnflattened,
@@ -26,7 +25,6 @@ __all__ = [
     "StructureFullStates",
     "StructureGradsToCompute",
     "StructureInputUnflattened",
-    "StructureJacobianApproximations",
     "StructureLinearResult",
     "StructureOutputUnflattened",
     "StructureStateUnflattened",

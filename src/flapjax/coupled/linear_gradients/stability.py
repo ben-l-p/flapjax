@@ -24,10 +24,10 @@ type StabilityObjective = Callable[
 
 
 def build_reference_case(
-    system: CoupledAeroelastic,
-    dv: AeroelasticDesignVariables,
-    varphi: Array,
-    case: AeroelasticCase,
+        system: CoupledAeroelastic,
+        dv: AeroelasticDesignVariables,
+        varphi: Array,
+        case: AeroelasticCase,
 ) -> tuple[AeroelasticCase, BaseCoupledAeroelastic]:
     r"""
     Rebuild the linearisation solution and aeroelastic object as a function of the design variables and static
@@ -74,12 +74,12 @@ def build_reference_case(
 
 
 def assemble_a(
-    system: CoupledAeroelastic,
-    dv: AeroelasticDesignVariables,
-    varphi: Array,
-    case: AeroelasticCase,
-    n_struct_modes: int | None = None,
-    batch_size: int | None = 4,
+        system: CoupledAeroelastic,
+        dv: AeroelasticDesignVariables,
+        varphi: Array,
+        case: AeroelasticCase,
+        n_struct_modes: int | None = None,
+        batch_size: int | None = 4,
 ) -> Array:
     r"""
     Assemble the discrete-time aeroelastic system matrix as a function of deformation and design variables.
@@ -87,15 +87,10 @@ def assemble_a(
     :param dv: Aeroelastic design variables.
     :param varphi: Structural configuration, ``(n_nodes, 6)``.
     :param case: A converged aeroelastic case around which to linearise.
-    :param n_struct_modes: Structural mode count. Currently not supported.
+    :param n_struct_modes: Structural mode count.
     :param batch_size: Batch size for constructing the Jacobian.
     :return: Discrete-time system matrix, ``(n_states, n_states)``.
     """
-    if n_struct_modes is not None:
-        raise NotImplementedError(
-            "Modal reduction for structural system with derivatives not supported"
-        )
-
     # find the aeroelastic object and the reference case for linearisation
     ref, inner = build_reference_case(system, dv, varphi, case)
 
@@ -135,11 +130,13 @@ def eig_left_right(a: Array) -> tuple[Array, Array, Array]:
 
 
 def stability_adjoint(
-    system: CoupledAeroelastic,
-    case: AeroelasticCase,
-    objective: StabilityObjective,
-    grads_to_compute: AeroelasticGradsToCompute | None = None,
-    batch_size: int = 32,
+        system: CoupledAeroelastic,
+        case: AeroelasticCase,
+        objective: StabilityObjective,
+        grads_to_compute: AeroelasticGradsToCompute | None = None,
+        batch_size: int = 32,
+        n_struct_modes: int | None = None,
+        lam_tol: float = 1e-6,
 ) -> tuple[Array, AeroelasticDesignVariables]:
     r"""
     Compute the sensitivities of some objective that refers to the aeroelastic continuous-time eigenvalues, full system
@@ -150,10 +147,11 @@ def stability_adjoint(
     continuous-time eigenvalue vector, and returns a real-valued objective.
     :param grads_to_compute: Which design variable gradients to request.
     :param batch_size: Batch size for Jacobian materialisation.
+    :param n_struct_modes: Structural mode count for modal projection.
+    :param lam_tol: Discrete eigenvalues with ``|lam_d| < lam_tol`` are excluded from the eigenvalue
+        adjoint.
     :return: Primal value of the objective, and its gradient with respect to the design variables.
     """
-    n_struct_modes = None  # model structure not implemented
-
     if grads_to_compute is None:
         grads_to_compute = AeroelasticGradsToCompute()
 
@@ -186,7 +184,7 @@ def stability_adjoint(
     lam_c, vjp_lam_c_dt = jax.vjp(_lam_c_of_dt, dt)
 
     def _objective_of_dv_lam_varphi(
-        dv_: AeroelasticDesignVariables, lam_c_: Array, varphi_flat_: Array
+            dv_: AeroelasticDesignVariables, lam_c_: Array, varphi_flat_: Array
     ) -> Array:
         states_, _ = system.aeroelastic_states_res_from_dv_varphi(
             dv=dv_,
@@ -212,11 +210,12 @@ def stability_adjoint(
 
     # build one A-cotangent per output row, with filter to ignore defective modes
     c_denom = jnp.einsum("ij,ij->j", phi_l, phi_r)
-    denom_ok = jnp.abs(c_denom) > 1e-12
+    mode_ok = (jnp.abs(c_denom) > 1e-12) & (jnp.abs(lam_d) > lam_tol)
+    lam_d_safe = jnp.where(mode_ok, lam_d, 1.0)
 
     def _make_a_bar_row(dj_row: Array) -> Array:
-        w_d = jnp.conj(dj_row) / (dt * lam_d)
-        coeff = jnp.where(denom_ok, w_d / c_denom, 0.0)
+        w_d = jnp.conj(dj_row) / (dt * lam_d_safe)
+        coeff = jnp.where(mode_ok, w_d / c_denom, 0.0)
         return jnp.real(phi_l @ jnp.diag(coeff) @ phi_r.T)
 
     a_bar_b = jax.vmap(_make_a_bar_row)(d_j_d_lambda_c_b)  # (n_f, N, N)

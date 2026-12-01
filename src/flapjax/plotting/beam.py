@@ -24,7 +24,7 @@ from flapjax.utils.print_utils import warn
 
 
 def interpolate_beam(
-    hg1: Array, hg2: Array, o0: Array, n_interp: int, include_endpoints: bool = False
+        hg1: Array, hg2: Array, o0: Array, n_interp: int, include_endpoints: bool = False
 ) -> Array:
     """
     Interpolate beam geometry and orientation between two nodes.
@@ -57,7 +57,7 @@ def interpolate_beam(
 
 
 def _interpolate_all_elements(
-    hg: Array, conn: Array, o0: Array, n_interp: int
+        hg: Array, conn: Array, o0: Array, n_interp: int
 ) -> Array:
     """Vectorised beam interpolation for every element."""
     return jax.vmap(
@@ -68,7 +68,7 @@ def _interpolate_all_elements(
 
 
 def _build_beam_topology(
-    hg: Array, conn: Array, o0: Array, n_interp: int
+        hg: Array, conn: Array, o0: Array, n_interp: int
 ) -> tuple[vtk.vtkUnstructuredGrid, np.ndarray, np.ndarray | None]:
     """Build the beam VTK grid with topology + points.
 
@@ -109,34 +109,6 @@ def _build_beam_topology(
     return ug, coords, None
 
 
-def create_beam_unstructured_grid(
-    hg: Array,
-    conn: Array,
-    o0: Array,
-    n_interp: int,
-) -> tuple[vtk.vtkUnstructuredGrid, Array | None, Array | None]:
-    """
-    Create a VTK UnstructuredGrid representing line (beam) elements.
-    :param hg: Array of node SE(3) transformations, ``(n_nodes, 4, 4)``.
-    :param conn: Connectivity array with shape, ``(n_elem, 2)``.
-    :param o0: Array of local beam orientation transformations, ``(n_elem, 3, 3)``.
-    :param n_interp: Number of interpolation points to add along each beam element (does not include endpoints).
-    :return: vtkUnstructuredGrid with VTK_LINE cells, array of SE(3) transforms interpolated case, and element mapping
-    array (mapping each new interpolated element to the original element index).
-    """
-    ug, _, interp_hg_host = _build_beam_topology(hg, conn, o0, n_interp)
-
-    if n_interp == 0:
-        return ug, None, None
-
-    n_elems = int(conn.shape[0])
-    endpoints_start = to_host(hg[conn[:, 0], ...])[:, None, :, :]
-    endpoints_end = to_host(hg[conn[:, 1], ...])[:, None, :, :]
-    full_hg = np.concatenate((endpoints_start, interp_hg_host, endpoints_end), axis=1)
-    elem_map = np.repeat(np.arange(n_elems), 1 + n_interp)
-    return ug, jnp.asarray(full_hg), jnp.asarray(elem_map)
-
-
 def _pad_node_scalar(arr: np.ndarray, n_nodes: int, n_pad: int) -> np.ndarray:
     if n_pad == 0:
         return arr
@@ -154,14 +126,14 @@ def _pad_node_vector(arr: np.ndarray, n_nodes: int, n_pad: int) -> np.ndarray:
 
 
 def _attach_arrays(
-    ug: vtk.vtkUnstructuredGrid,
-    n_nodes: int,
-    n_elems: int,
-    n_pad_nodes: int,
-    node_scalar_data: dict[str, Array | None] | None,
-    node_vector_data: dict[str, Array | None] | None,
-    cell_scalar_data: dict[str, Array | None] | None,
-    cell_vector_data: dict[str, Array | None] | None,
+        ug: vtk.vtkUnstructuredGrid,
+        n_nodes: int,
+        n_elems: int,
+        n_pad_nodes: int,
+        node_scalar_data: dict[str, Array | None] | None,
+        node_vector_data: dict[str, Array | None] | None,
+        cell_scalar_data: dict[str, Array | None] | None,
+        cell_vector_data: dict[str, Array | None] | None,
 ) -> None:
     if node_scalar_data:
         for name, arr in node_scalar_data.items():
@@ -211,16 +183,16 @@ def _attach_arrays(
 
 
 def plot_beam_to_vtk(
-    hg: Array,
-    conn: Array,
-    o0: Array,
-    n_interp: int,
-    filename: str | os.PathLike,
-    i_ts: int | None = None,
-    node_scalar_data: dict[str, Array | None] | None = None,
-    node_vector_data: dict[str, Array | None] | None = None,
-    cell_scalar_data: dict[str, Array | None] | None = None,
-    cell_vector_data: dict[str, Array | None] | None = None,
+        hg: Array,
+        conn: Array,
+        o0: Array,
+        n_interp: int,
+        filename: str | os.PathLike,
+        i_ts: int | None = None,
+        node_scalar_data: dict[str, Array | None] | None = None,
+        node_vector_data: dict[str, Array | None] | None = None,
+        cell_scalar_data: dict[str, Array | None] | None = None,
+        cell_vector_data: dict[str, Array | None] | None = None,
 ) -> Path:
     """
     Write beam (line element) data to a VTU file.
@@ -282,12 +254,12 @@ class BeamVTUSeries:
     """
 
     def __init__(
-        self,
-        hg_ref: Array,
-        conn: Array,
-        o0: Array,
-        n_interp: int,
-        base_filename: str | os.PathLike,
+            self,
+            hg_ref: Array,
+            conn: Array,
+            o0: Array,
+            n_interp: int,
+            base_filename: str | os.PathLike,
     ) -> None:
         if n_interp < 0:
             warn(
@@ -326,14 +298,14 @@ class BeamVTUSeries:
         self._ug.SetPoints(make_vtk_points(coords))
 
     def write(
-        self,
-        hg: Array,
-        i_ts: int | None,
-        *,
-        node_scalar_data: dict[str, Array | None] | None = None,
-        node_vector_data: dict[str, Array | None] | None = None,
-        cell_scalar_data: dict[str, Array | None] | None = None,
-        cell_vector_data: dict[str, Array | None] | None = None,
+            self,
+            hg: Array,
+            i_ts: int | None,
+            *,
+            node_scalar_data: dict[str, Array | None] | None = None,
+            node_vector_data: dict[str, Array | None] | None = None,
+            cell_scalar_data: dict[str, Array | None] | None = None,
+            cell_vector_data: dict[str, Array | None] | None = None,
     ) -> Path:
         self._refresh_points(hg)
 

@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from dataclasses import fields
-from typing import Any, cast
+from collections.abc import Callable
+from typing import Any, ClassVar, cast
 
 import jax
 from jax import Array, vmap
@@ -11,7 +10,6 @@ from jax import numpy as jnp
 from flapjax.algebra.array_utils import construct_named_block_jacobian
 from flapjax.algebra.base import (
     ADMode,
-    construct_approximation,
     jacrev_custom,
 )
 from flapjax.algebra.se3 import exp_se3, log_se3
@@ -19,27 +17,18 @@ from flapjax.structure import OptionalJacobians, StructureCase
 from flapjax.structure.beam import BaseBeamStructure
 from flapjax.structure.data_structures import StructureMinimalStates
 from flapjax.structure.gradients.data_structures import (
-    AApprox,
     StructureDesignVariables,
     StructureFullStates,
     StructureGradsToCompute,
-    StructureJacobianApproximations,
-    VApprox,
-    VarphiApprox,
-    VDotApprox,
 )
 from flapjax.structure.utils import get_solve_dofs, transform_nodal_vect
-from flapjax.utils.print_utils import (
-    jax_print,
-    print_table_line,
-    print_table_title,
-)
+from flapjax.utils.print_utils import jax_print
 from flapjax.utils.utils import dv_or, make_pytree, pytree_clone
 
 type StructureObjectiveFunction = (
-    Callable[[StructureFullStates, StructureDesignVariables, int], Array]
-    | Callable[[StructureFullStates, StructureDesignVariables, Array], Array]
-    | Callable[[StructureFullStates, StructureDesignVariables, None], Array]
+        Callable[[StructureFullStates, StructureDesignVariables, int], Array]
+        | Callable[[StructureFullStates, StructureDesignVariables, Array], Array]
+        | Callable[[StructureFullStates, StructureDesignVariables, None], Array]
 )
 
 
@@ -65,11 +54,11 @@ class BeamStructure(BaseBeamStructure):
         return inner_case
 
     def minimal_states_to_full_states(
-        self,
-        i_ts: int,
-        q: StructureMinimalStates,
-        dv: StructureDesignVariables,
-        dv_full: StructureDesignVariables,
+            self,
+            i_ts: int,
+            q: StructureMinimalStates,
+            dv: StructureDesignVariables,
+            dv_full: StructureDesignVariables,
     ) -> StructureFullStates:
         r"""
         Obtain the full set of states from the minimal states and the design variables.
@@ -93,11 +82,7 @@ class BeamStructure(BaseBeamStructure):
                 return None
             return f_ext[i_ts, ...] if f_ext.ndim == 3 else f_ext
 
-        f_ext_dead_i = (
-            _maybe_index_ts(dv.f_ext_dead)
-            if dv.f_ext_dead is not None
-            else _maybe_index_ts(dv_full.f_ext_dead)
-        )
+        f_ext_dead_i = _maybe_index_ts(dv_or(dv.f_ext_dead, dv_full.f_ext_dead))
         m_t = struct.make_m_t(d=d)
 
         # k_t_assembled is only required when Rayleigh damping is active. Skip the extra assembly when unused.
@@ -120,14 +105,13 @@ class BeamStructure(BaseBeamStructure):
             p_d=p_d,
             eps=eps,
             hg=hg,
-            f_ext_follower_n=_maybe_index_ts(dv.f_ext_follower)
-            if dv.f_ext_follower is not None
-            else _maybe_index_ts(dv_full.f_ext_follower),
+            f_ext_follower_n=_maybe_index_ts(
+                dv_or(dv.f_ext_follower, dv_full.f_ext_follower)
+            ),
             f_ext_dead_n=f_ext_dead_i,
-            thrust_n={k: (v[i_ts] if v.ndim > 0 else v) for k, v in dv.thrust_t.items()}
-            if dv.thrust_t is not None
-            else {
-                k: (v[i_ts] if v.ndim > 0 else v) for k, v in dv_full.thrust_t.items()
+            thrust_n={
+                k: (v[i_ts] if v.ndim > 0 else v)
+                for k, v in dv_or(dv.thrust_t, dv_full.thrust_t).items()
             },
             dynamic=True,
             m_t=m_t,
@@ -151,10 +135,10 @@ class BeamStructure(BaseBeamStructure):
         )
 
     def _structural_states_res_from_dv_varphi(
-        self,
-        dv: StructureDesignVariables,
-        varphi: Array,
-        thrust: dict[str, Array],
+            self,
+            dv: StructureDesignVariables,
+            varphi: Array,
+            thrust: dict[str, Array],
     ) -> StructureFullStates:
         r"""
         Obtain useful states and forcing residual from design variables and a minimal configuration vector.
@@ -185,7 +169,7 @@ class BeamStructure(BaseBeamStructure):
             hg=hg,
             f_ext_follower_n=dv.f_ext_follower,
             f_ext_dead_n=dv.f_ext_dead,
-            thrust_n=dv.thrust_t if dv.thrust_t is not None else thrust,
+            thrust_n=dv_or(dv.thrust_t, thrust),
             dynamic=False,
             m_t=m_t,
             c_l=None,
@@ -207,11 +191,11 @@ class BeamStructure(BaseBeamStructure):
     OPTIONAL_JACOBIANS_DEFAULT = OptionalJacobians(True, True, True, True)
 
     def static_adjoint(
-        self,
-        structure: StructureCase,
-        objective: StructureObjectiveFunction,
-        optional_jacobians: OptionalJacobians | None = OPTIONAL_JACOBIANS_DEFAULT,
-        ad_mode: ADMode = "reverse",
+            self,
+            structure: StructureCase,
+            objective: StructureObjectiveFunction,
+            optional_jacobians: OptionalJacobians | None = OPTIONAL_JACOBIANS_DEFAULT,
+            ad_mode: ADMode = "reverse",
     ) -> tuple[StructureDesignVariables, Array]:
         r"""
         Computes the static grads of the structure, which is used to compute gradients of the loss with respect to
@@ -310,13 +294,13 @@ class BeamStructure(BaseBeamStructure):
         ), adj
 
     def varphi_res_func(
-        self,
-        varphi_nm1: Array,
-        varphi_n: Array,
-        v_nm1: Array,
-        a_nm1: Array,
-        a_n: Array,
-        solve_dofs: tuple[int, ...],
+            self,
+            varphi_nm1: Array,
+            varphi_n: Array,
+            v_nm1: Array,
+            a_nm1: Array,
+            a_n: Array,
+            solve_dofs: tuple[int, ...],
     ) -> Array:
         varphi_nm1, varphi_n, v_nm1, a_nm1, a_n = (
             a.reshape(-1, 6) for a in (varphi_nm1, varphi_n, v_nm1, a_nm1, a_n)
@@ -337,12 +321,12 @@ class BeamStructure(BaseBeamStructure):
         )(varphi_n, varphi_nm1, phi_n).ravel()[jnp.array(solve_dofs)]
 
     def v_res_func(
-        self,
-        v_nm1: Array,
-        v_n: Array,
-        a_nm1: Array,
-        a_n: Array,
-        solve_dofs: tuple[int, ...],
+            self,
+            v_nm1: Array,
+            v_n: Array,
+            a_nm1: Array,
+            a_n: Array,
+            solve_dofs: tuple[int, ...],
     ) -> Array:
         # time integrator parameters
         dt = self.time_integrator.dt
@@ -356,43 +340,43 @@ class BeamStructure(BaseBeamStructure):
         return v_res / self.time_integrator.gamma_prime
 
     def a_res_func(
-        self,
-        v_dot_nm1: Array,
-        v_dot_n: Array,
-        a_nm1: Array,
-        a_n: Array,
-        solve_dofs: tuple[int, ...],
+            self,
+            v_dot_nm1: Array,
+            v_dot_n: Array,
+            a_nm1: Array,
+            a_n: Array,
+            solve_dofs: tuple[int, ...],
     ) -> Array:
         # time integrator parameters
         alpha_f = self.time_integrator.alpha_f
         alpha_m = self.time_integrator.alpha_m
 
         a_res = (
-            ((1.0 - alpha_f) * v_dot_n + alpha_f * v_dot_nm1 - alpha_m * a_nm1)
-            / (1.0 - alpha_m)
-            - a_n
+                ((1.0 - alpha_f) * v_dot_n + alpha_f * v_dot_nm1 - alpha_m * a_nm1)
+                / (1.0 - alpha_m)
+                - a_n
         ).ravel()[jnp.array(solve_dofs)]
 
         # scale by gamma_prime to scale order of magnitude for a better conditioned problem
         return a_res / self.time_integrator.gamma_prime
 
     def v_dot_res_func(
-        self,
-        i_ts: int | Array,
-        varphi_nm1: Array,
-        varphi_n: Array,
-        v_nm1: Array,
-        v_n: Array,
-        v_dot_nm1: Array,
-        v_dot_n: Array,
-        dv: StructureDesignVariables,
-        f_aero_nm1: Array | None,
-        f_aero_n: Array | None,
-        thrust_t: dict[str, Array],
-        solve_dofs: tuple[int, ...],
-        approx_grads: bool,
-        f_ext_dead_full: Array | None = None,
-        f_ext_follower_full: Array | None = None,
+            self,
+            i_ts: int | Array,
+            varphi_nm1: Array,
+            varphi_n: Array,
+            v_nm1: Array,
+            v_n: Array,
+            v_dot_nm1: Array,
+            v_dot_n: Array,
+            dv: StructureDesignVariables,
+            f_aero_nm1: Array | None,
+            f_aero_n: Array | None,
+            thrust_t: dict[str, Array],
+            solve_dofs: tuple[int, ...],
+            approx_grads: bool,
+            f_ext_dead_full: Array | None = None,
+            f_ext_follower_full: Array | None = None,
     ) -> Array:
         varphi_nm1, varphi_n, v_nm1, v_n, v_dot_nm1, v_dot_n = (
             a.reshape(-1, 6)
@@ -422,9 +406,7 @@ class BeamStructure(BaseBeamStructure):
         hg_alpha = inner_case.compute_hg_from_varphi(varphi_alpha)
 
         # obtain forces at alpha, fall back to the externally-passed full force arrays when gradient not requested
-        f_ext_dead_: Array | None = (
-            dv.f_ext_dead if dv.f_ext_dead is not None else f_ext_dead_full
-        )
+        f_ext_dead_: Array | None = dv_or(dv.f_ext_dead, f_ext_dead_full)
         f_ext_dead_alpha = (
             inner_case.time_integrator.compute_f_alpha(
                 f_nm1=f_ext_dead_[i_ts - 1, ...], f_n=f_ext_dead_[i_ts, ...]
@@ -432,9 +414,7 @@ class BeamStructure(BaseBeamStructure):
             if f_ext_dead_ is not None
             else None
         )
-        f_ext_follower_: Array | None = (
-            dv.f_ext_follower if dv.f_ext_follower is not None else f_ext_follower_full
-        )
+        f_ext_follower_: Array | None = dv_or(dv.f_ext_follower, f_ext_follower_full)
         f_ext_follower_alpha = (
             inner_case.time_integrator.compute_f_alpha(
                 f_nm1=f_ext_follower_[i_ts - 1, ...],
@@ -451,11 +431,8 @@ class BeamStructure(BaseBeamStructure):
         else:
             f_aero_alpha = None
 
-        if dv.thrust_t is not None:
-            thrust_t_: dict[str, Array] = dv.thrust_t
-        else:
-            # if not included as a design variable, use the input value
-            thrust_t_ = thrust_t
+        # if not included as a design variable, use the input value
+        thrust_t_: dict[str, Array] = dv_or(dv.thrust_t, thrust_t)
 
         thrust_alpha: dict[str, Array] = {
             k: inner_case.time_integrator.compute_f_alpha(
@@ -505,7 +482,7 @@ class BeamStructure(BaseBeamStructure):
         if inner_case.use_gravity:
             f_res_non_iner += f_grav_alpha
         if (
-            f_dead_alpha is not None
+                f_dead_alpha is not None
         ):  # use the output from the resolve forces function, as it's in the local frame
             f_res_non_iner += f_dead_alpha
         if f_ext_follower_alpha is not None:
@@ -519,8 +496,8 @@ class BeamStructure(BaseBeamStructure):
 
         # find the v_dot residual to satisfy the structural problem
         v_dot_res = f_res_non_iner.ravel()[solve_dofs] / (1.0 - alpha_f) - m_alpha @ (
-            alpha_f / (1.0 - alpha_f) * v_dot_nm1.ravel()[solve_dofs]
-            + v_dot_n.ravel()[solve_dofs]
+                alpha_f / (1.0 - alpha_f) * v_dot_nm1.ravel()[solve_dofs]
+                + v_dot_n.ravel()[solve_dofs]
         )
 
         # scale by beta_prime to scale order of magnitude for a better conditioned problem
@@ -539,30 +516,30 @@ class BeamStructure(BaseBeamStructure):
             # violation (g_dot) alongside its position-level violation (g)
             baumgarte_gain = 3.0
             v_dot_res = (
-                v_dot_res
-                - range_component
-                + jac_h.T
-                @ jnp.linalg.solve(gram, g_val)
-                / self.time_integrator.beta_prime
-                + baumgarte_gain
-                * jac_h.T
-                @ jnp.linalg.solve(gram, g_dot_val)
-                / self.time_integrator.gamma_prime
+                    v_dot_res
+                    - range_component
+                    + jac_h.T
+                    @ jnp.linalg.solve(gram, g_val)
+                    / self.time_integrator.beta_prime
+                    + baumgarte_gain
+                    * jac_h.T
+                    @ jnp.linalg.solve(gram, g_dot_val)
+                    / self.time_integrator.gamma_prime
             )
 
         return v_dot_res
 
     def timestep_residual(
-        self,
-        i_ts: int | Array,
-        q_nm1: StructureMinimalStates,
-        q_n: StructureMinimalStates,
-        dv_: StructureDesignVariables,
-        thrust_t: dict[str, Array],
-        solve_dofs: tuple[int, ...],
-        approx_grads: bool,
-        f_ext_dead_full: Array | None = None,
-        f_ext_follower_full: Array | None = None,
+            self,
+            i_ts: int | Array,
+            q_nm1: StructureMinimalStates,
+            q_n: StructureMinimalStates,
+            dv_: StructureDesignVariables,
+            thrust_t: dict[str, Array],
+            solve_dofs: tuple[int, ...],
+            approx_grads: bool,
+            f_ext_dead_full: Array | None = None,
+            f_ext_follower_full: Array | None = None,
     ) -> Array:
         r"""
         Routine to compute the full residual for the structural dynamic problem.
@@ -623,29 +600,26 @@ class BeamStructure(BaseBeamStructure):
         ).ravel()  # [4*n_free_dof]
 
     def timestep_residual_jacobians(
-        self,
-        i_ts: int | Array,
-        q_nm1: StructureMinimalStates,
-        q_n: StructureMinimalStates,
-        f_ext_aero_nm1: Array | None,
-        f_ext_aero_n: Array | None,
-        dv: StructureDesignVariables,
-        thrust_t: dict[str, Array],
-        solve_dofs: tuple[int, ...],
-        approx_grads: bool,
-        n_profile_loops: int | None,
-        jac_options: dict[str, dict[str, Callable[..., Any] | None]],
-        mode: ADMode = "reverse",
-        f_ext_dead_full: Array | None = None,
-        f_ext_follower_full: Array | None = None,
+            self,
+            i_ts: int | Array,
+            q_nm1: StructureMinimalStates,
+            q_n: StructureMinimalStates,
+            f_ext_aero_nm1: Array | None,
+            f_ext_aero_n: Array | None,
+            dv: StructureDesignVariables,
+            thrust_t: dict[str, Array],
+            solve_dofs: tuple[int, ...],
+            approx_grads: bool,
+            jac_options: dict[str, dict[str, Callable[..., Any] | None]],
+            mode: ADMode = "reverse",
+            f_ext_dead_full: Array | None = None,
+            f_ext_follower_full: Array | None = None,
     ) -> tuple[
         Array,
         Array,
         StructureDesignVariables,
         Array | None,
         Array | None,
-        dict[str, dict[str, float]] | None,
-        dict[str, dict[str, float]] | None,
     ]:
         r"""
         Obtain the Jacobians of the structural residual with respect to the current states and previous states.
@@ -658,30 +632,26 @@ class BeamStructure(BaseBeamStructure):
         :param thrust_t: Thrust time history, ``{key, (n_tstep, )}``.
         :param solve_dofs: Index of degrees of freedom to solve for.
         :param approx_grads: If True, remove some gradient terms which are generally small.
-        :param n_profile_loops: Number of profile loops to run for timing function. If None, no profiling is done.
         :param jac_options: Input which passes functions which can be used to approximate the Jacobians. If entries are
         None, AD is used.
         :param mode: AD mode used for Jacobian construction.
         :param f_ext_dead_full: Full dead-force time history, used when we aren't obtaining its gradient.
         :param f_ext_follower_full: Full follower-force time history, used when we aren't obtaining its gradient.
         :return: Jacobians with respect to previous state and current state, gradients with respect to design variables,
-        previous, and current aerodynamic forces respectively, and profiling times for compilation and run time.
+        previous, and current aerodynamic forces respectively.
         """
-
-        compile_time: dict[str, dict[str, float]] = {}
-        run_time: dict[str, dict[str, float]] = {}
 
         compute_f_aero_grads = f_ext_aero_nm1 is not None and f_ext_aero_n is not None
         if compute_f_aero_grads:
-            jac_options["v_dot"].update({"f_aero_nm1": None, "f_aero_n": None})
+            jac_options = {
+                **jac_options,
+                "v_dot": {**jac_options["v_dot"], "f_aero_nm1": None, "f_aero_n": None},
+            }
 
         # varphi
-        d_varphi, compile_time["varphi"], run_time["varphi"] = jacrev_custom(
+        d_varphi = jacrev_custom(
             func=self.varphi_res_func,
             jac_options=jac_options["varphi"],
-            n_profile_loops=n_profile_loops,
-            func_name="varphi",
-            static_argnames=("solve_dofs",),
             mode=mode,
         )(
             varphi_nm1=q_nm1.varphi.ravel(),
@@ -693,12 +663,9 @@ class BeamStructure(BaseBeamStructure):
         )
 
         # velocity
-        d_v, compile_time["v"], run_time["v"] = jacrev_custom(
+        d_v = jacrev_custom(
             func=self.v_res_func,
             jac_options=jac_options["v"],
-            n_profile_loops=n_profile_loops,
-            func_name="v",
-            static_argnames=("solve_dofs",),
             mode=mode,
         )(
             v_nm1=q_nm1.v.ravel(),
@@ -709,12 +676,9 @@ class BeamStructure(BaseBeamStructure):
         )
 
         # acceleration
-        d_v_dot, compile_time["v_dot"], run_time["v_dot"] = jacrev_custom(
+        d_v_dot = jacrev_custom(
             func=self.v_dot_res_func,
             jac_options=jac_options["v_dot"],
-            n_profile_loops=n_profile_loops,
-            func_name="v_dot",
-            static_argnames=("solve_dofs", "approx_grads"),
             mode=mode,
         )(
             i_ts=i_ts,
@@ -739,12 +703,9 @@ class BeamStructure(BaseBeamStructure):
             d_v_dot.update({"f_aero_nm1": None, "f_aero_n": None})
 
         # pseudo-acceleration
-        d_a, compile_time["a"], run_time["a"] = jacrev_custom(
+        d_a = jacrev_custom(
             func=self.a_res_func,
             jac_options=jac_options["a"],
-            n_profile_loops=n_profile_loops,
-            func_name="a",
-            static_argnames=("solve_dofs",),
             mode=mode,
         )(
             v_dot_nm1=q_nm1.v_dot.ravel(),
@@ -793,17 +754,15 @@ class BeamStructure(BaseBeamStructure):
             d_v_dot["dv"],
             d_v_dot["f_aero_nm1"],
             d_v_dot["f_aero_n"],
-            compile_time if n_profile_loops is not None else None,
-            run_time if n_profile_loops is not None else None,
         )
 
     def j_from_q_x(
-        self,
-        q_n_mat: Array,
-        dv: StructureDesignVariables,
-        dv_full: StructureDesignVariables,
-        objective: StructureObjectiveFunction,
-        i_ts: int,
+            self,
+            q_n_mat: Array,
+            dv: StructureDesignVariables,
+            dv_full: StructureDesignVariables,
+            objective: StructureObjectiveFunction,
+            i_ts: int,
     ) -> Array:
         r"""
         Obtain the objective as a function of the minimal states and design variables.
@@ -824,12 +783,12 @@ class BeamStructure(BaseBeamStructure):
 
     @jax.jit(static_argnums=(0, 1, 3, 4))
     def p_j(
-        self,
-        objective: StructureObjectiveFunction,
-        i_ts: int,
-        dv: StructureDesignVariables,
-        dv_full: StructureDesignVariables,
-        q_n: StructureMinimalStates,
+            self,
+            objective: StructureObjectiveFunction,
+            i_ts: int,
+            dv: StructureDesignVariables,
+            dv_full: StructureDesignVariables,
+            q_n: StructureMinimalStates,
     ) -> tuple[Array, StructureDesignVariables]:
         r"""
         Obtains Jacobians of the objective function.
@@ -853,26 +812,26 @@ class BeamStructure(BaseBeamStructure):
         return cast(Array, p_j_n_p_q_n), cast(StructureDesignVariables, p_j_n_p_x)
 
     def adjoint_time_loop(
-        self,
-        rev_i_ts: int,
-        d_j_d_x_: StructureDesignVariables,
-        adj_: Array,
-        p_r_np1_p_q_n: Array | None,
-        adj_t_p_r_np1_p_q_n: Array | None,
-        q_n: StructureMinimalStates,
-        structure: StructureCase,
-        objective: StructureObjectiveFunction,
-        dv: StructureDesignVariables,
-        dv_full: StructureDesignVariables,
-        thrust_t: dict[str, Array],
-        solve_dofs: tuple[int, ...],
-        approx_grads: bool,
-        save_adjoint: bool,
-        matrix_free: bool,
-        n_j: int,
-        jac_options: dict[str, dict[str, Callable[..., Any] | None]],
-        i_ts_end: int | None = None,
-        gmres_precond: bool = True,
+            self,
+            rev_i_ts: int,
+            d_j_d_x_: StructureDesignVariables,
+            adj_: Array,
+            p_r_np1_p_q_n: Array | None,
+            adj_t_p_r_np1_p_q_n: Array | None,
+            q_n: StructureMinimalStates,
+            structure: StructureCase,
+            objective: StructureObjectiveFunction,
+            dv: StructureDesignVariables,
+            dv_full: StructureDesignVariables,
+            thrust_t: dict[str, Array],
+            solve_dofs: tuple[int, ...],
+            approx_grads: bool,
+            save_adjoint: bool,
+            matrix_free: bool,
+            n_j: int,
+            jac_options: dict[str, dict[str, Callable[..., Any] | None]],
+            i_ts_end: int | None = None,
+            gmres_precond: bool = True,
     ) -> tuple[StructureDesignVariables, Array, Array, StructureMinimalStates]:
         r"""
         Function to obtain the grads states at timestep varphi, which is dependent on the grads at timestep varphi+1.
@@ -927,7 +886,7 @@ class BeamStructure(BaseBeamStructure):
         if matrix_free:
 
             def _residual_states(
-                q_n_: StructureMinimalStates, q_nm1_: StructureMinimalStates
+                    q_n_: StructureMinimalStates, q_nm1_: StructureMinimalStates
             ):
                 return self.timestep_residual(
                     i_ts=i_ts,
@@ -967,7 +926,6 @@ class BeamStructure(BaseBeamStructure):
                     thrust_t=thrust_t,
                     solve_dofs=solve_dofs,
                     approx_grads=approx_grads,
-                    n_profile_loops=None,
                     jac_options=jac_options,
                     f_ext_dead_full=dv_full.f_ext_dead,
                     f_ext_follower_full=dv_full.f_ext_follower,
@@ -1042,7 +1000,6 @@ class BeamStructure(BaseBeamStructure):
                     f_ext_aero_nm1=None,
                     f_ext_aero_n=None,
                     thrust_t=thrust_t,
-                    n_profile_loops=None,
                     jac_options=jac_options,
                     f_ext_dead_full=dv_full.f_ext_dead,
                     f_ext_follower_full=dv_full.f_ext_follower,
@@ -1057,7 +1014,7 @@ class BeamStructure(BaseBeamStructure):
             # accumulate design derivative
             n_solve = len(solve_dofs)
             d_j_d_x_ += p_r_v_dot_n_p_dv.premultiply_adj(
-                adj_n[:, 2 * n_solve : 3 * n_solve]
+                adj_n[:, 2 * n_solve: 3 * n_solve]
             )
 
             # add on direct contribution from objective
@@ -1083,98 +1040,16 @@ class BeamStructure(BaseBeamStructure):
             assert p_r_n_p_q_nm1 is not None
             return d_j_d_x_, adj_ if save_adjoint else adj_n, p_r_n_p_q_nm1, q_nm1
 
-    def construct_approximate_jacobians(
-        self,
-        sol: StructureCase,
-        jacobian_approximations: StructureJacobianApproximations,
-    ) -> dict[str, dict[str, Callable[..., Any] | None]]:
-        r"""
-        Compute approximations for Jacobians which are specified in the jacobian_approximations data structure.
-        :param sol: Solution for which approximations will be created for the initial time step.
-        :param jacobian_approximations: Data structure which defines which approximations to create.
-        :return: Dictionary of approximations.
-        """
-        q_nm1 = sol.get_minimal_states(0)
-        q_n = sol.get_minimal_states(1)
-        dv = self.get_design_variables(
-            struct_case=sol, thrust_t=sol.thrust, grads_to_compute=None
-        )
-        solve_dofs = tuple(
-            int(i)
-            for i in get_solve_dofs(
-                n_dof=self.n_dof, prescribed_dofs=sol.prescribed_dofs
-            )
-        )
-        if sol.f_ext_aero is not None:
-            f_aero_nm1 = sol.f_ext_aero[0, ...].ravel()
-            f_aero_n = sol.f_ext_aero[1, ...].ravel()
-        else:
-            f_aero_nm1 = None
-            f_aero_n = None
+    # Jacobian-options for jacrev_custom for the structural residuals (varphi, v, v_dot, a)
+    JAC_OPTIONS: ClassVar[dict[str, dict[str, None]]] = {
+        "varphi": dict.fromkeys(("varphi_nm1", "varphi_n", "v_nm1", "a_nm1", "a_n")),
+        "v": dict.fromkeys(("v_nm1", "v_n", "a_nm1", "a_n")),
+        "v_dot": dict.fromkeys(
+            ("varphi_nm1", "varphi_n", "v_nm1", "v_n", "v_dot_nm1", "v_dot_n", "dv")
+        ),
+        "a": dict.fromkeys(("v_dot_nm1", "v_dot_n", "a_nm1", "a_n")),
+    }
 
-        res_args: dict[
-            str, tuple[Callable[..., Array], dict[str, Any], Sequence[str]]
-        ] = {
-            "varphi": (
-                self.varphi_res_func,
-                {
-                    "varphi_nm1": q_nm1.varphi.ravel(),
-                    "varphi_n": q_n.varphi.ravel(),
-                    "v_nm1": q_nm1.v.ravel(),
-                    "a_nm1": q_nm1.a.ravel(),
-                    "a_n": q_n.a.ravel(),
-                    "solve_dofs": solve_dofs,
-                },
-                [f.name for f in fields(VarphiApprox)],
-            ),
-            "v": (
-                self.v_res_func,
-                {
-                    "v_nm1": q_nm1.v.ravel(),
-                    "v_n": q_n.v.ravel(),
-                    "a_nm1": q_nm1.a.ravel(),
-                    "a_n": q_n.a.ravel(),
-                    "solve_dofs": solve_dofs,
-                },
-                [f.name for f in fields(VApprox)],
-            ),
-            "v_dot": (
-                self.v_dot_res_func,
-                {
-                    "i_ts": 1,
-                    "varphi_nm1": q_nm1.varphi.ravel(),
-                    "varphi_n": q_n.varphi.ravel(),
-                    "v_nm1": q_nm1.v.ravel(),
-                    "v_n": q_n.v.ravel(),
-                    "v_dot_nm1": q_nm1.v_dot.ravel(),
-                    "v_dot_n": q_n.v_dot.ravel(),
-                    "dv": dv,
-                    "f_aero_nm1": f_aero_nm1,
-                    "f_aero_n": f_aero_n,
-                    "thrust_t": sol.thrust,
-                    "solve_dofs": solve_dofs,
-                    "approx_grads": True,
-                },
-                [f.name for f in fields(VDotApprox)],
-            ),
-            "a": (
-                self.a_res_func,
-                {
-                    "v_dot_nm1": q_nm1.v_dot.ravel(),
-                    "v_dot_n": q_n.v_dot.ravel(),
-                    "a_nm1": q_nm1.a.ravel(),
-                    "a_n": q_n.a.ravel(),
-                    "solve_dofs": solve_dofs,
-                },
-                [f.name for f in fields(AApprox)],
-            ),
-        }
-
-        return construct_approximation(
-            res_args=res_args, jacobian_approximations=jacobian_approximations
-        )
-
-    JACOBIAN_APPROXIMATIONS_DEFAULT = StructureJacobianApproximations()
     GRADS_TO_COMPUTE_DEFAULT = StructureGradsToCompute(
         x0=False,
         k_cs=True,
@@ -1184,18 +1059,50 @@ class BeamStructure(BaseBeamStructure):
         f_ext_dead=False,
     )
 
+    @staticmethod
+    def _detect_adjoint_i_ts_end(
+            structure: StructureCase,
+            objective: StructureObjectiveFunction,
+            dv: StructureDesignVariables,
+    ) -> int:
+        r"""
+        Detect the last time step at which ``objective`` has a non-zero gradient with respect to either the full
+        states or the design variables. Used to auto-detect the ``end`` of ``i_ts_adjoint_range`` in
+        ``dynamic_adjoint`` when it is left as ``None``.
+        :param structure: Dynamic structure solution object, as passed to ``dynamic_adjoint``.
+        :param objective: Objective function, as passed to ``dynamic_adjoint``.
+        :param dv: Design variables obtained via ``get_design_variables`` for the same ``grads_to_compute`` that
+        will be used by ``dynamic_adjoint``.
+        :return: Last time step index at which ``objective`` has a non-zero gradient, or ``n_tstep - 1`` if none is
+        found.
+        """
+        n_tstep = structure.n_tstep
+
+        def _step_has_nonzero_grad(i_ts: Array) -> Array:
+            full_states_i = structure.get_full_states(i_ts=i_ts)
+            p_j_p_q, p_j_p_x = jax.jacrev(
+                lambda fs, dv_: jnp.atleast_1d(objective(fs, dv_, i_ts)),
+                argnums=(0, 1),
+                allow_int=True,
+            )(full_states_i, dv)
+            leaves = jax.tree_util.tree_leaves((p_j_p_q, p_j_p_x))
+            return jnp.any(jnp.array([jnp.any(leaf != 0) for leaf in leaves]))
+
+        nonzero = jax.vmap(_step_has_nonzero_grad)(jnp.arange(n_tstep))
+        nonzero_idx = jnp.flatnonzero(nonzero)
+        return int(nonzero_idx[-1]) if nonzero_idx.size > 0 else n_tstep - 1
+
     def dynamic_adjoint(
-        self,
-        structure: StructureCase,
-        objective: StructureObjectiveFunction,
-        matrix_free: bool = False,
-        jacobian_approximations: StructureJacobianApproximations = JACOBIAN_APPROXIMATIONS_DEFAULT,
-        p_q0_p_x: StructureDesignVariables | None = None,
-        save_adjoint: bool = False,
-        approx_grads: bool = True,
-        grads_to_compute: StructureGradsToCompute = GRADS_TO_COMPUTE_DEFAULT,
-        i_ts_adjoint_range: tuple[int | None, int | None] = (None, None),
-        gmres_precond: bool = True,
+            self,
+            structure: StructureCase,
+            objective: StructureObjectiveFunction,
+            matrix_free: bool = False,
+            p_q0_p_x: StructureDesignVariables | None = None,
+            save_adjoint: bool = False,
+            approx_grads: bool = True,
+            grads_to_compute: StructureGradsToCompute = GRADS_TO_COMPUTE_DEFAULT,
+            i_ts_adjoint_range: tuple[int | None, int | None] = (None, None),
+            gmres_precond: bool = True,
     ) -> tuple[StructureDesignVariables, Array | None]:
         r"""
         Dynamic structure grads problem. This computes the gradient of the objective of the dynamic response with
@@ -1208,10 +1115,6 @@ class BeamStructure(BaseBeamStructure):
         :param objective: Objective function :math:`j(\mathbf{x}, \mathbf{y}_i)`.
         :param matrix_free: Whether to use matrix-free methods for solving the linear systems. Default is False, as
         structural problems generally do not benefit from this solve.
-        :param jacobian_approximations: Data structure which specifies Jacobian approximations to use for each part of
-        the problem. The value can either be None for no approximation, `constant` for the assumption that the Jacobian
-        does not vary with any variables. Alternatively, it can be tuple pairs with first entry being `dense_linear` or
-        `lazy_linear`, with the second entry being a sequence of argument names for which to obtain the Hessian.
         :param p_q0_p_x: Optional Jacobian used to describe the sensitivities of the initial structural degrees of
         freedom to the design variables.
         :param save_adjoint: Whether to save the full adjoint vectors.
@@ -1219,8 +1122,9 @@ class BeamStructure(BaseBeamStructure):
         decrease computational cost.
         :param grads_to_compute: Design variables with which to compute design gradients for.
         :param i_ts_adjoint_range: Optional ``(start, end)`` window of time step indices over which the objective
-        contributes to the gradient. Either entry may be ``None`` to leave that side untruncated. Defining a start
-        time step that is nonzero will  skip the initial state adjoint contribution.
+        contributes to the gradient. ``start`` defaults to the first step (``1``) when ``None``; defining a start
+        time step that is nonzero will skip the initial state adjoint contribution. ``end``, when ``None`` (the
+        default), is auto-detected as the last time step at which ``objective`` has a non-zero gradient.
         :param gmres_precond: If ``matrix_free``, precondition the GMRES solve.
         :return: Objective gradient :math:`\frac{dJ}{d\mathbf{x}}` and adjoint states
         """
@@ -1280,19 +1184,16 @@ class BeamStructure(BaseBeamStructure):
         )
 
         n_adj_dof = 4 * (
-            self.n_dof - len(structure.prescribed_dofs)
+                self.n_dof - len(structure.prescribed_dofs)
         )  # number of grads degrees of freedom
-
-        # compute Jacobian approximations, if requested
-        jac_options = self.construct_approximate_jacobians(
-            sol=structure, jacobian_approximations=jacobian_approximations
-        )
 
         # check adjoint window
         i_ts_start_adj, i_ts_end_adj = i_ts_adjoint_range
         i_ts_start_adj_: int = 1 if i_ts_start_adj is None else i_ts_start_adj
         i_ts_end_adj_: int = (
-            structure.n_tstep - 1 if i_ts_end_adj is None else i_ts_end_adj
+            self._detect_adjoint_i_ts_end(structure=structure, objective=objective, dv=dv)
+            if i_ts_end_adj is None
+            else i_ts_end_adj
         )
         if i_ts_start_adj_ < 1:
             raise ValueError(
@@ -1313,11 +1214,11 @@ class BeamStructure(BaseBeamStructure):
         # wrap in a local JIT so structure/aero_dv become closure constants
         @jax.jit
         def adjoint_step(
-            rev_i_ts_: int,
-            d_j_d_x_: StructureDesignVariables,
-            adj_: Array,
-            coupling_arr: Array,
-            q_n: StructureMinimalStates,
+                rev_i_ts_: int,
+                d_j_d_x_: StructureDesignVariables,
+                adj_: Array,
+                coupling_arr: Array,
+                q_n: StructureMinimalStates,
         ) -> tuple[StructureDesignVariables, Array, Array, StructureMinimalStates]:
             return self.adjoint_time_loop(
                 rev_i_ts=rev_i_ts_,
@@ -1336,7 +1237,7 @@ class BeamStructure(BaseBeamStructure):
                 save_adjoint=save_adjoint,
                 matrix_free=matrix_free,
                 n_j=n_j,
-                jac_options=jac_options,
+                jac_options=self.JAC_OPTIONS,
                 i_ts_end=i_ts_end_adj_,
                 gmres_precond=gmres_precond,
             )
@@ -1399,82 +1300,3 @@ class BeamStructure(BaseBeamStructure):
             return d_j_d_x, adj.reshape(adj.shape[0], *j_shape, *adj.shape[2:])[:-1]
         else:
             return d_j_d_x, None
-
-    def dynamic_adjoint_jacobian_profile(
-        self,
-        sol: StructureCase,
-        approx_grads: bool,
-        jacobian_approximations: StructureJacobianApproximations = JACOBIAN_APPROXIMATIONS_DEFAULT,
-        grads_to_compute: StructureGradsToCompute | None = None,
-        f_aero_nm1_n: tuple[Array, Array] | None = None,
-        i_ts: int = 1,
-        n_loop: int = 10,
-        *,
-        print_header: bool = True,
-    ) -> tuple[dict[str, dict[str, float]], dict[str, dict[str, float]]]:
-        r"""
-        Function to time evaluation of the Jacobians used for the adjoint solution.
-        :param sol: Dynamic structural solution to extract states from.
-        :param approx_grads: If True, neglect small gradient terms.
-        :param jacobian_approximations: Data structure which specifies Jacobian approximations to use for each part of
-        the problem.
-        :param grads_to_compute: StructureGradsToCompute object which describes which design gradients to compute. If
-        None, all gradients will be computed.
-        :param f_aero_nm1_n: Tuple of [f_aero_nm1, f_aero_n] which are passed from the aero problem. If None, no
-        aerodynamic force gradients will be computed.
-        :param i_ts: Time step index where to evaluate residual Jacobians.
-        :param n_loop: Number of times to loop the Jacobian evaluation time for averaging the runtime.
-        :param print_header: Flag used to prevent heading printer when called by the coupled profiler.
-        :return: Dictionary of {residual_name: {gradient_argument: val}} for compile time and run time respectively.
-        """
-
-        if print_header:
-            print_table_title(inner_width=95, title="Structure Adjoint Profile")
-
-        # compute Jacobian approximations, if requested
-        jac_options = self.construct_approximate_jacobians(
-            sol=sol, jacobian_approximations=jacobian_approximations
-        )
-
-        dv_full = self.get_design_variables(
-            struct_case=sol, thrust_t=sol.thrust, grads_to_compute=None
-        )
-        common_kwargs = {
-            "i_ts": i_ts,
-            "q_nm1": sol.get_minimal_states(i_ts - 1),
-            "q_n": sol.get_minimal_states(i_ts),
-            "dv": self.get_design_variables(
-                struct_case=sol, thrust_t=sol.thrust, grads_to_compute=grads_to_compute
-            ),
-            "f_ext_dead_full": dv_full.f_ext_dead,
-            "f_ext_follower_full": dv_full.f_ext_follower,
-            "thrust_t": sol.thrust,
-            "solve_dofs": tuple(
-                get_solve_dofs(n_dof=self.n_dof, prescribed_dofs=sol.prescribed_dofs)
-            ),
-            "approx_grads": approx_grads,
-            "n_profile_loops": n_loop,
-            "jac_options": jac_options,
-        }
-
-        if f_aero_nm1_n is not None:
-            *_, compile_time, run_time = self.timestep_residual_jacobians(
-                f_ext_aero_nm1=f_aero_nm1_n[0],
-                f_ext_aero_n=f_aero_nm1_n[1],
-                **common_kwargs,
-            )
-        else:
-            *_, compile_time, run_time = self.timestep_residual_jacobians(
-                f_ext_aero_nm1=None,
-                f_ext_aero_n=None,
-                **common_kwargs,
-            )
-
-        if print_header:
-            print_table_line(inner_width=95)
-
-        assert compile_time is not None and run_time is not None, (
-            "No output timings passed"
-        )
-
-        return compile_time, run_time

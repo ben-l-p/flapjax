@@ -3,10 +3,10 @@ from __future__ import annotations
 import os
 from collections import OrderedDict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from math import prod
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Literal, Self
+from typing import TYPE_CHECKING, ClassVar, Self
 
 from jax import Array
 from jax import numpy as jnp
@@ -39,79 +39,6 @@ class AeroGradsToCompute:
     dt: bool = False
 
 
-# Pycharm typing checking bug
-# noinspection PyUnresolvedReferences
-type ApproxJacobianEntry = (
-    Literal["zero", "constant", "identity"]
-    | tuple[Literal["dense_linear", "lazy_linear"], str | Sequence[str]]
-    | None
-)
-
-
-@dataclass
-class GammaBApprox:
-    varphi_n: ApproxJacobianEntry = None
-    v_n: ApproxJacobianEntry = None
-    gamma_b_n: ApproxJacobianEntry = None
-    gamma_w_n: ApproxJacobianEntry = None
-    zeta_w_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-
-
-@dataclass
-class GammaWApprox:
-    varphi_nm1: ApproxJacobianEntry = None
-    varphi_n: ApproxJacobianEntry = None
-    gamma_b_nm1: ApproxJacobianEntry = None
-    gamma_w_nm1: ApproxJacobianEntry = None
-    gamma_w_n: ApproxJacobianEntry = None
-    zeta_w_nm1: ApproxJacobianEntry = None
-    zeta_w_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-
-
-@dataclass
-class ZetaWApprox:
-    varphi_nm1: ApproxJacobianEntry = None
-    varphi_n: ApproxJacobianEntry = None
-    gamma_b_nm1: ApproxJacobianEntry = None
-    gamma_w_nm1: ApproxJacobianEntry = None
-    gamma_w_n: ApproxJacobianEntry = None
-    zeta_w_nm1: ApproxJacobianEntry = None
-    zeta_w_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-
-
-@dataclass
-class GammaBDotApprox:
-    gamma_b_nm1: ApproxJacobianEntry = None
-    gamma_b_n: ApproxJacobianEntry = None
-    gamma_b_dot_nm1: ApproxJacobianEntry = None
-    gamma_b_dot_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-
-
-@dataclass
-class FAeroApprox:
-    varphi_n: ApproxJacobianEntry = None
-    v_n: ApproxJacobianEntry = None
-    gamma_b_n: ApproxJacobianEntry = None
-    gamma_w_n: ApproxJacobianEntry = None
-    gamma_b_dot_n: ApproxJacobianEntry = None
-    zeta_w_n: ApproxJacobianEntry = None
-    dv: ApproxJacobianEntry = None
-    f_aero_beam_n: ApproxJacobianEntry = None
-
-
-@dataclass
-class AeroJacobianApproximations:
-    gamma_b: GammaBApprox = field(default_factory=GammaBApprox)
-    gamma_w: GammaWApprox = field(default_factory=GammaWApprox)
-    zeta_w: ZetaWApprox = field(default_factory=ZetaWApprox)
-    gamma_b_dot: GammaBDotApprox = field(default_factory=GammaBDotApprox)
-    f_aero: FAeroApprox = field(default_factory=FAeroApprox)
-
-
 @make_pytree
 class AeroFullStates:
     r"""
@@ -121,11 +48,11 @@ class AeroFullStates:
     _static: ClassVar[tuple[str, ...]] = ()
 
     def __init__(
-        self,
-        gamma_b: ArrayList,
-        gamma_w: ArrayList,
-        gamma_b_dot: ArrayList,
-        zeta_w: ArrayList,
+            self,
+            gamma_b: ArrayList,
+            gamma_w: ArrayList,
+            gamma_b_dot: ArrayList,
+            zeta_w: ArrayList,
     ) -> None:
         r"""
         :param gamma_b: Bound panel circulation strengths. ``(n_surf, )(m, n)``
@@ -152,8 +79,8 @@ class AeroFullStates:
 
     @staticmethod
     def from_vector(
-        vect: Array,
-        shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None],
+            vect: Array,
+            shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None],
     ) -> AeroFullStates:
         r"""
         Construct an AeroFullStates object from a vector of data and a corresponding dictionary of shapes, being the inverse
@@ -188,10 +115,10 @@ class AeroFullStates:
         """
 
         return (
-            self.gamma_b.size
-            + self.gamma_w.size
-            + self.gamma_b_dot.size
-            + self.zeta_w.size
+                self.gamma_b.size
+                + self.gamma_w.size
+                + self.gamma_b_dot.size
+                + self.zeta_w.size
         )
 
 
@@ -204,13 +131,13 @@ class AeroDesignVariables(DesignVariables):
     _static: ClassVar[tuple[str, ...]] = ("f_size", "f_shape", "n_x", "shapes")
 
     def __init__(
-        self,
-        zeta_b0: ArrayList | None,
-        flowfield: dict[str, Array] | None,
-        cs_ang_t: dict[str, Array] | None,
-        cs_vel_t: dict[str, Array] | None,
-        f_shape: tuple[int, ...],
-        dt: Array | None = None,
+            self,
+            zeta_b0: ArrayList | None,
+            flowfield: dict[str, Array] | None,
+            cs_ang_t: dict[str, Array] | None,
+            cs_vel_t: dict[str, Array] | None,
+            f_shape: tuple[int, ...],
+            dt: Array | None = None,
     ):
         r"""
         :param zeta_b0: Bound aerodynamic grid local reference coordinates. ``(n_surf, )(m+1, n+1, 3)``
@@ -270,9 +197,9 @@ class AeroDesignVariables(DesignVariables):
         return self
 
     def get_cs_n(
-        self,
-        i_ts: int | Array,
-        dv_full: AeroDesignVariables,
+            self,
+            i_ts: int | Array,
+            dv_full: AeroDesignVariables,
     ) -> tuple[dict[str, Array], dict[str, Array]]:
         r"""
         Obtain the angles and velocities for all control surfaces at a given timestep.
@@ -351,10 +278,10 @@ class AeroDesignVariables(DesignVariables):
         }
 
     def plot(
-        self,
-        case: AeroCase,
-        rmat_nodal: ArrayList | None,
-        directory: os.PathLike | str,
+            self,
+            case: AeroCase,
+            rmat_nodal: ArrayList | None,
+            directory: os.PathLike | str,
     ) -> Sequence[Path]:
         r"""
         Plot the aerodynamic grid gradient for cases with a scalar objective.

@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import asdict
 from math import factorial
-from typing import TYPE_CHECKING, Any, Literal
+from typing import Any, Literal
 
 import jax
 from jax import Array, jacfwd, jacrev
@@ -13,15 +12,8 @@ from jax.lax import cond
 from jax.scipy.special import bernoulli
 
 from flapjax.utils.constants import BASE_SUMMATION_ORDER
-from flapjax.utils.utils import conditional_profile
 
 ADMode = Literal["reverse", "forward"]
-
-if TYPE_CHECKING:
-    from flapjax.aero.gradients.data_structures import AeroJacobianApproximations
-    from flapjax.structure.gradients.data_structures import (
-        StructureJacobianApproximations,
-    )
 
 
 def matrix2(mat: Array) -> Array:
@@ -434,14 +426,9 @@ def _jacfwd_allow_int(
 def jacrev_custom(
     func: Callable[..., Array],
     jac_options: dict[str, Callable[[dict[str, Any]], Array] | None],
-    n_profile_loops: int | None,
-    func_name: str,
-    static_argnames: Sequence[str] = (),
     mode: ADMode = "reverse",
     map_batch_size: int | None = None,
-) -> Callable[
-    ..., tuple[dict[str, Any], dict[str, float] | None, dict[str, float] | None]
-]:
+) -> Callable[..., dict[str, Any]]:
     r"""
     Obtain the Jacobians of the function `func` with respect to a chosen set of arguments.
 
@@ -449,18 +436,11 @@ def jacrev_custom(
     :param jac_options: Dictionary with variable names as keys, with values being a tuple of the argument number in
     `func`, and an optional function which can be used to compute the given Jacobian. If this is None, the Jacobian is
     computed by applying AD with no approximations.
-    :param n_profile_loops: Number of profile loops. If None, no profiling is done.
-    :param func_name: Name of the function to be called, used for console prints during profiling.
-    :param static_argnames: Argument names to treat as static when JIT-compiling the AD Jacobian. Needed so the
-    profile loop hits a cached jaxpr instead of re-tracing on every call.
     :param mode: ``"reverse"`` (default) or ``"forward"``.
     :param map_batch_size: When set, batch passes to obtain Jacobian rather than vmapping, reducing memory at the
     expense of computation time.
-    :return: Function to obtain Jacobians, as well as respective compile and run times for
-    Jacobians if `n_profile_loops` is not None.
+    :return: Function to obtain the dictionary of Jacobians.
     """
-
-    static_argnames_t = tuple(static_argnames)
 
     if mode == "reverse":
         if map_batch_size is not None:
@@ -487,261 +467,23 @@ def jacrev_custom(
     else:
         raise ValueError('Invalid mode, use "forward" or "reverse"')
 
-    def inner_func(
-        **args: Any,
-    ) -> tuple[dict[str, Any], dict[str, float] | None, dict[str, float] | None]:
+    def inner_func(**args: Any) -> dict[str, Any]:
         jacobians: dict[str, Any] = {}
-        ad_args: list[
-            str
-        ] = []  # accumulate list of argument names that we will use for AD
-        compile_time: dict[str, float | None] = {}
-        run_time: dict[str, float | None] = {}
+        ad_args: list[str] = []  # accumulate list of argument names that we will use for AD
 
         # compute cases which have a passed approximation function for finding the Jacobian
         for arg, jac_func in jac_options.items():
             if jac_func is not None:
-                jacobians[arg], compile_time[arg], run_time[arg] = conditional_profile(
-                    func=jac_func,
-                    n_loops=n_profile_loops,
-                    func_name=func_name,
-                    arg_name=arg,
-                )(args)  # evaluate function
+                jacobians[arg] = jac_func(args)  # evaluate function
             else:
                 ad_args.append(arg)  # indicate that we will use AD to compute
 
         # compute cases where we perform AD directly
         if ad_args:
-            per_arg_jacobians: dict[str, Any] = {}
-            if n_profile_loops is not None:
-                for ad_arg in ad_args:
-                    # profile for individual Jacobians
-                    jac_func = jax.jit(
-                        _build_jac(ad_arg),
-                        static_argnames=static_argnames_t,
-                    )
-                    val, compile_time[ad_arg], run_time[ad_arg] = conditional_profile(
-                        func=jac_func,
-                        n_loops=n_profile_loops,
-                        func_name=func_name,
-                        arg_name=ad_arg,
-                    )(**args)
-                    per_arg_jacobians.update(val)
+            jacobians.update(_build_jac(ad_args)(**args))
 
-            if mode == "forward":
-                all_jacobians = (
-                    per_arg_jacobians
-                    if n_profile_loops is not None
-                    else _build_jac(ad_args)(**args)
-                )
-            else:
-                jac_func = _build_jac(ad_args)
-                if n_profile_loops is not None:
-                    jac_func = jax.jit(jac_func, static_argnames=static_argnames_t)
-
-                (
-                    all_jacobians,
-                    compile_time["all"],
-                    run_time["all"],
-                ) = conditional_profile(
-                    func=jac_func,
-                    n_loops=n_profile_loops,
-                    func_name=func_name,
-                    arg_name="all",
-                )(**args)
-
-            jacobians.update(all_jacobians)
-
-        if n_profile_loops is not None:
-            return jacobians, compile_time, run_time  # type: ignore
-        else:
-            return jacobians, None, None
+        return jacobians
 
     return inner_func
 
 
-def _split_dyn_static(
-    args: dict[str, Any], keep_dynamic: Sequence[str]
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    r"""
-    Split args into static and dynamic so that we can apply closure over the static arguments.
-    """
-    dynamic: dict[str, Any] = {}
-    static: dict[str, Any] = {}
-    keep = set(keep_dynamic)
-    for name, val in args.items():
-        if name in keep:
-            dynamic[name] = val
-            continue
-        leaves = jax.tree.leaves(val)
-        if any(hasattr(leaf, "shape") and hasattr(leaf, "dtype") for leaf in leaves):
-            dynamic[name] = val
-        else:
-            static[name] = val
-    return dynamic, static
-
-
-def jacobian_approximation(
-    func: Callable[..., Any],
-    args: Any,
-    approx_type: Literal["zero", "constant", "identity", "dense_linear", "lazy_linear"]
-    | None,
-    jacobian_argname: str,
-    hessian_argnames: str | Sequence[str],
-) -> Callable[..., Any] | None:
-    r"""
-    Compute approximations of Jacobians. The following options for approximation are available:
-    `None` - No approximation is computed.
-    `zero` - Assume that the Jacobian is zero.
-    `identity` - Assume that the Jacobian is the identity matrix. Valid only for 2D square entries.
-    `constant` - Assume that the Jacobian is constant across all time steps.
-     Alongside these, options are also available to compute the Jacobians by a linear approximation by using a
-     Hessian-vector product, where the Hessian is constant. This introduces additional options:
-     `dense_linear` - The dense Hessian is explicitly computed, which increases memory cost but reduces computation cost.
-     `lazy_linear` - Uses the JAX linearise routine, which avoids explicitly computing the dense Hessian, which reduces
-     memory cost at the expense of increased computation cost.
-    :param func: Function for which Jacobians are to be computed.
-    :param args: Arguments for `func` which define the state around which we want to make the approximation.
-    :param approx_type: Type of approximation to be used to compute Jacobians. Options are "constant", "dense_linear" or
-    "lazy_linear". If None, no approximation is computed.
-    :param jacobian_argname: Argument which the function Jacobian is to be computed with respect to.
-    :param hessian_argnames: Argument names which the Jacobian is linearised with respect to for computing
-    Hessian-vector products.
-    :return: Function which approximates the Jacobian which takes the same arguments as `func`, or None.
-    """
-
-    hessian_argnames_t = (
-        (hessian_argnames,)
-        if isinstance(hessian_argnames, str)
-        else tuple(hessian_argnames)
-    )
-
-    # closure over non-array arguments
-    _dyn_args, _static_args = _split_dyn_static(
-        args, keep_dynamic=(jacobian_argname, *hessian_argnames_t)
-    )
-    _func = func if not _static_args else (lambda **_dk: func(**_dk, **_static_args))
-
-    match approx_type:
-        case None:
-            # no approximation, and so we will compute the exact Jacobian using AD later
-            return None
-        case "zero":
-            # assume that the Jacobian is zero, avoiding any Jacobian computation. In practice, this is only useful
-            # when the `constant` path would be slow to linearise.
-            jac_shape = jax.eval_shape(
-                jacrev_kwargs(_func, argnames=jacobian_argname, allow_int=True),
-                **_dyn_args,
-            )[jacobian_argname]
-            zero_jac = jax.tree.map(
-                lambda s: jnp.zeros(s.shape, dtype=s.dtype), jac_shape
-            )
-            return lambda *_, **__: zero_jac
-        case "identity":
-            # assume that the Jacobian is the identity matrix
-            jac_shape = jax.eval_shape(
-                jacrev_kwargs(_func, argnames=jacobian_argname, allow_int=True),
-                **_dyn_args,
-            )[jacobian_argname]
-            if not isinstance(jac_shape, jax.ShapeDtypeStruct):
-                raise TypeError(
-                    "identity approximation requires an Array-valued Jacobian, got a pytree"
-                )
-            shape = jac_shape.shape
-            if len(shape) != 2 or shape[0] != shape[1]:
-                raise ValueError(
-                    f"identity approximation expected a 2-D square Jacobian for "
-                    f"{jacobian_argname}, got shape {shape}"
-                )
-            identity_jac = jnp.eye(shape[0], dtype=jac_shape.dtype)
-            return lambda *_, **__: identity_jac
-        case "constant":
-            # assume that the Jacobian stays constant for all time
-            jac = jacrev_kwargs(_func, argnames=jacobian_argname, allow_int=True)(
-                **_dyn_args
-            )[jacobian_argname]
-            return lambda *_, **__: jac
-        case "lazy_linear":
-            # Jacobian is computed using a Hessian-vector product where the Hessian is chosen to be constant
-            # uses the JAX linearise function which means that the dense Hessian is never computed
-            # reduced memory cost at the expense of increased computation cost
-            def _jac_at(*y_vals: Any) -> Array:
-                new_args = dict(_dyn_args)
-                for name, val in zip(hessian_argnames_t, y_vals):
-                    new_args[name] = val
-                return jacrev_kwargs(_func, argnames=jacobian_argname, allow_int=True)(
-                    **new_args
-                )[jacobian_argname]
-
-            y0_vals = tuple(_dyn_args[name] for name in hessian_argnames_t)
-            j0, jac_jvp = jax.linearize(_jac_at, *y0_vals)
-
-            def lazy_linear_approx(
-                new_args: dict[str, Any], *_: Any, **__: Any
-            ) -> Array:
-                dy_vals = tuple(
-                    new_args[name] - _dyn_args[name] for name in hessian_argnames_t
-                )
-                return j0 + jac_jvp(*dy_vals)
-
-            return lazy_linear_approx
-        case "dense_linear":
-            # as `lazy_linear`, except that the dense Hessian is explicitly computed.
-            def _jac_at_kwargs(**kw: Any) -> Array:
-                new_args = dict(_dyn_args)
-                new_args.update(kw)
-                return jacrev_kwargs(_func, argnames=jacobian_argname, allow_int=True)(
-                    **new_args
-                )[jacobian_argname]
-
-            y0_kwargs = {name: _dyn_args[name] for name in hessian_argnames_t}
-            j0 = _jac_at_kwargs(**y0_kwargs)
-            hessians = jacrev_kwargs(
-                _jac_at_kwargs, argnames=hessian_argnames_t, allow_int=True
-            )(**y0_kwargs)
-
-            def dense_linear_approx(
-                new_args: dict[str, Any], *_: Any, **__: Any
-            ) -> Array:
-                result = j0
-                for name in hessian_argnames_t:
-                    dy = new_args[name] - _dyn_args[name]
-                    result += jnp.tensordot(hessians[name], dy, axes=dy.ndim)
-                return result
-
-            return dense_linear_approx
-        case _:
-            raise ValueError(f"Invalid approximation type: {approx_type}")
-
-
-def construct_approximation(
-    res_args: dict[str, tuple[Callable[..., Any], dict, Sequence[str]]],
-    jacobian_approximations: AeroJacobianApproximations | StructureJacobianApproximations,
-) -> dict[str, dict[str, Callable[..., Any] | None]]:
-    jacobian_options: dict[str, dict[str, Callable[..., Any] | None]] = {}
-    for res_name, (func, args, diff_arg_names) in res_args.items():
-        approx_class = getattr(jacobian_approximations, res_name)
-        inner: dict[str, Callable[..., Any] | None] = {k: None for k in diff_arg_names}
-        for arg_name, entry in asdict(approx_class).items():
-            if entry is None:
-                inner[arg_name] = None
-            elif entry in ("zero", "constant", "identity"):
-                inner[arg_name] = jacobian_approximation(
-                    func=func,
-                    args=args,
-                    approx_type=entry,
-                    jacobian_argname=arg_name,
-                    hessian_argnames=(),
-                )
-            elif isinstance(entry, tuple) and len(entry) == 2:
-                approx_type, hessian_argnames = entry
-                inner[arg_name] = jacobian_approximation(
-                    func=func,
-                    args=args,
-                    approx_type=approx_type,
-                    jacobian_argname=arg_name,
-                    hessian_argnames=hessian_argnames,
-                )
-            else:
-                raise NotImplementedError("Invalid Jacobian approx type")
-        jacobian_options[res_name] = inner
-    return jacobian_options

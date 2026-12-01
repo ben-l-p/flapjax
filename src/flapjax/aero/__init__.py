@@ -6,7 +6,6 @@ from flapjax.aero.flowfields import ConstantFlowField, OneMinusCosineFlowField
 from flapjax.aero.gradients.data_structures import (
     AeroFullStates,
     AeroGradsToCompute,
-    AeroJacobianApproximations,
 )
 from flapjax.aero.linear.data_structures import (
     AeroInputUnflattened,
@@ -24,7 +23,6 @@ __all__ = [
     "AeroFullStates",
     "AeroGradsToCompute",
     "AeroInputUnflattened",
-    "AeroJacobianApproximations",
     "AeroLinearResult",
     "AeroOutputUnflattened",
     "AeroStateUnflattened",

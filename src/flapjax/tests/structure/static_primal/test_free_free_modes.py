@@ -42,7 +42,7 @@ class TestFreeFreeModes:
         Rigid body mode shapes should lie in the null space of the stiffness matrix, and therefore have negligible
         strain energy.
         """
-        _, _, modes, _, k_nodal = cls.struct.base_modal(
+        _, _, modes, _, _, k_nodal = cls.struct.base_modal(
             case=cls.ref_case, remove_complex_conjugate=False, n_modes=10
         )
 
@@ -58,7 +58,7 @@ class TestFreeFreeModes:
         r"""
         Ensure the six rigid body mode shapes are pure translations and rotations about the origin.
         """
-        _, _, rb_modes, m_nodal, _ = cls.struct.base_modal(
+        _, _, rb_modes, _, m_nodal, _ = cls.struct.base_modal(
             case=cls.ref_case, remove_complex_conjugate=False, n_modes=6
         )
 

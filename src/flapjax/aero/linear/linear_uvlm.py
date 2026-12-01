@@ -105,16 +105,16 @@ class LinearUVLM(
     )
 
     def __init__(
-        self,
-        case: UVLM,
-        reference: AeroCase,
-        wake_type: LinearWakeType = "frozen",
-        bound_upwash: bool = True,
-        wake_upwash: bool = True,
-        unsteady_force: bool = True,
-        *,
-        skip_checks: bool = False,
-        skip_linearisation: bool = False,
+            self,
+            case: UVLM,
+            reference: AeroCase,
+            wake_type: LinearWakeType = "frozen",
+            bound_upwash: bool = True,
+            wake_upwash: bool = True,
+            unsteady_force: bool = True,
+            *,
+            skip_checks: bool = False,
+            skip_linearisation: bool = False,
     ):
         r"""
         Initialise linear UVLM system about a reference state.
@@ -143,16 +143,16 @@ class LinearUVLM(
         # required for this, however, cannot see a practical use case for such a model. Warn the user if the reference
         # state appears unsteady.
         if (
-            not skip_checks
-            and max([jnp.abs(zbd).max() for zbd in reference.zeta_b_dot]) > 1e-6
+                not skip_checks
+                and max([jnp.abs(zbd).max() for zbd in reference.zeta_b_dot]) > 1e-6
         ):
             warn(
                 "Reference bound surface velocities are non-zero. Ensure that the reference state is steady for linearisation."
             )
 
         if (
-            not skip_checks
-            and max([jnp.abs(gbd).max() for gbd in reference.gamma_b_dot]) > 1e-6
+                not skip_checks
+                and max([jnp.abs(gbd).max() for gbd in reference.gamma_b_dot]) > 1e-6
         ):
             warn(
                 "Reference bound circulation time derivative is non-zero. Ensure that the reference state is steady for linearisation."
@@ -178,7 +178,7 @@ class LinearUVLM(
         return self._reference
 
     def extract_reference_inputs(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         return {
             "zeta_b": self.reference.zeta_b,
@@ -192,7 +192,7 @@ class LinearUVLM(
         }
 
     def extract_reference_states(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         return {
             "gamma_b": self.reference.gamma_b,
@@ -203,7 +203,7 @@ class LinearUVLM(
         }
 
     def extract_reference_outputs(
-        self,
+            self,
     ) -> dict[str, Array | ArrayList | None]:
         return {
             "f_steady": self.reference.f_steady,
@@ -216,18 +216,18 @@ class LinearUVLM(
 
     @property
     def state_object(
-        self,
+            self,
     ) -> type[AeroStateUnflattened]:
         return AeroStateUnflattened
 
     @property
     def output_object(
-        self,
+            self,
     ) -> type[AeroOutputUnflattened]:
         return AeroOutputUnflattened
 
     def _make_input_slices(
-        self, reference: AeroCase
+            self, reference: AeroCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create input slices for the input vector.
@@ -256,7 +256,7 @@ class LinearUVLM(
         return self._make_slices(slice_entries)
 
     def _make_state_slices(
-        self, reference: AeroCase
+            self, reference: AeroCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create state slices for the state vector.
@@ -293,7 +293,7 @@ class LinearUVLM(
         return self._make_slices(slice_entries)
 
     def _make_output_slices(
-        self, reference: AeroCase
+            self, reference: AeroCase
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Create output slices for the output vector.
@@ -335,9 +335,9 @@ class LinearUVLM(
         return self.pack_state_vector(x_np1), self.pack_output_vector(y_n)
 
     def step(
-        self,
-        u_np1: AeroInputUnflattened,
-        x_n: AeroStateUnflattened,
+            self,
+            u_np1: AeroInputUnflattened,
+            x_n: AeroStateUnflattened,
     ) -> tuple[AeroStateUnflattened, AeroOutputUnflattened]:
         r"""
         From total inputs `u` at timestep n+1 and states `x` at timestep n, compute the states at timestep n+1 and
@@ -451,16 +451,16 @@ class LinearUVLM(
         return x_np1, y_n
 
     def _step_from_vecs(
-        self,
-        gamma_b_n_vec: Array | None = None,
-        gamma_w_n_vec: Array | None = None,
-        gamma_b_nm1_vec: Array | None = None,
-        zeta_w_n_vec: Array | None = None,
-        zeta_b_n_vec: Array | None = None,
-        zeta_b_np1_vec: Array | None = None,
-        zeta_b_dot_np1_vec: Array | None = None,
-        nu_b_np1_vec: Array | None = None,
-        nu_w_np1_vec: Array | None = None,
+            self,
+            gamma_b_n_vec: Array | None = None,
+            gamma_w_n_vec: Array | None = None,
+            gamma_b_nm1_vec: Array | None = None,
+            zeta_w_n_vec: Array | None = None,
+            zeta_b_n_vec: Array | None = None,
+            zeta_b_np1_vec: Array | None = None,
+            zeta_b_dot_np1_vec: Array | None = None,
+            nu_b_np1_vec: Array | None = None,
+            nu_w_np1_vec: Array | None = None,
     ) -> tuple[AeroStateUnflattened, AeroOutputUnflattened]:
         r"""
         Unravel vectors into their shaped forms and step the system.
@@ -530,10 +530,10 @@ class LinearUVLM(
         return y_n.f_unsteady.ravel()
 
     def compute_jacobians(
-        self,
-        input_projection: LinearInputProjection | None = None,
-        output_projection: LinearOutputProjection | None = None,
-        residual_names: Sequence[str] | None = None,
+            self,
+            input_projection: LinearInputProjection | None = None,
+            output_projection: LinearOutputProjection | None = None,
+            residual_names: Sequence[str] | None = None,
     ) -> dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]]:
         r"""
         Build the Jacobians for the linear system.
@@ -660,8 +660,8 @@ class LinearUVLM(
 
     @staticmethod
     def _apply_input_projection(
-        residuals: dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
-        proj: LinearInputProjection,
+            residuals: dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
+            proj: LinearInputProjection,
     ) -> dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]]:
         r"""
         Project residual functions onto a given input space.
@@ -687,10 +687,10 @@ class LinearUVLM(
                     new_diff.append(aname)
 
             def _wrap(
-                inner: Callable[..., Any],
-                needs_zeta_b_np1: bool = "zeta_b_np1_vec" in args,
-                needs_zeta_b_dot_np1: bool = "zeta_b_dot_np1_vec" in args,
-                needs_zeta_b_n: bool = "zeta_b_n_vec" in args,
+                    inner: Callable[..., Any],
+                    needs_zeta_b_np1: bool = "zeta_b_np1_vec" in args,
+                    needs_zeta_b_dot_np1: bool = "zeta_b_dot_np1_vec" in args,
+                    needs_zeta_b_n: bool = "zeta_b_n_vec" in args,
             ) -> Callable[..., Any]:
                 def wrapped(**kwargs: Any) -> Any:
                     proj_kwargs = {n: kwargs.pop(n) for n in proj_names if n in kwargs}
@@ -712,8 +712,8 @@ class LinearUVLM(
 
     @staticmethod
     def _apply_output_projection(
-        residuals: dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
-        proj: LinearOutputProjection,
+            residuals: dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
+            proj: LinearOutputProjection,
     ) -> dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]]:
         r"""
         Project forcing outputs into a given output space.
@@ -741,8 +741,8 @@ class LinearUVLM(
         f_unsteady_kwargs_names = set(f_unsteady_args.keys())
 
         def combined(
-            f_unsteady_func_: Callable[..., Any] | None = f_unsteady_func,
-            **kwargs: Any,
+                f_unsteady_func_: Callable[..., Any] | None = f_unsteady_func,
+                **kwargs: Any,
         ) -> Array:
             f_steady_kwargs = {
                 k: v for k, v in kwargs.items() if k in f_steady_kwargs_names
@@ -765,12 +765,12 @@ class LinearUVLM(
         return new_residuals
 
     def create_jacobians(
-        self,
-        mode: ADMode | dict[str, ADMode] = "reverse",
-        batch_size: int | None = None,
-        input_projection: LinearInputProjection | None = None,
-        output_projection: LinearOutputProjection | None = None,
-        residual_names: Sequence[str] | None = None,
+            self,
+            mode: ADMode | dict[str, ADMode] = "reverse",
+            batch_size: int | None = None,
+            input_projection: LinearInputProjection | None = None,
+            output_projection: LinearOutputProjection | None = None,
+            residual_names: Sequence[str] | None = None,
     ) -> dict[str, dict[str, Array]]:
         r"""
         Compute the per-residual Jacobians using :func:`jacrev_custom`.
@@ -791,11 +791,9 @@ class LinearUVLM(
                 mode.get(res_name, "reverse") if isinstance(mode, dict) else mode
             )
 
-            jacs, _, _ = jacrev_custom(
+            jacs = jacrev_custom(
                 func=res_func,
                 jac_options=res_jac_options,
-                n_profile_loops=None,
-                func_name=res_name,
                 map_batch_size=batch_size,
                 mode=res_mode,
             )(**args)
@@ -804,11 +802,11 @@ class LinearUVLM(
         return jacobians
 
     def linearise(
-        self,
-        batch_size: int | None = None,
-        *,
-        input_projection: LinearInputProjection | None = None,
-        output_projection: LinearOutputProjection | None = None,
+            self,
+            batch_size: int | None = None,
+            *,
+            input_projection: LinearInputProjection | None = None,
+            output_projection: LinearOutputProjection | None = None,
     ) -> LinearSystem:
         r"""
         Build the linear state-space system.
@@ -896,10 +894,10 @@ class LinearUVLM(
 
     # noinspection PyMethodOverriding
     def run(
-        self,
-        u: AeroInputUnflattened,
-        x0: AeroStateUnflattened | None = None,
-        flowfield: FlowField | None = None,
+            self,
+            u: AeroInputUnflattened,
+            x0: AeroStateUnflattened | None = None,
+            flowfield: FlowField | None = None,
     ) -> AeroLinearResult:
         r"""
         Run the linear system.
@@ -993,9 +991,9 @@ class LinearUVLM(
         u_t_tot_obj = self.get_total_input_t(u_tot)
 
         assert (
-            isinstance(u_t_tot_obj, AeroInputUnflattened)
-            and isinstance(x_t_tot_obj, AeroStateUnflattened)
-            and isinstance(y_t_tot_obj, AeroOutputUnflattened)
+                isinstance(u_t_tot_obj, AeroInputUnflattened)
+                and isinstance(x_t_tot_obj, AeroStateUnflattened)
+                and isinstance(y_t_tot_obj, AeroOutputUnflattened)
         ), (
             "Unpacked total state and output must be of type AeroStateUnflattened and AeroOutputUnflattened."
         )
@@ -1062,7 +1060,7 @@ class LinearUVLM(
         )
 
     def plot_reference(
-        self, directory: os.PathLike, plot_wake: bool = True
+            self, directory: os.PathLike, plot_wake: bool = True
     ) -> Sequence[Path]:
         r"""
         Plot the reference (initial) initial_snapshot of the aerodynamic case. This will set the timestep as -1.

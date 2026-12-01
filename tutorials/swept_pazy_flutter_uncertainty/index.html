@@ -4391,6 +4391,11 @@ plt.show()</div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">y_span</span> <span class="o">=</span> <span class="n">DATA</span><span class="o">.</span><span class="n">coords</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span>
 <span class="n">y_span_elem</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="n">DATA</span><span class="o">.</span><span class="n">coords</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="n">DATA</span><span class="o">.</span><span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">:,</span> <span class="mi">1</span><span class="p">])</span>
 
+<span class="c1"># i_xy, i_xz, i_yz are assembled directly as inertia-tensor off-diagonal entries</span>
+<span class="c1"># flip sign here so the output derivatives are with respect to the positive product-of-inertia convention</span>
+<span class="n">INERTIA_SIGN</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">])</span>
+<span class="n">dVf_dinertia_plot</span> <span class="o">=</span> <span class="n">dVf_dinertia</span> <span class="o">*</span> <span class="n">INERTIA_SIGN</span>
+
 <span class="n">fig</span><span class="p">,</span> <span class="p">((</span><span class="n">ax_mass</span><span class="p">,</span> <span class="n">ax_cg</span><span class="p">),</span> <span class="p">(</span><span class="n">ax_inertia</span><span class="p">,</span> <span class="n">ax_stiffness</span><span class="p">))</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
 <span class="n">ax_mass</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">y_span</span><span class="p">,</span> <span class="n">dVf_dmass</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">)</span>
@@ -4404,7 +4409,7 @@ plt.show()</div>
 <span class="n">ax_cg</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">INERTIA_LABELS</span><span class="p">):</span>
-    <span class="n">ax_inertia</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">y_span</span><span class="p">,</span> <span class="n">dVf_dinertia</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
+    <span class="n">ax_inertia</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">y_span</span><span class="p">,</span> <span class="n">dVf_dinertia_plot</span><span class="p">[:,</span> <span class="n">i</span><span class="p">],</span> <span class="n">marker</span><span class="o">=</span><span class="s2">"o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">)</span>
 <span class="n">ax_inertia</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Rotational Inertia"</span><span class="p">)</span>
 <span class="n">ax_inertia</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\partial~U_f/\partial~\mathbf</span><span class="si">{I}</span><span class="s2">$"</span><span class="p">)</span>
 <span class="n">ax_inertia</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">fontsize</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">ncol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
@@ -4433,7 +4438,7 @@ plt.show()</div>
     <span class="n">node_header</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"y_b"</span><span class="p">,</span> <span class="s2">"dUf_dmass"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">CG_FIELDS</span><span class="p">),</span>
                    <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">INERTIA_FIELDS</span><span class="p">)]</span>
     <span class="n">node_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
-        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span</span><span class="p">)</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dmass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dcg</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dinertia</span><span class="p">)))</span>
+        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span</span><span class="p">)</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dmass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dcg</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dinertia_plot</span><span class="p">)))</span>
     <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"spanwise_sensitivities_nodes.txt"</span><span class="p">,</span> <span class="n">node_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">node_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 
     <span class="n">elem_header</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"y_b"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">STIFFNESS_FIELDS</span><span class="p">)]</span>
@@ -4444,6 +4449,11 @@ plt.show()</div>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-15">y_span = DATA.coords[:, 1]
 y_span_elem = 0.5 * (DATA.coords[:-1, 1] + DATA.coords[1:, 1])
+
+# i_xy, i_xz, i_yz are assembled directly as inertia-tensor off-diagonal entries
+# flip sign here so the output derivatives are with respect to the positive product-of-inertia convention
+INERTIA_SIGN = jnp.array([1.0, 1.0, 1.0, -1.0, -1.0, -1.0])
+dVf_dinertia_plot = dVf_dinertia * INERTIA_SIGN
 
 fig, ((ax_mass, ax_cg), (ax_inertia, ax_stiffness)) = plt.subplots(2, 2, figsize=(10, 8), sharex=True)
 
@@ -4458,7 +4468,7 @@ ax_cg.set_ylabel(r"$\partial~U_f/\partial~\mathbf{r}$")
 ax_cg.legend(fontsize=8)
 
 for i, label in enumerate(INERTIA_LABELS):
-    ax_inertia.plot(y_span, dVf_dinertia[:, i], marker="o", label=label)
+    ax_inertia.plot(y_span, dVf_dinertia_plot[:, i], marker="o", label=label)
 ax_inertia.set_title("Rotational Inertia")
 ax_inertia.set_ylabel(r"$\partial~U_f/\partial~\mathbf{I}$")
 ax_inertia.legend(fontsize=8, ncol=2)
@@ -4487,7 +4497,7 @@ if WRITE_TXT_OUTPUT:
     node_header = ["y_b", "dUf_dmass", *(f"dUf_d{field}" for field in CG_FIELDS),
                    *(f"dUf_d{field}" for field in INERTIA_FIELDS)]
     node_data = np.column_stack(
-        (np.asarray(y_span) / B_SEMISPAN, np.asarray(dVf_dmass), np.asarray(dVf_dcg), np.asarray(dVf_dinertia)))
+        (np.asarray(y_span) / B_SEMISPAN, np.asarray(dVf_dmass), np.asarray(dVf_dcg), np.asarray(dVf_dinertia_plot)))
     np.savetxt(OUTPUT_DIR / "spanwise_sensitivities_nodes.txt", node_data, header=" ".join(node_header), comments="")
 
     elem_header = ["y_b", *(f"dUf_d{field}" for field in STIFFNESS_FIELDS)]

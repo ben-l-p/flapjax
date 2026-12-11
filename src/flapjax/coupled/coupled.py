@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from copy import copy
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 import equinox.internal as eqxi
@@ -51,30 +52,30 @@ class BaseCoupledAeroelastic:
     _static: ClassVar[tuple[str, ...]] = ("fsi_convergence_settings",)
 
     def __init__(
-        self,
-        structure: BeamStructure,
-        aero: UVLM,
-        fsi_convergence_settings: ConvergenceSettings = DEFAULT_FSI_CONVERGENCE_SETTINGS,
+            self,
+            structure: BeamStructure,
+            aero: UVLM,
+            fsi_convergence_settings: ConvergenceSettings = DEFAULT_FSI_CONVERGENCE_SETTINGS,
     ):
         self.structure: BeamStructure = structure
         self.aero: UVLM = aero
-        self.fsi_convergence_settings: ConvergenceSettings = fsi_convergence_settings
+        self.fsi_convergence_settings = fsi_convergence_settings
 
     def set_design_variables(
-        self,
-        coords: Array,
-        k_cs: Array,
-        m_cs: Array | None,
-        m_lumped: Array | None,
-        dt: float | Array,
-        flowfield: FlowField,
-        zeta_b0: ArrayList | Sequence[Array] | Array,
-        delta_w: Sequence[Array | None] | Array | None = None,
-        thrust_reference: dict[str, Array] | None = None,
-        orientation_euler: Array | None = None,
-        cs_angles_reference: dict[str, Array] | None = None,
-        *,
-        remove_checks: bool = False,
+            self,
+            coords: Array,
+            k_cs: Array,
+            m_cs: Array | None,
+            m_lumped: Array | None,
+            dt: float | Array,
+            flowfield: FlowField,
+            zeta_b0: ArrayList | Sequence[Array] | Array,
+            delta_w: Sequence[Array | None] | Array | None = None,
+            thrust_reference: dict[str, Array] | None = None,
+            orientation_euler: Array | None = None,
+            cs_angles_reference: dict[str, Array] | None = None,
+            *,
+            remove_checks: bool = False,
     ):
         self.structure.set_design_variables(
             coords=coords,
@@ -101,9 +102,9 @@ class BaseCoupledAeroelastic:
         )
 
     def get_design_variables(
-        self,
-        case: AeroelasticCase,
-        grads_to_compute: AeroelasticGradsToCompute | None,
+            self,
+            case: AeroelasticCase,
+            grads_to_compute: AeroelasticGradsToCompute | None,
     ) -> AeroelasticDesignVariables:
         r"""
         Obtain the design variables describing the wing.
@@ -130,13 +131,13 @@ class BaseCoupledAeroelastic:
         )
 
     def reference_configuration(
-        self,
-        prescribed_dofs: Sequence[int] | Array | slice | int = (),
-        horseshoe: bool = False,
-        use_f_ext_follower: bool = False,
-        use_f_ext_dead: bool = False,
-        t_init: float | Array = 0.0,
-        solve: bool = False,
+            self,
+            prescribed_dofs: Sequence[int] | Array | slice | int = (),
+            horseshoe: bool = False,
+            use_f_ext_follower: bool = False,
+            use_f_ext_dead: bool = False,
+            t_init: float | Array = 0.0,
+            solve: bool = False,
     ) -> AeroelasticCase:
         r"""
         Obtain the static aeroelastic object describing the undeformed wing.
@@ -166,19 +167,17 @@ class BaseCoupledAeroelastic:
         )
 
     def static_solve(
-        self,
-        prescribed_dofs: Sequence[int] | Array | slice | int,
-        f_ext_follower: Array | None = None,
-        f_ext_dead: Array | None = None,
-        t: float | Array = 0.0,
-        load_steps: int = 1,
-        horseshoe: bool = False,
-        fsi_relaxation: float = 0.6,
-        fsi_omega_min: float = 1e-2,
+            self,
+            prescribed_dofs: Sequence[int] | Array | slice | int,
+            f_ext_follower: Array | None = None,
+            f_ext_dead: Array | None = None,
+            t: float | Array = 0.0,
+            load_steps: int = 1,
+            horseshoe: bool = False,
+            fsi_relaxation: float = 0.6,
+            fsi_omega_min: float = 1e-2,
     ) -> AeroelasticCase:
-        prescribed_dofs: tuple[int, ...] = self.structure.make_prescribed_dofs_tuple(
-            prescribed_dofs
-        )
+        prescribed_dofs = self.structure.make_prescribed_dofs_tuple(prescribed_dofs)
 
         if not self.aero.flowfield.relative_motion:
             warn(
@@ -199,11 +198,11 @@ class BaseCoupledAeroelastic:
             free_mask = free_mask.at[node, comp].set(False)
 
         def _convergence_loop(
-            converge_status_: ConvergenceStatus,
-            struct_case_n: StructureCase,
-            aero_case_n: AeroCase,
-            omega_prev: Array,
-            r_prev: Array,
+                converge_status_: ConvergenceStatus,
+                struct_case_n: StructureCase,
+                aero_case_n: AeroCase,
+                omega_prev: Array,
+                r_prev: Array,
         ) -> tuple[ConvergenceStatus, StructureCase, AeroCase, Array, Array]:
             f_aero_new = aero_case_n.project_forcing_to_beam(
                 i_ts=0,
@@ -225,7 +224,7 @@ class BaseCoupledAeroelastic:
             delta_r = r_curr - r_prev
             den = jnp.vdot(delta_r, delta_r)
             omega_aitken = (
-                -omega_prev * jnp.vdot(r_prev, delta_r) / jnp.where(den > 0.0, den, 1.0)
+                    -omega_prev * jnp.vdot(r_prev, delta_r) / jnp.where(den > 0.0, den, 1.0)
             )
             omega_aitken = jnp.clip(omega_aitken, fsi_omega_min, 1.0)
             omega = jnp.where(
@@ -318,17 +317,17 @@ class BaseCoupledAeroelastic:
         return AeroelasticCase(structure=struct_case, aero=aero_case)
 
     def dynamic_solve(
-        self,
-        init_case: AeroelasticCase | None,
-        n_tstep: int,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
-        f_ext_follower: Array | None = None,
-        f_ext_dead: Array | None = None,
-        t_init: float = 0.0,
-        load_steps: int = 1,
-        thrust_t: dict[str, Array] | None = None,
-        cs_ang_t: dict[str, Array] | None = None,
-        cs_vel_t: dict[str, Array] | None = None,
+            self,
+            init_case: AeroelasticCase | None,
+            n_tstep: int,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            f_ext_follower: Array | None = None,
+            f_ext_dead: Array | None = None,
+            t_init: float = 0.0,
+            load_steps: int = 1,
+            thrust_t: dict[str, Array] | None = None,
+            cs_ang_t: dict[str, Array] | None = None,
+            cs_vel_t: dict[str, Array] | None = None,
     ) -> AeroelasticCase:
         # check control inputs
         if cs_ang_t is not None:
@@ -360,7 +359,7 @@ class BaseCoupledAeroelastic:
             for k, v in thrust_t.items():
                 check_arr_shape(v, (n_tstep,), name=f"thrust_t['{k}']")
 
-            thrust_t_: dict[str, Array] = {}
+            thrust_t_: dict[str, Array] = thrust_t
         else:
             thrust_t_ = {
                 k: jnp.full(n_tstep, v)
@@ -375,9 +374,7 @@ class BaseCoupledAeroelastic:
             prescribed_dofs = init_case.structure.prescribed_dofs
 
         # degrees of freedom to constrain or solve for
-        prescribed_dofs: tuple[int, ...] = self.structure.make_prescribed_dofs_tuple(
-            prescribed_dofs
-        )
+        prescribed_dofs = self.structure.make_prescribed_dofs_tuple(prescribed_dofs)
         solve_dofs = get_solve_dofs(
             n_dof=self.structure.n_dof, prescribed_dofs=prescribed_dofs
         )
@@ -456,9 +453,9 @@ class BaseCoupledAeroelastic:
         return out
 
     def initialise_dynamic(
-        self,
-        static_case: AeroelasticCase,
-        prescribed_dofs: Sequence[int] | Array | slice | int,
+            self,
+            static_case: AeroelasticCase,
+            prescribed_dofs: Sequence[int] | Array | slice | int,
     ) -> AeroelasticCase:
         r"""
         Initialise a dynamic aeroelastic snapshot from a static aeroelastic case. This takes a static aeroelastic case
@@ -469,10 +466,17 @@ class BaseCoupledAeroelastic:
         dynamic case.
         :return: Dynamic aeroelastic snapshot.
         """
+        if static_case.aero.static_horseshoe:
+            warn(
+                "Initialising a dynamic case from a static solve that used a horseshoe wake. The change in wake type "
+                "definition can cause issues for any adjoint problems."
+            )
+
         u_inf = self.aero.flowfield.u_inf  # flowfield velocity to set
-        self.aero.flowfield.relative_motion = (
-            False  # the output will have relative motion disabled
-        )
+
+        flowfield_dynamic = copy(self.aero.flowfield)
+        flowfield_dynamic.relative_motion = False
+        self.aero.flowfield = flowfield_dynamic
 
         rmat_struct = static_case.structure.hg[:, :3, :3]  # deformed rotations
         v_local = jnp.einsum(
@@ -493,18 +497,18 @@ class BaseCoupledAeroelastic:
         return dynamic_case
 
     def linearise(
-        self,
-        reference: AeroelasticCase,
-        wake_type: LinearWakeType = "frozen",
-        batch_size: int | None = 64,
-        n_struct_modes: int | None = None,
-        bound_upwash: bool = False,
-        wake_upwash: bool = False,
-        unsteady_force: bool = True,
-        int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
-        *,
-        skip_checks: bool = False,
-        prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
+            self,
+            reference: AeroelasticCase,
+            wake_type: LinearWakeType = "frozen",
+            batch_size: int | None = 64,
+            n_struct_modes: int | None = None,
+            bound_upwash: bool = False,
+            wake_upwash: bool = False,
+            unsteady_force: bool = True,
+            int_order: Literal[3, 4, 5] = BASE_LOBATTO_ORDER,
+            *,
+            skip_checks: bool = False,
+            prescribed_dofs: Sequence[int] | Array | slice | int | None = None,
     ) -> LinearCoupled:
         return LinearCoupled(
             case=self,

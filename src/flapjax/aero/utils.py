@@ -27,12 +27,13 @@ HINGE_AXIS_DEFAULT = jnp.array((0.0, 1.0, 0.0))
 
 
 def make_rectangular_grid(
-    m: int,
-    n: int,
-    chord: Array | float,
-    ea: Array | float,
-    camber_line: tuple[Array, Array] | None = None,
-    twist: Array | float = 0.0,
+        m: int,
+        n: int,
+        chord: Array | float,
+        ea: Array | float,
+        camber_line: tuple[Array, Array] | None = None,
+        twist: Array | float = 0.0,
+        quarter_panel_chord_offset: bool = True,
 ) -> Array:
     r"""
     Create a rectangular aerodynamic grid.
@@ -48,12 +49,15 @@ def make_rectangular_grid(
     aerodynamic incidence offset: unlike a beam's ``y_vector``-defined twist (which only reorients the
     structural cross-section's stiffness/mass axes), it actually changes the panels' angle of attack, since a
     uniform twist produces no curvature for the structural solver to pick up on its own. Default 0 (no twist).
+    :param quarter_panel_chord_offset: If True, shift the whole grid by a quarter of one panel's
+    chord width towards the trailing edge, placing the panel vertices at the standard VLM offset.
     :return: Local grid points for planar wing, ``(zeta_m, zeta_n, 3)``.
     """
 
     x_over_c = jnp.linspace(0.0, 1.0, m + 1)
     grid = jnp.zeros((m + 1, n + 1, 3))
-    grid = grid.at[..., 0].set((x_over_c * chord - ea * chord)[:, None])
+    offset = 0.25 * chord / m if quarter_panel_chord_offset else 0.0
+    grid = grid.at[..., 0].set((x_over_c * chord - ea * chord + offset)[:, None])
     if camber_line is not None:
         camber_x, camber_z = camber_line
         z_over_c = jnp.interp(x_over_c, camber_x, camber_z)
@@ -64,11 +68,11 @@ def make_rectangular_grid(
 
 
 def add_control_surface(
-    grid: Array,
-    angle: Array,
-    m_slice: Array | Sequence[int] | slice,
-    n_slice: Array | Sequence[int] | slice,
-    hinge_axis: Array = HINGE_AXIS_DEFAULT,
+        grid: Array,
+        angle: Array,
+        m_slice: Array | Sequence[int] | slice,
+        n_slice: Array | Sequence[int] | slice,
+        hinge_axis: Array = HINGE_AXIS_DEFAULT,
 ) -> Array:
     r"""
     Add a control surface to a panel grid.
@@ -94,12 +98,12 @@ def add_control_surface(
 
         # transform coordinates to rotate control surface
         return (
-            jnp.einsum(
-                "ij,hj->hi",
-                rmat,
-                (grid[m_slice_arr, n_idx, :] - hinge_point[None, :]),
-            )
-            + hinge_point[None, :]
+                jnp.einsum(
+                    "ij,hj->hi",
+                    rmat,
+                    (grid[m_slice_arr, n_idx, :] - hinge_point[None, :]),
+                )
+                + hinge_point[None, :]
         )
 
     # update grid
@@ -148,7 +152,7 @@ def compute_nc(zetas: ArrayList) -> ArrayList:
 
 
 def _on_mirror_plane(
-    points: Array, mirror_point: Array, mirror_normal: Array, tol: float = EPSILON
+        points: Array, mirror_point: Array, mirror_normal: Array, tol: float = EPSILON
 ) -> Array:
     r"""
     Check whether every point in ``points`` lies on the plane defined by ``mirror_point``/``mirror_normal``.
@@ -163,7 +167,7 @@ def _on_mirror_plane(
 
 
 def compute_mirror_edges(
-    zeta_b_ref: ArrayList, mirror_point: Array | None, mirror_normal: Array | None
+        zeta_b_ref: ArrayList, mirror_point: Array | None, mirror_normal: Array | None
 ) -> tuple[ArrayList, ArrayList]:
     r"""
     Determine which surfaces have an edge coinciding with a mirror plane.
@@ -207,14 +211,14 @@ def _mirror_vector(v: Array, mirror_normal: Array) -> Array:
 
 
 def _mirror_ghost_force(
-    zeta_b_surf: Array,
-    mp_dot_spanwise: Array,
-    gamma_spanwise_edge: Array,
-    rho: Array,
-    v_func: Callable[[Array], Array],
-    mirror_point: Array,
-    mirror_normal: Array,
-    low: bool,
+        zeta_b_surf: Array,
+        mp_dot_spanwise: Array,
+        gamma_spanwise_edge: Array,
+        rho: Array,
+        v_func: Callable[[Array], Array],
+        mirror_point: Array,
+        mirror_normal: Array,
+        low: bool,
 ) -> Array:
     r"""
     Force contributed to a spanwise-boundary vertex column by its mirror-image neighbour, i.e. the panel that
@@ -252,17 +256,17 @@ def _mirror_ghost_force(
 
 
 def compute_steady_forcing(
-    zeta_b: ArrayList,
-    zeta_dot_b: ArrayList | None,
-    gamma_b: ArrayList,
-    gamma_w: ArrayList,
-    rho: Array,
-    v_func: Callable[[Array], Array],
-    v_inputs: ArrayList | None,
-    mirror_point: Array | None = None,
-    mirror_normal: Array | None = None,
-    mirror_edge_low: ArrayList | None = None,
-    mirror_edge_high: ArrayList | None = None,
+        zeta_b: ArrayList,
+        zeta_dot_b: ArrayList | None,
+        gamma_b: ArrayList,
+        gamma_w: ArrayList,
+        rho: Array,
+        v_func: Callable[[Array], Array],
+        v_inputs: ArrayList | None,
+        mirror_point: Array | None = None,
+        mirror_normal: Array | None = None,
+        mirror_edge_low: ArrayList | None = None,
+        mirror_edge_high: ArrayList | None = None,
 ) -> ArrayList:
     r"""
     Calculate steady aerodynamic forcing for all surfaces at specified time step.
@@ -289,10 +293,9 @@ def compute_steady_forcing(
         )
     f_steady = ArrayList([])
 
-    if zeta_dot_b is None:
-        zeta_dot_bs_: list[Array | None] = [None] * len(zeta_b)
-    else:
-        zeta_dot_bs_ = zeta_dot_b
+    zeta_dot_bs_: list[Array | None] = [None] * len(zeta_b)
+    if zeta_dot_b is not None:
+        zeta_dot_bs_ = list(zeta_dot_b)
 
     if v_inputs is None:
         v_inputs_ = [None] * len(zeta_b)
@@ -307,13 +310,13 @@ def compute_steady_forcing(
     )
 
     for (
-        zeta_b_surf,
-        zeta_dot_b_surf,
-        gamma_b_surf,
-        gamma_w_surf,
-        v_input_surf,
-        on_plane_low,
-        on_plane_high,
+            zeta_b_surf,
+            zeta_dot_b_surf,
+            gamma_b_surf,
+            gamma_w_surf,
+            v_input_surf,
+            on_plane_low,
+            on_plane_high,
     ) in zip(
         zeta_b,
         zeta_dot_bs_,
@@ -338,10 +341,10 @@ def compute_steady_forcing(
 
         # relative flow velocities at midpoints
         v_rel_chordwise = (
-            v_func(mp_chordwise) - mp_dot_chordwise
+                v_func(mp_chordwise) - mp_dot_chordwise
         )  # (gamma_m, gamma_n+1, 3)
         v_rel_spanwise = (
-            v_func(mp_spanwise) - mp_dot_spanwise
+                v_func(mp_spanwise) - mp_dot_spanwise
         )  # (gamma_m+1, gamma_n, 3)
 
         # add any input_ velocities
@@ -375,10 +378,10 @@ def compute_steady_forcing(
 
         # filament vectors (from zeta_b_fil, which may differ from the midpoint geometry)
         r_chordwise = (
-            zeta_b_surf[1:, :, :] - zeta_b_surf[:-1, :, :]
+                zeta_b_surf[1:, :, :] - zeta_b_surf[:-1, :, :]
         )  # (gamma_m, gamma_n+1, 3)
         r_spanwise = (
-            zeta_b_surf[:, 1:, :] - zeta_b_surf[:, :-1, :]
+                zeta_b_surf[:, 1:, :] - zeta_b_surf[:, :-1, :]
         )  # (gamma_m+1, gamma_n, 3)
 
         # forces from each set of filaments
@@ -430,11 +433,11 @@ def compute_steady_forcing(
 
 
 def strip_alpha(
-    zeta_b: ArrayList,
-    f_steady: ArrayList,
-    v_func: Callable[[Array], Array],
-    rho: Array,
-    beta: Array,
+        zeta_b: ArrayList,
+        f_steady: ArrayList,
+        v_func: Callable[[Array], Array],
+        rho: Array,
+        beta: Array,
 ) -> ArrayList:
     r"""
     Compute the per-strip effective angle of attack from the UVLM sectional forcing. For each spanwise strip, the strip
@@ -461,7 +464,7 @@ def strip_alpha(
         c_len = jnp.linalg.norm(chord_vec, axis=-1)  # (n)
 
         span_vec = 0.5 * (
-            (zeta_le[1:, :] + zeta_te[1:, :]) - (zeta_le[:-1, :] + zeta_te[:-1, :])
+                (zeta_le[1:, :] + zeta_te[1:, :]) - (zeta_le[:-1, :] + zeta_te[:-1, :])
         )  # (n, 3)
         b_len = jnp.linalg.norm(span_vec, axis=-1)  # (n)
         e_s = span_vec / b_len[:, None]  # unit vector in span direction
@@ -483,14 +486,14 @@ def strip_alpha(
 
 
 def apply_polar_correction(
-    zeta_b: ArrayList,
-    f_steady: ArrayList,
-    v_func: Callable[[Array], Array],
-    rho: Array,
-    beta: Array,
-    polar_data: Sequence[Any | None],
-    polar_function: Sequence[PolarFunction | None],
-    alpha: ArrayList | None = None,
+        zeta_b: ArrayList,
+        f_steady: ArrayList,
+        v_func: Callable[[Array], Array],
+        rho: Array,
+        beta: Array,
+        polar_data: Sequence[Any | None],
+        polar_function: Sequence[PolarFunction | None],
+        alpha: ArrayList | None = None,
 ) -> tuple[ArrayList, ArrayList, ArrayList, ArrayList, ArrayList]:
     r"""
     Replace UVLM strip forcing with a sectional force built from tabulated airfoil polars. This method uses the UVLM to
@@ -530,7 +533,7 @@ def apply_polar_correction(
     cd_out = ArrayList([])
     cm_out = ArrayList([])
     for i_surf, (zeta_surf, f_surf, database, func, alpha_surf) in enumerate(
-        zip(zeta_b, f_steady, polar_data, polar_function, alpha)
+            zip(zeta_b, f_steady, polar_data, polar_function, alpha)
     ):
         n = zeta_surf.shape[1] - 1
 
@@ -557,7 +560,7 @@ def apply_polar_correction(
         e_c = chord_vec / c_len[:, None]  # unit vector in chordwise direction, (n, 3)
 
         span_vec = 0.5 * (
-            (zeta_le[1:, :] + zeta_te[1:, :]) - (zeta_le[:-1, :] + zeta_te[:-1, :])
+                (zeta_le[1:, :] + zeta_te[1:, :]) - (zeta_le[:-1, :] + zeta_te[:-1, :])
         )
         b_len = jnp.linalg.norm(span_vec, axis=-1)  # span of strips, (n, ).
         e_s = span_vec / b_len[:, None]  # unit vector in spanwise direction, (n, 3)
@@ -620,15 +623,15 @@ def apply_polar_correction(
 
 
 def propagate_surf_wake(
-    gamma_b_nm1: Array,
-    gamma_w_nm1: Array,
-    zeta_b_n: Array,
-    zeta_w_nm1: Array,
-    delta_w: Array | None,
-    v_func: Callable[[Array], Array],
-    dt: Array,
-    frozen_wake: bool,
-    linearise_variable_wake: bool = False,
+        gamma_b_nm1: Array,
+        gamma_w_nm1: Array,
+        zeta_b_n: Array,
+        zeta_w_nm1: Array,
+        delta_w: Array | None,
+        v_func: Callable[[Array], Array],
+        dt: Array,
+        frozen_wake: bool,
+        linearise_variable_wake: bool = False,
 ) -> tuple[Array | None, Array]:
     r"""
     Convect the wake at some given velocity for a single surface from timestep n-1 to timestep n. This step includes
@@ -724,42 +727,42 @@ def propagate_surf_wake(
 
 @overload
 def propagate_wake(
-    gamma_b_nm1: ArrayList,
-    gamma_w_nm1: ArrayList,
-    zeta_b_n: ArrayList,
-    zeta_w_nm1: ArrayList,
-    delta_w: Sequence[Array | None],
-    v_func: Callable[[Array], Array],
-    dt: Array,
-    frozen_wake: Literal[True],
-    linearise_variable_wake: bool,
+        gamma_b_nm1: ArrayList,
+        gamma_w_nm1: ArrayList,
+        zeta_b_n: ArrayList,
+        zeta_w_nm1: ArrayList,
+        delta_w: Sequence[Array | None],
+        v_func: Callable[[Array], Array],
+        dt: Array,
+        frozen_wake: Literal[True],
+        linearise_variable_wake: bool,
 ) -> tuple[None, ArrayList]: ...
 
 
 @overload
 def propagate_wake(
-    gamma_b_nm1: ArrayList,
-    gamma_w_nm1: ArrayList,
-    zeta_b_n: ArrayList,
-    zeta_w_nm1: ArrayList,
-    delta_w: Sequence[Array | None],
-    v_func: Callable[[Array], Array],
-    dt: Array,
-    frozen_wake: Literal[False],
-    linearise_variable_wake: bool,
+        gamma_b_nm1: ArrayList,
+        gamma_w_nm1: ArrayList,
+        zeta_b_n: ArrayList,
+        zeta_w_nm1: ArrayList,
+        delta_w: Sequence[Array | None],
+        v_func: Callable[[Array], Array],
+        dt: Array,
+        frozen_wake: Literal[False],
+        linearise_variable_wake: bool,
 ) -> tuple[ArrayList, ArrayList]: ...
 
 
 def propagate_wake(
-    gamma_b_nm1: ArrayList,
-    gamma_w_nm1: ArrayList,
-    zeta_b_n: ArrayList,
-    zeta_w_nm1: ArrayList,
-    delta_w: Sequence[Array | None],
-    v_func: Callable[[Array], Array],
-    dt: Array,
-    frozen_wake: bool,
-    linearise_variable_wake: bool = False,
+        gamma_b_nm1: ArrayList,
+        gamma_w_nm1: ArrayList,
+        zeta_b_n: ArrayList,
+        zeta_w_nm1: ArrayList,
+        delta_w: Sequence[Array | None],
+        v_func: Callable[[Array], Array],
+        dt: Array,
+        frozen_wake: bool,
+        linearise_variable_wake: bool = False,
 ) -> tuple[ArrayList | None, ArrayList]:
     r"""
     Convect the wake for all surfaces.
@@ -822,7 +825,7 @@ def make_unit_epsilon(r: Array) -> Array:
     :param r: Vector to be normalised, ``(3, )``.
     :return: Unit vector, ``(3, )``.
     """
-    return r / jnp.sqrt(jnp.sum(r**2) + EPSILON**2)
+    return r / jnp.sqrt(jnp.sum(r ** 2) + EPSILON ** 2)
 
 
 def biot_savart_epsilon(x: Array, y: Array) -> Array:
@@ -881,7 +884,7 @@ def mirror_grid(zeta: Array, mirror_point: Array, mirror_normal: Array) -> Array
     diff = zeta - mirror_point[None, None, :]  # (zeta_m, zeta_n, 3)
     diff_n = jnp.einsum("ijk,k->ij", diff, mirror_normal)  # (zeta_m, zeta_n)
     return (
-        zeta - 2.0 * diff_n[:, :, None] * mirror_normal[None, None, :]
+            zeta - 2.0 * diff_n[:, :, None] * mirror_normal[None, None, :]
     )  # (zeta_m, zeta_n, 3)
 
 
@@ -901,13 +904,13 @@ def prandtl_glauert_transform(zeta: Array, u_inf_dir: Array, beta: Array) -> Arr
 
 
 def project_forcing_to_beam(
-    f_total: ArrayList,
-    rmat: Array,
-    dof_mapping: ArrayList,
-    zeta_b0: ArrayList,
-    mirror_edge_low: ArrayList | None = None,
-    mirror_edge_high: ArrayList | None = None,
-    beam_m: Sequence[bool] | None = None,
+        f_total: ArrayList,
+        rmat: Array,
+        dof_mapping: ArrayList,
+        zeta_b0: ArrayList,
+        mirror_edge_low: ArrayList | None = None,
+        mirror_edge_high: ArrayList | None = None,
+        beam_m: Sequence[bool] | None = None,
 ) -> Array:
     r"""
     Project aerodynamic forcing at specified time step onto the beam grid. Returned forces are in the global frame.
@@ -935,7 +938,7 @@ def project_forcing_to_beam(
     beam_m_ = beam_m if beam_m is not None else [False] * len(f_total)
 
     for i_surf, (f_surf, on_plane_low, on_plane_high, beam_m_surf) in enumerate(
-        zip(f_total, mirror_edge_low_, mirror_edge_high_, beam_m_)
+            zip(f_total, mirror_edge_low_, mirror_edge_high_, beam_m_)
     ):
         if on_plane_low is not None:
             f_surf = f_surf.at[:, 0, :].multiply(jnp.where(on_plane_low, 0.5, 1.0))
@@ -1016,15 +1019,15 @@ class DynamicAeroSolver(Protocol):
     def zeta_b0(self) -> ArrayList: ...
 
     def case_solve(
-        self,
-        case: AeroCase,
-        i_ts: int,
-        hg_n: Array | None,
-        hg_nm1: Array | None,
-        hg_dot_n: Array | None,
-        static: bool,
-        horseshoe: bool,
-        cs_ang_n: dict[str, Array],
-        cs_ang_nm1: dict[str, Array] | None,
-        cs_vel_n: dict[str, Array] | None,
+            self,
+            case: AeroCase,
+            i_ts: int,
+            hg_n: Array | None,
+            hg_nm1: Array | None,
+            hg_dot_n: Array | None,
+            static: bool,
+            horseshoe: bool,
+            cs_ang_n: dict[str, Array],
+            cs_ang_nm1: dict[str, Array] | None,
+            cs_vel_n: dict[str, Array] | None,
     ) -> AeroCase: ...

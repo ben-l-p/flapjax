@@ -8,7 +8,7 @@ import vtk
 from jax import Array
 
 # noinspection PyUnresolvedReferences
-from vtk.util import numpy_support as vns
+from vtk.util import numpy_support as vns  # pyright: ignore[reportMissingImports]
 
 from flapjax.plotting.writer import (
     configure_fast_writer,
@@ -50,7 +50,8 @@ def create_structured_grid(grid_arr: Array) -> vtk.vtkStructuredGrid:
     :return: VTK structured grid.
     """
     sg = vtk.vtkStructuredGrid()
-    sg.SetDimensions(*grid_arr.shape[:-1], 1)
+    n_m, n_n = grid_arr.shape[:-1]
+    sg.SetDimensions(n_m, n_n, 1)
 
     grid_host = to_host(grid_arr)
     sg.SetPoints(make_grid_points(grid_host))
@@ -158,7 +159,8 @@ class GridVTSSeries:
         self._base = Path(base_filename)
 
         self.sg = vtk.vtkStructuredGrid()
-        self.sg.SetDimensions(*grid_arr_ref.shape[:-1], 1)
+        n_m, n_n = grid_arr_ref.shape[:-1]
+        self.sg.SetDimensions(n_m, n_n, 1)
 
         self.sg.SetPoints(make_grid_points(to_host(grid_arr_ref)))
 

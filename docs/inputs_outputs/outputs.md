@@ -76,6 +76,10 @@ axis on every array.
 | `f_res`          | `(n_nodes, 6)`           | Residual (out-of-balance) nodal force/moment from the Newton solve. At prescribed DOFs, this equals the reaction force. |
 | `f_cut`          | `(n_nodes, 6)`           | Structural cut/section load carried at every node — the force/moment resultant transmitted through the cross-section.   |
 
+`f_cut` is computed by cutting the beam tree at each node and summing everything outboard of it; the nodes with
+prescribed DOFs are treated as the root of the load path. For a free-flying structure (no prescribed DOFs), node 0 is
+used as the root instead.
+
 ### Dynamics
 
 | Field        | Shape          | Meaning                                                                                 |

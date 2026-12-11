@@ -25,26 +25,6 @@ type FRFObjective = Callable[
 ]
 
 
-def gust_penetration_vector(
-    omega: Array,
-    vertex_x: Array,
-    u_inf: float | Array,
-) -> Array:
-    r"""
-    Build the frequency-dependent gust-to-upwash mapping vector with delay.
-
-    :param omega: Sampling frequencies in rad/s, ``(n_freq,)``.
-    :param vertex_x: Streamwise coordinate of each grid vertex, ``(n_vertices,)``.
-    :param u_inf: Freestream velocity magnitude in m/s.
-    :return: Delayed vector, ``(n_freq, 3 * n_vertices)``.
-    """
-    n_verts = vertex_x.shape[0]
-    phase = jnp.exp(-1j * omega[:, None] * vertex_x[None, :] / u_inf)
-    g_full = jnp.zeros((omega.shape[0], 3 * n_verts), dtype=complex)
-    g_full = g_full.at[:, 2::3].set(phase)
-    return g_full
-
-
 def _compute_gust_frf_base(
     system: CoupledAeroelastic,
     dv: AeroelasticDesignVariables,

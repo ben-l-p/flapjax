@@ -33,6 +33,11 @@ tests/.jax_cache/
 tmp/
 *.prof
 
+# other outputs
+*.log
+*_outputs/
+jax_cache_*/
+
 # MkDocs build output
 site/
 .cache/

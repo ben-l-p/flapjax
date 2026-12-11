@@ -15,6 +15,8 @@ from flapjax.utils.constants import BASE_SUMMATION_ORDER
 
 ADMode = Literal["reverse", "forward"]
 
+type JacOptions = dict[str, Callable[[dict[str, Any]], Array] | None]
+
 
 def matrix2(mat: Array) -> Array:
     r"""
@@ -44,7 +46,7 @@ def chi(rmat: Array) -> Array:
 
 
 def finite_difference(
-    i_: int, data: Array, delta: Array, axis: int, order: int = 1
+        i_: int, data: Array, delta: Array, axis: int, order: int = 1
 ) -> Array:
     r"""
     Compute the finite difference of the data at a given time step. This assumes that ``data[:i_+1]`` is available.
@@ -72,9 +74,9 @@ def finite_difference(
 
     def _order2() -> Array:
         return (
-            3.0 * data[_slice_order(0)]
-            - 4.0 * data[_slice_order(1)]
-            + data[_slice_order(2)]
+                3.0 * data[_slice_order(0)]
+                - 4.0 * data[_slice_order(1)]
+                + data[_slice_order(2)]
         ) / (2.0 * delta)
 
     def _err() -> Array:
@@ -82,11 +84,11 @@ def finite_difference(
 
     # use lower int_order when not enough data is available
     # for the instance where only a single data point is available, gradient is set to zero
-    order: Array = jnp.array((order, i_)).min()
+    order_ = jnp.array((order, i_)).min()
     return cond(
-        order == 0,
+        order_ == 0,
         _order0,
-        lambda: cond(order == 1, _order1, lambda: cond(order == 2, _order2, _err)),
+        lambda: cond(order_ == 1, _order1, lambda: cond(order_ == 2, _order2, _err)),
     )
 
 
@@ -163,9 +165,9 @@ def t_inv_sum(a: Array, order: int = BASE_SUMMATION_ORDER) -> Array:
 
 
 def jacrev_kwargs(
-    func: Callable[..., Array],
-    argnames: str | Sequence[str],
-    allow_int: bool = True,
+        func: Callable[..., Array],
+        argnames: str | Sequence[str],
+        allow_int: bool = True,
 ) -> Callable[..., dict[str, Any]]:
     r"""
     Custom reverse Jacobian routine which allows for keyword arguments.
@@ -180,8 +182,8 @@ def jacrev_kwargs(
 
 
 def jacfwd_kwargs(
-    func: Callable[..., Array],
-    argnames: str | Sequence[str],
+        func: Callable[..., Array],
+        argnames: str | Sequence[str],
 ) -> Callable[..., dict[str, Any]]:
     r"""
     Forward-mode counterpart of :func:`jacrev_kwargs`. Prefer this when the input dimension for the selected
@@ -195,10 +197,10 @@ def jacfwd_kwargs(
 
 
 def _jac_kwargs(
-    func: Callable[..., Array],
-    argnames: str | Sequence[str],
-    mode: ADMode,
-    allow_int: bool,
+        func: Callable[..., Array],
+        argnames: str | Sequence[str],
+        mode: ADMode,
+        allow_int: bool,
 ) -> Callable[..., dict[str, Any]]:
     argnames = (argnames,) if isinstance(argnames, str) else tuple(argnames)
 
@@ -224,9 +226,9 @@ def _jac_kwargs(
 
 
 def _jacrev_via_map_kwargs(
-    func: Callable[..., Array],
-    argnames: str | Sequence[str],
-    map_batch_size: int | None,
+        func: Callable[..., Array],
+        argnames: str | Sequence[str],
+        map_batch_size: int | None,
 ) -> Callable[..., dict[str, Any]]:
     r"""
     Reverse-mode Jacobian assembly that uses map to reduce memory usage compared to jax.jacrev.
@@ -286,9 +288,9 @@ def _jacrev_via_map_kwargs(
 
 
 def _jacfwd_via_map_kwargs(
-    func: Callable[..., Array],
-    argnames: str | Sequence[str],
-    map_batch_size: int | None,
+        func: Callable[..., Array],
+        argnames: str | Sequence[str],
+        map_batch_size: int | None,
 ) -> Callable[..., dict[str, Any]]:
     r"""
     Forward-mode Jacobian assembly that uses map to reduce memory usage compared to jax.jacfwd by allowing for an
@@ -328,10 +330,10 @@ def _jacfwd_via_map_kwargs(
             flat_basis = jnp.eye(v_size, dtype=flat_v.dtype)
 
             def single_jvp(
-                flat_tangent: Array,
-                _adapter: Callable[..., Array] = single_arg_adapter,
-                _primal: Any = v,
-                _unravel: Callable[[Array], Any] = unravel,
+                    flat_tangent: Array,
+                    _adapter: Callable[..., Array] = single_arg_adapter,
+                    _primal: Any = v,
+                    _unravel: Callable[[Array], Any] = unravel,
             ) -> Array:
                 _, out_tan = jax.jvp(_adapter, (_primal,), (_unravel(flat_tangent),))
                 return out_tan
@@ -364,7 +366,7 @@ def _jacfwd_via_map_kwargs(
 
 
 def _jacfwd_allow_int(
-    func: Callable[..., Array], argnums: Sequence[int], args: Sequence[Any]
+        func: Callable[..., Array], argnums: Sequence[int], args: Sequence[Any]
 ) -> tuple[Any, ...]:
     r"""
     Forward-mode Jacobian that tolerates integer leaves in the argnums-selected pytrees, matching the semantics of
@@ -380,7 +382,7 @@ def _jacfwd_allow_int(
     def call_from_float_leaves(*float_leaves_per_arg_: tuple[Any, ...]) -> Array:
         new_args = list(args)
         for arg_i_, (leaves_, treedef_, mask), float_leaves in zip(
-            argnums, splits, float_leaves_per_arg_
+                argnums, splits, float_leaves_per_arg_
         ):
             it = iter(float_leaves)
             merged = [next(it) if m else leaf for leaf, m in zip(leaves_, mask)]
@@ -423,11 +425,72 @@ def _jacfwd_allow_int(
     return tuple(output)
 
 
+def resolve_adjoint_i_ts_range(
+        n_tstep: int,
+        i_ts_adjoint_range: tuple[int | None, int | None],
+        get_full_states: Callable[[Array], Any],
+        objective: Callable[[Any, Any, Array], Array],
+        dv: Any,
+) -> tuple[int, int | Array]:
+    r"""
+    Resolve a dynamic adjoint sweep's ``(start, end)`` time-step range, auto-detecting ``end``.
+    :param n_tstep: Number of time steps in the trajectory.
+    :param i_ts_adjoint_range: ``(start, end)`` as passed to ``dynamic_adjoint``; either may be ``None``.
+    :param get_full_states: Callable returning the full states at a given time step index.
+    :param objective: Objective function ``(full_states, dv, i_ts) -> Array``, as passed to ``dynamic_adjoint``.
+    :param dv: Design variables obtained via ``get_design_variables`` for the same ``grads_to_compute`` that will
+    be used by the adjoint sweep.
+    :return: Resolved ``(i_ts_start_adj, i_ts_end_adj)``.
+    """
+    i_ts_start_adj, i_ts_end_adj = i_ts_adjoint_range
+    i_ts_start_adj_: int = 1 if i_ts_start_adj is None else i_ts_start_adj
+    if i_ts_start_adj_ < 1:
+        raise ValueError(f"i_ts_adjoint_range start must be >= 1, got {i_ts_start_adj_}")
+
+    if i_ts_end_adj is not None:
+        if i_ts_end_adj > n_tstep - 1:
+            raise ValueError(
+                f"i_ts_adjoint_range end must be <= n_tstep - 1 = {n_tstep - 1}, got "
+                f"{i_ts_end_adj}"
+            )
+        if i_ts_end_adj < i_ts_start_adj_:
+            raise ValueError(
+                f"i_ts_adjoint_range end ({i_ts_end_adj}) must be >= start "
+                f"({i_ts_start_adj_})"
+            )
+        return i_ts_start_adj_, i_ts_end_adj
+
+    def _step_has_nonzero_grad(i_ts: Array) -> Array:
+        full_states_i = get_full_states(i_ts)
+        p_j_p_q, p_j_p_x = jacrev(
+            lambda fs, dv_: jnp.atleast_1d(objective(fs, dv_, i_ts)),
+            argnums=(0, 1),
+            allow_int=True,
+        )(full_states_i, dv)
+        leaves = jax.tree_util.tree_leaves((p_j_p_q, p_j_p_x))
+        if not leaves:
+            return jnp.array(False)
+        return jnp.any(jnp.array([jnp.any(leaf != 0) for leaf in leaves]))
+
+    nonzero = jax.vmap(_step_has_nonzero_grad)(jnp.arange(n_tstep))
+    step_idx = jnp.arange(n_tstep)
+    last_nonzero_idx = jnp.max(jnp.where(nonzero, step_idx, -1))
+    i_ts_end_adj_resolved = jnp.maximum(
+        jnp.where(last_nonzero_idx < 0, n_tstep - 1, last_nonzero_idx),
+        i_ts_start_adj_,
+    )
+    try:
+        # concretise eagerly when possible
+        return i_ts_start_adj_, int(i_ts_end_adj_resolved)
+    except jax.errors.ConcretizationTypeError:
+        return i_ts_start_adj_, i_ts_end_adj_resolved
+
+
 def jacrev_custom(
-    func: Callable[..., Array],
-    jac_options: dict[str, Callable[[dict[str, Any]], Array] | None],
-    mode: ADMode = "reverse",
-    map_batch_size: int | None = None,
+        func: Callable[..., Array],
+        jac_options: JacOptions,
+        mode: ADMode = "reverse",
+        map_batch_size: int | None = None,
 ) -> Callable[..., dict[str, Any]]:
     r"""
     Obtain the Jacobians of the function `func` with respect to a chosen set of arguments.
@@ -485,5 +548,3 @@ def jacrev_custom(
         return jacobians
 
     return inner_func
-
-

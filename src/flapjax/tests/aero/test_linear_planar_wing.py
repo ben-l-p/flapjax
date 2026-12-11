@@ -323,7 +323,7 @@ class TestLinearAero:
             TestLinearAero.u_inf,
             TestLinearAero.rho_inf,
             True,
-            gust_length=2.0,
+            gust_length=4.0,
             gust_amplitude=0.4,
             gust_x0=jnp.array((-5.0, 0.0, 0.0)),
         )

@@ -134,6 +134,7 @@ class TestConstRotationalVelocity:
         assert jnp.allclose(output.v_dot, 0.0), "Accelerations are not zero."
 
         if beam_direction_index != v_direction_index:
+            assert third_dir is not None and third_dir_sign is not None
             assert jnp.allclose(
                 output.v[:, 0, third_dir], omega * r_ext * third_dir_sign
             ), "Linear velocity incorrect for node 0"

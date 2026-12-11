@@ -9,12 +9,12 @@ from flapjax.algebra.array_utils import ArrayList, block_axis
 
 
 def compute_aic_grid(
-    c: Array,
-    n: Array | None,
-    zeta: Array,
-    kernel: KernelFunction,
-    batch_size: int | None,
-    exclude_edge: tuple[bool, bool] = (False, False),
+        c: Array,
+        n: Array | None,
+        zeta: Array,
+        kernel: KernelFunction,
+        batch_size: int | None,
+        exclude_edge: tuple[bool, bool] = (False, False),
 ) -> Array:
     """
     Compute the aerodynamic influence coefficient (AIC) across grids of points. When normal is provided, fuses the dot
@@ -71,14 +71,14 @@ def compute_aic_grid(
 
 
 def compute_aic_sys(
-    zetas: ArrayList,
-    cs: ArrayList,
-    ns: ArrayList,
-    kernels: Sequence[KernelFunction],
-    batch_size: int | None,
-    mirror_point: Array | None,
-    mirror_normal: Array | None,
-    exclude_edges: Sequence[tuple[bool, bool]] | None = None,
+        zetas: ArrayList,
+        cs: ArrayList,
+        ns: ArrayList,
+        kernels: Sequence[KernelFunction],
+        batch_size: int | None,
+        mirror_point: Array | None,
+        mirror_normal: Array | None,
+        exclude_edges: Sequence[tuple[bool, bool]] | None = None,
 ) -> list[list[Array]]:
     """
     Compute the AIC matrix for a system of elements. Returns a list of AIC matrices, one for each element.
@@ -155,16 +155,16 @@ def assemble_aic_sys(aic_mats: Sequence[Sequence[Array]]) -> Array:
 
 
 def compute_aic_solve(
-    cs: ArrayList,
-    ns: ArrayList,
-    zetas_b: ArrayList,
-    zetas_w: ArrayList | None,
-    kernels_b: Sequence[KernelFunction],
-    kernels_w: Sequence[KernelFunction] | None,
-    batch_size: int | None,
-    mirror_point: Array | None,
-    mirror_normal: Array | None,
-    exclude_edges: Sequence[tuple[bool, bool]] | None = None,
+        cs: ArrayList,
+        ns: ArrayList,
+        zetas_b: ArrayList,
+        zetas_w: ArrayList | None,
+        kernels_b: Sequence[KernelFunction],
+        kernels_w: Sequence[KernelFunction] | None,
+        batch_size: int | None,
+        mirror_point: Array | None,
+        mirror_normal: Array | None,
+        exclude_edges: Sequence[tuple[bool, bool]] | None = None,
 ) -> Array:
     r"""
     Compute the AIC matrix used for the UVLM solve step.
@@ -212,7 +212,7 @@ def compute_aic_solve(
 
 
 def add_wake_influence(
-    aic_bs: list[list[Array]], aic_ws: list[list[Array]]
+        aic_bs: list[list[Array]], aic_ws: list[list[Array]]
 ) -> list[list[Array]]:
     r"""
     Lump the wake influence onto the last column of the bound AIC matrices. This captures the steady Kutta condition
@@ -230,11 +230,11 @@ def add_wake_influence(
 
 
 def v_ind_vmap(
-    c: Array,
-    zeta: Array,
-    gamma: Array,
-    kernel: KernelFunction,
-    batch_size: int | None,
+        c: Array,
+        zeta: Array,
+        gamma: Array,
+        kernel: KernelFunction,
+        batch_size: int | None,
 ) -> Array:
     """
     Compute the induced velocity by the aerodynamic elements at some points in space for a single source-target panel
@@ -270,14 +270,14 @@ def v_ind_vmap(
 
 
 def compute_v_ind[T: Array | ArrayList](
-    cs: T,
-    zetas: ArrayList,
-    gammas: ArrayList,
-    kernels: Sequence[KernelFunction],
-    mirror_point: Array | None,
-    mirror_normal: Array | None,
-    batch_size: int | None,
-    exclude_edges: Sequence[tuple[bool, bool]] | None = None,
+        cs: T,
+        zetas: ArrayList,
+        gammas: ArrayList,
+        kernels: Sequence[KernelFunction],
+        mirror_point: Array | None,
+        mirror_normal: Array | None,
+        batch_size: int | None,
+        exclude_edges: Sequence[tuple[bool, bool]] | None = None,
 ) -> T:
     """
     Compute the induced velocity by multiple surfaces of aerodynamic elements at one or multiple grids of points in
@@ -304,7 +304,7 @@ def compute_v_ind[T: Array | ArrayList](
     for c in cs_:
         v.append(jnp.zeros_like(c))
         for zeta, gamma, kernel, exclude_edge in zip(
-            zetas, gammas, kernels, exclude_edges_
+                zetas, gammas, kernels, exclude_edges_
         ):
             m_vect = jnp.stack(
                 (zeta[:-1, :, :], zeta[1:, :, :]), axis=-2

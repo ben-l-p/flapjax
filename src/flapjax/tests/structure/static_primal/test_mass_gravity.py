@@ -1,4 +1,5 @@
 import pytest
+from jax import Array
 from jax import numpy as jnp
 
 from flapjax.algebra.se3 import exp_se3
@@ -22,7 +23,7 @@ GRAVITY_PARAMS = [
 ]
 
 
-def _beam(direction_index, y_vector, g_vec):
+def _beam(direction_index: int, y_vector: Array, g_vec: Array):
     coords = jnp.zeros((2, 3)).at[1, direction_index].set(LENGTH)
     struct = BeamStructure(
         num_nodes=2,
@@ -40,11 +41,11 @@ class TestTwoNodeGravity:
     Test the strains and forces for a two-node beam element with prescribed displacements
     """
 
-    def test_total_mass(self, direction_index, y_vector, g_vec):
+    def test_total_mass(self, direction_index: int, y_vector: Array, g_vec: Array):
         r"""
         Ensure total mass of beam is correct
         """
-        struct, coords = _beam(direction_index, y_vector, g_vec)
+        struct, _coords = _beam(direction_index, y_vector, g_vec)
 
         m_t = struct.make_m_t(struct.d0)
 
@@ -61,11 +62,11 @@ class TestTwoNodeGravity:
             f"Total mass from mass matrix {matrix_mass} does not match expected {expected_mass}"
         )
 
-    def test_gravity_forces(self, direction_index, y_vector, g_vec):
+    def test_gravity_forces(self, direction_index: int, y_vector: Array, g_vec: Array):
         r"""
         Ensure weight of beam is correct
         """
-        struct, coords = _beam(direction_index, y_vector, g_vec)
+        struct, _coords = _beam(direction_index, y_vector, g_vec)
 
         f_g = struct.assemble_vector_from_entries(
             struct._make_f_grav(
@@ -82,11 +83,11 @@ class TestTwoNodeGravity:
             f"""Weight from gravity forces {matrix_weight} does not match expected {expected_weight}"""
         )
 
-    def test_gravity_forces_deformed(self, direction_index, y_vector, g_vec):
+    def test_gravity_forces_deformed(self, direction_index: int, y_vector: Array, g_vec: Array):
         r"""
         Ensure weight of beam is correct
         """
-        struct, coords = _beam(direction_index, y_vector, g_vec)
+        struct, _coords = _beam(direction_index, y_vector, g_vec)
 
         # make beam curved around local y
         d = jnp.array((LENGTH, 0.0, 0.0, 0.0, jnp.pi / 2.0, 0.0))

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
 
@@ -130,10 +131,10 @@ def _attach_arrays(
         n_nodes: int,
         n_elems: int,
         n_pad_nodes: int,
-        node_scalar_data: dict[str, Array | None] | None,
-        node_vector_data: dict[str, Array | None] | None,
-        cell_scalar_data: dict[str, Array | None] | None,
-        cell_vector_data: dict[str, Array | None] | None,
+        node_scalar_data: Mapping[str, Array | None] | None,
+        node_vector_data: Mapping[str, Array | None] | None,
+        cell_scalar_data: Mapping[str, Array | None] | None,
+        cell_vector_data: Mapping[str, Array | None] | None,
 ) -> None:
     if node_scalar_data:
         for name, arr in node_scalar_data.items():
@@ -189,10 +190,10 @@ def plot_beam_to_vtk(
         n_interp: int,
         filename: str | os.PathLike,
         i_ts: int | None = None,
-        node_scalar_data: dict[str, Array | None] | None = None,
-        node_vector_data: dict[str, Array | None] | None = None,
-        cell_scalar_data: dict[str, Array | None] | None = None,
-        cell_vector_data: dict[str, Array | None] | None = None,
+        node_scalar_data: Mapping[str, Array | None] | None = None,
+        node_vector_data: Mapping[str, Array | None] | None = None,
+        cell_scalar_data: Mapping[str, Array | None] | None = None,
+        cell_vector_data: Mapping[str, Array | None] | None = None,
 ) -> Path:
     """
     Write beam (line element) data to a VTU file.
@@ -302,10 +303,10 @@ class BeamVTUSeries:
             hg: Array,
             i_ts: int | None,
             *,
-            node_scalar_data: dict[str, Array | None] | None = None,
-            node_vector_data: dict[str, Array | None] | None = None,
-            cell_scalar_data: dict[str, Array | None] | None = None,
-            cell_vector_data: dict[str, Array | None] | None = None,
+            node_scalar_data: Mapping[str, Array | None] | None = None,
+            node_vector_data: Mapping[str, Array | None] | None = None,
+            cell_scalar_data: Mapping[str, Array | None] | None = None,
+            cell_vector_data: Mapping[str, Array | None] | None = None,
     ) -> Path:
         self._refresh_points(hg)
 

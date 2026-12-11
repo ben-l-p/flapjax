@@ -6,7 +6,7 @@ from flapjax.structure.constraints import MultibodyHinge
 
 
 def _cantilever_beam(
-    n_nodes: int = 6, length: float = 1.0, k_scale: float = 1.0, **kwargs
+        n_nodes: int = 6, length: float = 1.0, k_scale: float = 1.0, **kwargs
 ):
     conn = jnp.stack((jnp.arange(n_nodes - 1), jnp.arange(1, n_nodes)), axis=1).astype(
         int
@@ -135,7 +135,7 @@ class TestHingedBeamEquilibrium:
     Euler-Bernoulli beam theory.
     """
 
-    def test_hinge_angle(self, force):
+    def test_hinge_angle(self, force: float):
         beam, _ = _hinged_beam()
         f_ext_dead = jnp.zeros((N_NODES, 6)).at[NODE_I, 2].set(-force)
 
@@ -148,13 +148,13 @@ class TestHingedBeamEquilibrium:
         rmat_rel = result.hg[NODE_I, :3, :3].T @ result.hg[NODE_J, :3, :3]
         theta_actual = jnp.abs(jnp.arctan2(rmat_rel[2, 0], rmat_rel[0, 0]))
 
-        theta_expected = force * L**2 / (8 * EI)
+        theta_expected = force * L ** 2 / (8 * EI)
         assert jnp.isclose(theta_actual, theta_expected, rtol=0.05), (
             f"Hinge angle {float(theta_actual):.6f} rad "
             f"!= expected {float(theta_expected):.6f} rad"
         )
 
-    def test_midpoint_deflection(self, force):
+    def test_midpoint_deflection(self, force: float):
         beam, _ = _hinged_beam()
         f_ext_dead = jnp.zeros((N_NODES, 6)).at[NODE_I, 2].set(-force)
 
@@ -165,13 +165,13 @@ class TestHingedBeamEquilibrium:
         )
 
         delta_actual = -result.hg[NODE_I, 2, 3]
-        delta_expected = force * L**3 / (48 * EI)
+        delta_expected = force * L ** 3 / (48 * EI)
         assert jnp.isclose(delta_actual, delta_expected, rtol=0.05), (
             f"Midpoint deflection {float(delta_actual):.6f} m "
             f"!= expected {float(delta_expected):.6f} m"
         )
 
-    def test_constraint_satisfaction(self, force):
+    def test_constraint_satisfaction(self, force: float):
         beam, hinge = _hinged_beam()
         f_ext_dead = jnp.zeros((N_NODES, 6)).at[NODE_I, 2].set(-force)
 

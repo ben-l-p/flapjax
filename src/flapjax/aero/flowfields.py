@@ -20,11 +20,11 @@ class FlowField:
     _static: ClassVar[tuple[str, ...]] = ("relative_motion",)
 
     def __init__(
-        self,
-        u_inf: Array,
-        rho: float | Array,
-        relative_motion: bool,
-        mach: float | Array = 0.0,
+            self,
+            u_inf: Array,
+            rho: float | Array,
+            relative_motion: bool,
+            mach: float | Array = 0.0,
     ):
         r"""
         :param u_inf: Base flow velocity, ``(3, )``.
@@ -38,7 +38,7 @@ class FlowField:
         self.rho: Array = jnp.array(rho)
         self.u_inf_mag: Array = jnp.linalg.norm(u_inf)
         self.u_inf_dir: Array = u_inf / self.u_inf_mag
-        self.q_inf: Array = 0.5 * rho * self.u_inf_mag**2  # dynamic pressure
+        self.q_inf: Array = 0.5 * rho * self.u_inf_mag ** 2  # dynamic pressure
         self.relative_motion: bool = relative_motion
 
         if isinstance(mach, (int, float)) and mach >= 1.0:
@@ -47,7 +47,7 @@ class FlowField:
             )
         self.mach: Array = jnp.array(mach)
         self.beta: Array = jnp.sqrt(
-            1.0 - self.mach**2
+            1.0 - self.mach ** 2
         )  # Prandtl-Glauert compressibility factor
 
     def __call__(self, x: Array, t: Array) -> Array:
@@ -118,22 +118,22 @@ class OneMinusCosineFlowField(FlowField):
     """
 
     def __init__(
-        self,
-        u_inf: Array,
-        rho: float | Array,
-        relative_motion: bool,
-        gust_length: float | Array,
-        gust_amplitude: float | Array,
-        gust_travel_direction: Array | None = None,
-        gust_amplitude_direction: Array | None = None,
-        gust_x0: Array | None = None,
-        mach: float | Array = 0.0,
+            self,
+            u_inf: Array,
+            rho: float | Array,
+            relative_motion: bool,
+            gust_length: float | Array,
+            gust_amplitude: float | Array,
+            gust_travel_direction: Array | None = None,
+            gust_amplitude_direction: Array | None = None,
+            gust_x0: Array | None = None,
+            mach: float | Array = 0.0,
     ):
         r"""
         :param u_inf: Base flow velocity, ``(3, )``.
         :param rho: Flow density.
         :param relative_motion: If True, the air moves, if False, the plane moves.
-        :param gust_length: Gust length.
+        :param gust_length: Gust length (full width of the 1-cos hump).
         :param gust_amplitude: Gust amplitude.
         :param gust_travel_direction: Vector which defines the direction that the gust travels, ``(3, )``. Defaults to the
         freestream direction if None.
@@ -181,14 +181,14 @@ class OneMinusCosineFlowField(FlowField):
 
         def _one_minus_cos(x_: Array) -> Array:
             return (
-                self.gust_amplitude_direction
-                * self.gust_amplitude
-                * 0.5
-                * (1.0 - jnp.cos(jnp.pi * x_ / self.gust_length))
+                    self.gust_amplitude_direction
+                    * self.gust_amplitude
+                    * 0.5
+                    * (1.0 - jnp.cos(2.0 * jnp.pi * x_ / self.gust_length))
             )
 
         u = jax.lax.select(
-            (gust_x > 0) & (gust_x < 2.0 * self.gust_length),
+            (gust_x > 0) & (gust_x < self.gust_length),
             _one_minus_cos(gust_x),
             jnp.zeros(3),
         )
@@ -207,7 +207,7 @@ class OneMinusCosineFlowField(FlowField):
         }
 
     def from_design_variables(
-        self, design_variables: dict[str, Array]
+            self, design_variables: dict[str, Array]
     ) -> OneMinusCosineFlowField:
         return OneMinusCosineFlowField(
             **design_variables,

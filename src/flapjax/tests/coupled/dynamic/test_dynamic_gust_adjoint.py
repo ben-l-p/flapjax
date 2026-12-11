@@ -39,7 +39,7 @@ def _build_wing(k_cs: Array, gust_amplitude: float | Array):
         u_inf=u_inf,
         rho=1.225,
         relative_motion=True,
-        gust_length=2.0,
+        gust_length=4.0,
         gust_amplitude=gust_amplitude,
         gust_x0=jnp.array((-5.0, 0.0, 0.0)),
     )

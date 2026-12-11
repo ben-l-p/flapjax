@@ -321,7 +321,7 @@ from flapjax.aero.flowfields import ConstantFlowField, OneMinusCosineFlowField
 | `u_inf`                    | `(3,)`           | Base freestream velocity.                                                 |
 | `rho`                      | `float`          | Air density.                                                              |
 | `relative_motion`          | `bool`           | As above.                                                                 |
-| `gust_length`              | `float`          | Gust half-wavelength.                                                     |
+| `gust_length`              | `float`          | Gust length (full width of the 1-cos hump).                               |
 | `gust_amplitude`           | `float`          | Peak gust velocity.                                                       |
 | `gust_travel_direction`    | `(3,)` or `None` | Direction the gust travels. Defaults to freestream direction.             |
 | `gust_amplitude_direction` | `(3,)` or `None` | Direction the gust acts. Defaults to `(0, 0, 1)`.                         |

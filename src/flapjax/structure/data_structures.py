@@ -1,15 +1,19 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections import OrderedDict
+from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar, overload
+from typing import TYPE_CHECKING, ClassVar, overload
 
 from jax import Array
 from jax import numpy as jnp
 
+from flapjax.aero.data_structures import AeroCase
+from flapjax.aero.gradients.data_structures import AeroFullStates
+from flapjax.algebra.array_utils import ArrayList, ArrayListShape
 from flapjax.plotting.beam import BeamVTUSeries, plot_beam_to_vtk
 from flapjax.plotting.pvd import write_pvd
 from flapjax.structure.gradients.data_structures import StructureFullStates
@@ -22,6 +26,9 @@ from flapjax.structure.utils import (
 )
 from flapjax.utils.print_utils import warn
 from flapjax.utils.utils import index_to_arr, make_pytree
+
+if TYPE_CHECKING:
+    from flapjax.structure.gradients.beam import BeamStructure
 
 
 @dataclass(frozen=True)
@@ -619,10 +626,10 @@ class StructureCase:
     def _plot_arrays(
             self,
     ) -> tuple[
-        dict[str, Array | None],
-        dict[str, Array | None],
-        dict[str, Array | None],
-        dict[str, Array | None],
+        Mapping[str, Array | None],
+        Mapping[str, Array | None],
+        Mapping[str, Array | None],
+        Mapping[str, Array | None],
     ]:
         """Build the node/cell scalar/vector data dicts for plotting. Assumes
         ``self`` is already in the global frame."""
@@ -738,7 +745,7 @@ class StructureMinimalStates:
         return self._varphi
 
     @varphi.setter
-    def varphi(self, varphi: Array) -> None:
+    def varphi(self, varphi: Array | None) -> None:
         self._varphi = varphi
 
     @classmethod
@@ -758,3 +765,260 @@ class StructureMinimalStates:
     @property
     def n_states(self) -> int:
         return self.to_mat().size
+
+
+@make_pytree
+@dataclass
+class AeroelasticFullStates:
+    _static: ClassVar[tuple[str, ...]] = ()
+
+    aero: AeroFullStates
+    structure: StructureFullStates
+
+
+@make_pytree
+class AeroelasticMinimalStates:
+    _static: ClassVar[tuple[str, ...]] = ()
+
+    def __init__(self, structure: StructureMinimalStates, aero: AeroFullStates):
+        self.structure: StructureMinimalStates = structure
+        self.aero: AeroFullStates = aero
+
+    @staticmethod
+    def from_vector(
+            vect: Array,
+            n_dof: int,
+            aero_shapes: OrderedDict[str, tuple[int, ...] | ArrayListShape | None],
+    ) -> AeroelasticMinimalStates:
+        struct = StructureMinimalStates.from_mat(vect[: 5 * n_dof].reshape(5, n_dof))
+        aero = AeroFullStates.from_vector(vect[5 * n_dof:], aero_shapes)
+        return AeroelasticMinimalStates(structure=struct, aero=aero)
+
+    def ravel(self) -> Array:
+        return jnp.concatenate([self.structure.ravel(), self.aero.ravel()])
+
+    def to_free_dofs(self, solve_dofs_arr: Array) -> Array:
+        # convert state object to vector with only free degrees of freedom
+        struct_stack = self.structure.to_mat()  # (5, n_nodes, 6)
+        struct_flat = struct_stack.reshape(struct_stack.shape[0], -1)  # (5, n_dof)
+        struct_free = struct_flat[:4][:, solve_dofs_arr].ravel()  # (4 * n_solve)
+        f_ext_aero_free = struct_flat[4, solve_dofs_arr]  # (n_solve)
+        aero_flat = self.aero.ravel()  # (n_aero_states)
+        return jnp.concatenate((struct_free, aero_flat, f_ext_aero_free))
+
+    @property
+    def n_states(self) -> int:
+        return self.structure.n_states + self.aero.n_states
+
+
+@make_pytree
+class AeroelasticCase:
+    """Coupled aeroelastic case, which is a wrapper around a ``StructureCase`` and a ``AeroCase`` pair.
+
+    A single instance may represent any of three flavours (derived from the
+    wrapped ``structure``):
+
+    * **Static**: static snapshot ``structure`` and snapshot ``aero``.
+    * **Dynamic snapshot**: dynamic snapshot``structure`` and snapshot
+      ``aero``.
+    * **Dynamic trajectory**: batched ``structure`` and batched ``aero``.
+
+    Use :attr:`is_dynamic` and :attr:`is_batched` to distinguish at runtime.
+    """
+
+    _static: ClassVar[tuple[str, ...]] = ("released_from_relative_motion",)
+
+    def __init__(
+            self,
+            structure: StructureCase,
+            aero: AeroCase,
+            released_from_relative_motion: bool = False,
+    ):
+        self.structure: StructureCase = structure
+        self.aero: AeroCase = aero
+        # True if this case's initial velocity was reconstructed by CoupledAeroelastic.initialise_dynamic
+        self.released_from_relative_motion: bool = released_from_relative_motion
+
+    @property
+    def is_dynamic(self) -> bool:
+        return self.structure.is_dynamic
+
+    @property
+    def is_batched(self) -> bool:
+        return self.structure.is_batched
+
+    @overload
+    def to_dynamic(self) -> AeroelasticCase:
+        ...
+
+    @overload
+    def to_dynamic(self, t: None) -> AeroelasticCase:
+        ...
+
+    @overload
+    def to_dynamic(self, t: Array) -> AeroelasticCase:
+        ...
+
+    def to_dynamic(self, t: Array | None = None) -> AeroelasticCase:
+        """Convert a static snapshot to a dynamic snapshot (``t=None``) or a batched
+        trajectory (``t`` provided). Calling on an already-dynamic case returns
+        ``self``.
+        """
+        if self.is_dynamic:
+            return self
+        if t is None:
+            return AeroelasticCase(
+                structure=self.structure.to_dynamic(),
+                aero=self.aero,
+                released_from_relative_motion=self.released_from_relative_motion,
+            )
+        return AeroelasticCase(
+            structure=self.structure.to_dynamic(t),
+            aero=self.aero.to_dynamic(i_ts=0, n_tstep=len(t)),
+            released_from_relative_motion=self.released_from_relative_motion,
+        )
+
+    def to_static(self) -> AeroelasticCase:
+        """Return a static AeroelasticCase, dropping the structure's
+        velocity/acceleration fields.
+        """
+        if not self.is_dynamic:
+            return self
+        if self.is_batched:
+            raise ValueError(
+                "to_static() on a batched AeroelasticCase is ambiguous; index a "
+                "single time step first (e.g. `case[i_ts].to_static()`)."
+            )
+        return AeroelasticCase(
+            structure=self.structure.to_static(),
+            aero=self.aero,
+            released_from_relative_motion=self.released_from_relative_motion,
+        )
+
+    def __getitem__(self, i_ts: int) -> AeroelasticCase:
+        """Extract a snapshot at a specific time index from a batched case."""
+        if not self.is_batched:
+            raise TypeError("__getitem__ only supported for batched AeroelasticCase")
+        return AeroelasticCase(
+            structure=self.structure[i_ts],
+            aero=self.aero[i_ts],
+            released_from_relative_motion=self.released_from_relative_motion,
+        )
+
+    @classmethod
+    def initialise(
+            cls,
+            initial_snapshot: AeroelasticCase,
+            t: Array,
+            use_f_ext_follower: bool,
+            use_f_ext_dead: bool,
+            structure: BeamStructure,
+            zeta_b0: ArrayList,
+    ) -> AeroelasticCase:
+        """Build a batched AeroelasticCase from any single-timestep case."""
+        if initial_snapshot.is_batched:
+            if initial_snapshot.structure.n_tstep != 1:
+                raise ValueError("initial_snapshot.structure.n_tstep != 1")
+            if initial_snapshot.aero.n_tstep != 1:
+                raise ValueError("initial_snapshot.aero.n_tstep != 1")
+            init_struct: StructureCase = initial_snapshot.structure[0]
+            init_aero: AeroCase = initial_snapshot.aero[0]
+        elif not initial_snapshot.is_dynamic:
+            init_struct = initial_snapshot.structure.to_dynamic(t=None)
+            init_aero = initial_snapshot.aero
+        else:
+            init_struct = initial_snapshot.structure
+            init_aero = initial_snapshot.aero
+
+        struct_case = StructureCase.initialise(
+            initial_snapshot=init_struct,
+            t=t,
+            use_f_ext_aero=True,
+            use_f_ext_follower=use_f_ext_follower,
+            use_f_ext_dead=use_f_ext_dead,
+        )
+        aero_case = AeroCase.initialise(initial_snapshot=init_aero, n_tstep=len(t))
+
+        # compute aerodynamic forcing at timestep 0
+        f_aero_init = aero_case.project_forcing_to_beam(
+            i_ts=0,
+            rmat=struct_case.hg[0, :, :3, :3],
+            zeta_b0=zeta_b0,
+            include_unsteady=False,
+        )
+        f_aero_local = structure.make_f_dead_ext(
+            f_ext=f_aero_init, rmat=struct_case.hg[0, :, :3, :3]
+        )
+
+        if struct_case.f_ext_aero is None:
+            raise ValueError("f_ext_aero cannot be None")
+
+        struct_case.f_ext_aero = struct_case.f_ext_aero.at[0, ...].set(f_aero_local)
+
+        return AeroelasticCase(
+            structure=struct_case,
+            aero=aero_case,
+            released_from_relative_motion=initial_snapshot.released_from_relative_motion,
+        )
+
+    def get_full_states(self, i_ts: int | Array | None = None) -> AeroelasticFullStates:
+        r"""
+        Get the full aeroelastic states. For a batched case, ``i_ts`` selects the
+        timestep; for a snapshot, ``i_ts`` is ignored.
+        """
+        if self.is_batched:
+            if i_ts is None:
+                raise ValueError("i_ts must be provided for batched AeroelasticCase")
+            return AeroelasticFullStates(
+                structure=self.structure.get_full_states(i_ts=i_ts),
+                aero=self.aero.get_states(i_ts=i_ts),
+            )
+        if self.structure.f_ext_aero is None:
+            raise ValueError("f_ext_aero is None")
+        return AeroelasticFullStates(
+            structure=self.structure.get_full_states(),
+            aero=self.aero.get_states(i_ts=0 if self.is_dynamic else None),
+        )
+
+    def get_minimal_states(self, i_ts: int | Array) -> AeroelasticMinimalStates:
+        r"""Get minimal aeroelastic states at the given timestep (batched only)."""
+        if not self.is_batched:
+            raise TypeError(
+                "get_minimal_states only supported for batched AeroelasticCase"
+            )
+        return AeroelasticMinimalStates(
+            structure=self.structure.get_minimal_states(i_ts=i_ts),
+            aero=self.aero.get_states(i_ts=i_ts),
+        )
+
+    def plot(
+            self,
+            directory: os.PathLike | str,
+            index: int | Sequence[int] | Array | slice | None = None,
+            n_interp: int = 0,
+            plot_bound: bool = True,
+            plot_wake: bool = True,
+    ) -> tuple[Path, Sequence[Path]]:
+        r"""Plot the aeroelastic case.
+        :param directory: Directory to save the plots to.
+        :param index: For batched cases, timestep indices to plot; ignored for
+            snapshots.
+        :param n_interp: Number of interpolation points for plotting the structure.
+        :param plot_bound: Whether to plot the bound aerodynamic panels.
+        :param plot_wake: Whether to plot the wake aerodynamic panels.
+        :return: ``(structure_path, aero_paths)``. For batched cases the
+            structure path is a PVD; for snapshots it is a single VTU.
+        """
+        if self.is_batched:
+            struct_out: Path = self.structure.plot(
+                directory=directory, n_interp=n_interp, index=index
+            )
+        else:
+            struct_out = self.structure.plot(directory=directory, n_interp=n_interp)
+        aero_out: Sequence[Path] = self.aero.plot(
+            directory=directory,  # type: ignore
+            plot_bound=plot_bound,
+            plot_wake=plot_wake,
+            index=index,
+        )
+        return struct_out, aero_out

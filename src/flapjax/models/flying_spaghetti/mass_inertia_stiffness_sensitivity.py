@@ -145,6 +145,7 @@ def main() -> None:
     grads, _ = struct.dynamic_adjoint(
         structure=sol0,
         objective=tip_x_cost,
+        dt=DT,
         p_q0_p_x=None,
         approx_grads=False,
         grads_to_compute=StructureGradsToCompute(

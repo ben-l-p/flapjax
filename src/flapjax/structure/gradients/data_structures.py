@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-from collections import OrderedDict
 from dataclasses import dataclass
 from math import prod
 from pathlib import Path
@@ -10,9 +9,8 @@ from typing import TYPE_CHECKING, ClassVar, Self
 from jax import Array
 from jax import numpy as jnp
 
-from flapjax.algebra.array_utils import ArrayListShape
 from flapjax.plotting.beam import plot_beam_to_vtk
-from flapjax.utils.data_structures import DesignVariables
+from flapjax.utils.data_structures import DesignVariableEntries, DesignVariables
 from flapjax.utils.utils import make_pytree
 
 if TYPE_CHECKING:
@@ -81,13 +79,7 @@ class StructureDesignVariables(DesignVariables):
         self.f_shape: tuple[int, ...] = f_shape
         self.f_size: int = prod(f_shape)
 
-        self.shapes: OrderedDict[
-            str,
-            tuple[int, ...]
-            | ArrayListShape
-            | OrderedDict[str, tuple[int, ...] | ArrayListShape]
-            | None,
-        ] = self.get_shapes()
+        self.shapes = self.get_shapes()
         self.mapping, self.n_x = self.make_index_mapping()
 
     def __iadd__(self, other: StructureDesignVariables) -> Self:
@@ -236,7 +228,7 @@ class StructureDesignVariables(DesignVariables):
             cell_vector_data=cell_vector_data,
         )
 
-    def to_dict(self) -> dict[str, Array | dict[str, Array] | None]:
+    def to_dict(self) -> DesignVariableEntries:
         return {
             "x0": self.x0,
             "orientation_euler": self.orientation_euler,

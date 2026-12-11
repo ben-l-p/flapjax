@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from dataclasses import dataclass
 from math import prod
-from typing import ClassVar
+from typing import Any, ClassVar, Self
 
 import numpy as np
 from jax import Array
@@ -43,10 +43,10 @@ class ConvergenceStatus:
 
         # make sure settings allow for loop to be broken
         if (
-            convergence_settings.rel_disp_tol is None
-            and convergence_settings.abs_disp_tol is None
-            and convergence_settings.rel_force_tol is None
-            and convergence_settings.abs_force_tol is None
+                convergence_settings.rel_disp_tol is None
+                and convergence_settings.abs_disp_tol is None
+                and convergence_settings.rel_force_tol is None
+                and convergence_settings.abs_force_tol is None
         ):
             if convergence_settings.max_n_iter is None:
                 raise ValueError(
@@ -79,11 +79,11 @@ class ConvergenceStatus:
         self.has_nan: Array = jnp.zeros((), dtype=bool)
 
     def update(
-        self,
-        delta_disp: Array | None,
-        total_disp: Array | None,
-        delta_force: Array | None,
-        total_force: Array | None,
+            self,
+            delta_disp: Array | None,
+            total_disp: Array | None,
+            delta_force: Array | None,
+            total_force: Array | None,
     ) -> None:
         r"""
         :param delta_disp: Difference in displacement vector between current and previous iteration.
@@ -104,7 +104,7 @@ class ConvergenceStatus:
 
         if self.convergence_settings.abs_disp_tol is not None:
             self.converged_abs_disp = (
-                self.abs_disp_val < self.convergence_settings.abs_disp_tol
+                    self.abs_disp_val < self.convergence_settings.abs_disp_tol
             )
 
         # check relative displacement convergence:
@@ -114,8 +114,8 @@ class ConvergenceStatus:
             max_total_elem = jnp.linalg.norm(total_disp)
             self.rel_disp_val = self.abs_disp_val / max_total_elem
             self.converged_rel_disp = (
-                jnp.nan_to_num(self.rel_disp_val, True, jnp.inf)
-                < self.convergence_settings.rel_disp_tol
+                    jnp.nan_to_num(self.rel_disp_val, True, jnp.inf)
+                    < self.convergence_settings.rel_disp_tol
             )
 
         # check absolute force convergence
@@ -124,7 +124,7 @@ class ConvergenceStatus:
                 raise ValueError("delta_force cannot be None")
             self.abs_force_val = jnp.linalg.norm(delta_force)
             self.converged_abs_force = (
-                self.abs_force_val < self.convergence_settings.abs_force_tol
+                    self.abs_force_val < self.convergence_settings.abs_force_tol
             )
 
         # check relative force convergence:
@@ -134,17 +134,17 @@ class ConvergenceStatus:
             max_total_elem = jnp.abs(total_force).max()
             self.rel_force_val = self.abs_force_val / max_total_elem
             self.converged_rel_force = (
-                jnp.nan_to_num(self.rel_force_val, True, jnp.inf)
-                < self.convergence_settings.rel_force_tol
+                    jnp.nan_to_num(self.rel_force_val, True, jnp.inf)
+                    < self.convergence_settings.rel_force_tol
             )
 
         # find convergence status of numerics (excluding failure modes such as max iterations or nans)
         self.converged = (
-            self.converged_rel_disp
-            | self.converged_abs_disp
-            | self.converged_rel_force
-            | self.converged_abs_force
-        ) & (self.i_iter > 0)
+                                 self.converged_rel_disp
+                                 | self.converged_abs_disp
+                                 | self.converged_rel_force
+                                 | self.converged_abs_force
+                         ) & (self.i_iter > 0)
 
         # check for failure modes
         if self.convergence_settings.max_n_iter is not None:
@@ -174,11 +174,11 @@ class ConvergenceStatus:
         self.i_iter = jnp.zeros((), dtype=int)
 
     def _print_convergence_message(
-        self,
-        label: str,
-        i_ts: int | None,
-        t: Array | None,
-        i_load_step: int | None,
+            self,
+            label: str,
+            i_ts: int | None,
+            t: Array | None,
+            i_load_step: int | None,
     ) -> None:
         parts: list[str] = ["|"]
         kw: dict[str, Array | int] = {
@@ -207,7 +207,7 @@ class ConvergenceStatus:
         jax_print(" ".join(parts), verbose_level="normal", **kw)
 
     def print_struct_message(
-        self, i_ts: int | None, t: Array | None, i_load_step: int
+            self, i_ts: int | None, t: Array | None, i_load_step: int
     ) -> None:
         """Print convergence message for structure based on status."""
         self._print_convergence_message("Struct", i_ts, t, i_load_step)
@@ -237,32 +237,27 @@ class ConvergenceStatus:
         print_table_line(inner_width=104 if dynamic else 81)
 
 
+type DesignVariableEntries = dict[str, Any]
+
+
 class DesignVariables:
     def __init__(self):
         # should only be used in child classes
-        self.shapes: dict[str, tuple[int, ...] | ArrayListShape | None] = {}
-        self.mapping: dict[str, Array | ArrayList | OrderedDict[str, Array] | None] = {}
+        self.shapes: DesignVariableEntries = {}
+        self.mapping: DesignVariableEntries = {}
 
-    def to_dict(self) -> dict[str, Array | ArrayList | dict[str, Array] | None]:
+    def to_dict(self) -> DesignVariableEntries:
         # should only be used in child classes
         return {}
 
-    def get_shapes(
-        self,
-    ) -> OrderedDict[
-        str,
-        tuple[int, ...]
-        | ArrayListShape
-        | OrderedDict[str, tuple[int, ...] | ArrayListShape]
-        | None,
-    ]:
+    def get_shapes(self) -> DesignVariableEntries:
         def _elem_shape(
-            elem: Array | ArrayList | dict[str, Array | ArrayList] | None,
+                elem: Array | ArrayList | dict[str, Array | ArrayList] | None,
         ) -> (
-            tuple[int, ...]
-            | ArrayListShape
-            | dict[str, tuple[int, ...] | ArrayListShape]
-            | None
+                tuple[int, ...]
+                | ArrayListShape
+                | dict[str, tuple[int, ...] | ArrayListShape]
+                | None
         ):
             if elem is None:
                 return None
@@ -280,11 +275,7 @@ class DesignVariables:
 
         return out_dict
 
-    def make_index_mapping(
-        self,
-    ) -> tuple[
-        OrderedDict[str, Array | ArrayList | OrderedDict[str, Array] | None], int
-    ]:
+    def make_index_mapping(self) -> tuple[DesignVariableEntries, int]:
         mapping = OrderedDict()
         cnt = 0
         for name, shape in self.shapes.items():
@@ -317,7 +308,7 @@ class DesignVariables:
 
     def ravel_jacobian(self, f_size: int, x_size: int) -> Array:
         def _inner_ravel(
-            var: Array | ArrayList | dict[str, Array | ArrayList],
+                var: Array | ArrayList | dict[str, Array | ArrayList],
         ) -> Array | None:
             if isinstance(var, Array):
                 return var.reshape(f_size, -1)
@@ -368,8 +359,8 @@ class DesignVariables:
         return self.ravel().reshape(*args)
 
     def from_adjoint(
-        self, f_shape: tuple[int, ...], df_dx: Array
-    ) -> OrderedDict[str, Array | ArrayList]:
+            self, f_shape: tuple[int, ...], df_dx: Array
+    ) -> DesignVariableEntries:
         out_dict = OrderedDict()
         for name in self.shapes:
             if (this_mapping := self.mapping[name]) is not None:
@@ -398,8 +389,8 @@ class DesignVariables:
         return out_dict
 
     @classmethod
-    def concatenate[T: DesignVariables](cls, *dvs: T) -> T:
-        dict_dvs = [dvs.to_dict() for dvs in dvs]
+    def concatenate(cls, *dvs: DesignVariables) -> Self:
+        dict_dvs = [dv.to_dict() for dv in dvs]
 
         f_shape = 0
         out_dict = {}

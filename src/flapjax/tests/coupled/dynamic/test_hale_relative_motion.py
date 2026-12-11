@@ -13,7 +13,7 @@ class TestHaleRelativeMotion:
         u_inf = jnp.array((10.0, 0.0, 0.0))
         u_inf_mag = 10.0
         rho = 1.225
-        gust_length = 2.5
+        gust_length = 5.0
         n_tstep = 30
 
         flowfield = OneMinusCosineFlowField(
@@ -22,7 +22,7 @@ class TestHaleRelativeMotion:
             relative_motion=True,
             gust_length=gust_length,
             gust_amplitude=0.2 * u_inf_mag,
-            gust_x0=jnp.array((-2.0 * gust_length, 0.0, 0.0)),
+            gust_x0=jnp.array((-1.0 * gust_length, 0.0, 0.0)),
         )
 
         hale_false = generate_simple_hale(flowfield=deepcopy(flowfield))

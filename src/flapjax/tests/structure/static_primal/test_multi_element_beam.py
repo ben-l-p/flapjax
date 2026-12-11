@@ -1,4 +1,5 @@
 import pytest
+from jax import Array
 from jax import numpy as jnp
 
 from flapjax.algebra.base import chi
@@ -18,7 +19,7 @@ BEAM_PARAMS = [
 ]
 
 
-def _beam(direction_index, y_vect_col, length):
+def _beam(direction_index: int, y_vect_col: int, length: Array):
     coords = jnp.zeros((N_NODES, 3)).at[:, direction_index].set(jnp.linspace(0, length, N_NODES))
     y_vect = jnp.zeros((N_ELEM, 3)).at[:, y_vect_col].set(1.0)
     struct = BeamStructure(N_NODES, CONN, y_vect)
@@ -31,7 +32,7 @@ class TestMultiElementStrainsForces:
     Test the strains and forces for a two-node beam element with prescribed displacements
     """
 
-    def test_unloaded(self, direction_index, y_vect_col, length):
+    def test_unloaded(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure undeformed beam has zero strains and internal forces
         """
@@ -49,7 +50,7 @@ class TestMultiElementStrainsForces:
             f"Internal force vector incorrect, expected zero, got {f_int}"
         )
 
-    def test_axial_strain(self, direction_index, y_vect_col, length):
+    def test_axial_strain(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure axial strain and forces are calculated correctly.
         """
@@ -88,7 +89,7 @@ class TestMultiElementStrainsForces:
             f"Axial force in beam incorrect, expected zero, got {f_int_rot}"
         )
 
-    def test_torsional_strain(self, direction_index, y_vect_col, length):
+    def test_torsional_strain(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure torsional strain and forces are calculated correctly.
         """
@@ -129,7 +130,7 @@ class TestMultiElementStrainsForces:
             f"Torsional force in beam incorrect, expected zero, got {f_int_rot}"
         )
 
-    def test_bending_y_strain(self, direction_index, y_vect_col, length):
+    def test_bending_y_strain(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure y-bending strain and forces are calculated correctly.
         """
@@ -171,7 +172,7 @@ class TestMultiElementStrainsForces:
             f"Torsional force in beam incorrect, expected zero, got {f_int_rot}"
         )
 
-    def test_bending_z_strain(self, direction_index, y_vect_col, length):
+    def test_bending_z_strain(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure z-bending strain and forces are calculated correctly.
         """
@@ -211,7 +212,7 @@ class TestMultiElementStrainsForces:
             f"Torsional force in beam incorrect, expected zero, got {f_int_rot}"
         )
 
-    def test_solve_unloaded(self, direction_index, y_vect_col, length):
+    def test_solve_unloaded(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure undeformed beam has zero strains and internal forces when solved for no external loads.
         """
@@ -241,7 +242,7 @@ class TestMultiElementStrainsForces:
             f"Internal force vector incorrect for unloaded static solve, expected zero force, got {result.f_int}"
         )
 
-    def test_solve_axial_load(self, direction_index, y_vect_col, length):
+    def test_solve_axial_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure axial load case is solved correctly.
         """
@@ -292,7 +293,7 @@ class TestMultiElementStrainsForces:
             f"Internal axial force at loaded end incorrect, expected {-load}, got {f_int_rot[-1, 0]}"
         )
 
-    def test_solve_torsional_load(self, direction_index, y_vect_col, length):
+    def test_solve_torsional_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure torsional load case is solved correctly.
         """
@@ -347,7 +348,7 @@ class TestMultiElementStrainsForces:
             f"Internal axial force at loaded end incorrect, expected {-load}, got {f_int_rot[-1, 3]}"
         )
 
-    def test_solve_y_bending_load(self, direction_index, y_vect_col, length):
+    def test_solve_y_bending_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure y-bending load case is solved correctly.
         """
@@ -416,7 +417,7 @@ class TestMultiElementStrainsForces:
             f"Incorrect tip coordinate for bending y load static solve, expected {expected_coord_tip}, got {coord_tip}"
         )
 
-    def test_solve_z_bending_load(self, direction_index, y_vect_col, length):
+    def test_solve_z_bending_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure z-bending load case is solved correctly.
         """
@@ -485,7 +486,7 @@ class TestMultiElementStrainsForces:
             f"Incorrect tip coordinate for bending z load static solve, expected {expected_coord_tip}, got {coord_tip}"
         )
 
-    def test_solve_shear_y_load(self, direction_index, y_vect_col, length: float):
+    def test_solve_shear_y_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure y-shear load case is solved correctly.
         Note - this should not be expected to converge for z-bending moment, and as such has weaker tolerances.
@@ -552,7 +553,7 @@ class TestMultiElementStrainsForces:
             f"Internal moment at loaded end incorrect, expected {-expected_moment}, got {f_int_rot[-1, 5]}"
         )
 
-    def test_solve_shear_z_load(self, direction_index, y_vect_col, length):
+    def test_solve_shear_z_load(self, direction_index: int, y_vect_col: int, length: Array):
         r"""
         Ensure z-shear load case is solved correctly.
         Note - this should not be expected to converge for z-bending moment, and as such has weaker tolerances.

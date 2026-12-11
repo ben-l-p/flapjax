@@ -45,18 +45,18 @@ class PazyParameters:
 
 
 def generate_generic_pazy_wing(
-    data: PazyParameters,
-    m: int,
-    m_star: int,
-    node_multiplier: int,
-    gravity: bool | Array,
-    flowfield: FlowField,
-    aoa: float | Array,
-    sweep: float | Array | None,
-    variable_disc_wake: bool,
-    custom_dt: float | None = None,
-    lumped_mass: bool = False,
-    y_vector_override: Array | None = None,
+        data: PazyParameters,
+        m: int,
+        m_star: int,
+        node_multiplier: int,
+        gravity: bool | Array,
+        flowfield: FlowField,
+        aoa: float | Array,
+        sweep: float | Array | None,
+        variable_disc_wake: bool,
+        custom_dt: float | None = None,
+        lumped_mass: bool = False,
+        y_vector_override: Array | None = None,
 ) -> CoupledAeroelastic:
     # keypoint 3D coordinates at which cross-section properties are defined
     coords_data = jnp.array(data.coords)  # [N_KEYPOINT, 3]
@@ -71,8 +71,8 @@ def generate_generic_pazy_wing(
         # subdivide each keypoint segment into node_multiplier equal parts in 3D
         frac = jnp.linspace(0.0, 1.0, node_multiplier + 1)[:-1]
         sub_nodes = (
-            coords[:-1, None, :]
-            + (coords[1:, None, :] - coords[:-1, None, :]) * frac[None, :, None]
+                coords[:-1, None, :]
+                + (coords[1:, None, :] - coords[:-1, None, :]) * frac[None, :, None]
         )
         coords = jnp.concatenate([sub_nodes.reshape(-1, 3), coords[-1:]], axis=0)
     n_nodes = coords.shape[0]
@@ -110,12 +110,12 @@ def generate_generic_pazy_wing(
     # parallel-axis shift inertia from CG to the beam axis, at each keypoint
     skew_cg_data = jax.vmap(vec_to_skew)(cg_data)  # [n_mass, 3, 3]
     if (
-        data.inertia_at_axis
+            data.inertia_at_axis
     ):  # different Pazy data sets provide inertia either at the CG or at the beam axis
         j_axis_data = j_cg_data
     else:
         j_axis_data = j_cg_data - data.mass[:, None, None] * (
-            skew_cg_data @ skew_cg_data
+                skew_cg_data @ skew_cg_data
         )
 
     if lumped_mass:
@@ -143,7 +143,7 @@ def generate_generic_pazy_wing(
 
         m_bar_data = data.mass / lengths_data  # mass per unit length
         j_bar_data = (
-            j_axis_data / lengths_data[:, None, None]
+                j_axis_data / lengths_data[:, None, None]
         )  # inertia per unit length
 
         m_bar = jnp.interp(elem_midpoints, data_interp_coords, m_bar_data)
@@ -184,7 +184,7 @@ def generate_generic_pazy_wing(
     # stiffness properties, provided for non-shear deformation
     k_cs_data = build_stiffness_matrices(data)
     data_elem_midpoints = 0.5 * (
-        s_data[:-1] + s_data[1:]
+            s_data[:-1] + s_data[1:]
     )  # arclength midpoints of the data segments, used for interpolation
 
     # interpolate each stiffness component at the new element midpoints;
@@ -276,8 +276,8 @@ def generate_generic_pazy_wing(
         delta_w=None
         if wake_delta is None
         else wake_delta
-        * dt
-        * flowfield.u_inf_mag,  # all ones for base wake, increase values for variable disc.
+             * dt
+             * flowfield.u_inf_mag,  # all ones for base wake, increase values for variable disc
         orientation_euler=jnp.array((0.0, aoa, 0.0)),
     )
 
@@ -285,10 +285,10 @@ def generate_generic_pazy_wing(
 
 
 def build_lumped_mass_matrices(
-    data: PazyParameters,
-    mass: Array | None = None,
-    cg: Array | None = None,
-    inertia: Array | None = None,
+        data: PazyParameters,
+        mass: Array | None = None,
+        cg: Array | None = None,
+        inertia: Array | None = None,
 ) -> Array:
     r"""
     Build the per-keypoint ``(6, 6)`` lumped mass matrices from Pazy keypoint data.
@@ -313,8 +313,8 @@ def build_lumped_mass_matrices(
 
     j_inertia_ref = jnp.zeros((n_mass, 3, 3))
     for k, (i, j) in enumerate(
-        # different ordering from the about-axis inertia tensor built above
-        ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
+            # different ordering from the about-axis inertia tensor built above
+            ((0, 0), (1, 1), (2, 2), (0, 1), (0, 2), (1, 2))
     ):
         j_inertia_ref = j_inertia_ref.at[:, i, j].set(inertia_[:, k])
         j_inertia_ref = j_inertia_ref.at[:, j, i].set(inertia_[:, k])
@@ -335,17 +335,17 @@ def build_lumped_mass_matrices(
 
 
 def build_stiffness_matrices(
-    data: PazyParameters,
-    k11: Array | None = None,
-    k22: Array | None = None,
-    k33: Array | None = None,
-    k44: Array | None = None,
-    k12: Array | None = None,
-    k13: Array | None = None,
-    k14: Array | None = None,
-    k23: Array | None = None,
-    k24: Array | None = None,
-    k34: Array | None = None,
+        data: PazyParameters,
+        k11: Array | None = None,
+        k22: Array | None = None,
+        k33: Array | None = None,
+        k44: Array | None = None,
+        k12: Array | None = None,
+        k13: Array | None = None,
+        k14: Array | None = None,
+        k23: Array | None = None,
+        k24: Array | None = None,
+        k34: Array | None = None,
 ) -> Array:
     r"""
     Build the per-segment ``(6, 6)`` cross-sectional stiffness matrices from Pazy keypoint data.

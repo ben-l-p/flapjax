@@ -20,7 +20,7 @@ from flapjax.utils.constants import BASE_SUMMATION_ORDER, SMALL_ANG_THRESH
 
 def bracket_se3(a_vec: Array, b_vec: Array) -> Array:
     r"""
-    Computes the Lie bracket of two se(3) elements, :math:`\tilde{a}\tilde{b} - \tilde{b}\tilde{a}`.
+    Computes the Lie bracket of two se(3) elements :math:`\tilde{a}\tilde{b} - \tilde{b}\tilde{a}`.
     :param a_vec: Lie algebra vector in se(3), ``(6, )``.
     :param b_vec: Lie algebra vector in se(3), ``(6, )``.
     :return: Lie bracket, ``(4, 4)``.
@@ -355,7 +355,7 @@ def q(s_l: Array, d: Array, ad_inv: Array) -> Array:
 def q_dot(s_l: Array, d: Array, d_dot: Array, ad_inv: Array) -> Array:
     r"""
     Time derivative of the matrix which described perturbations in the algebra element along an element with respect to
-    the algebra elements at both ends of the element, :math:`\dot{Q}(s, \mathbf{d})`.
+    the algebra elements at both ends of the element :math:`\dot{Q}(s, \mathbf{d})`.
     :param s_l: Relative position along the element :math:`\frac{s}{l0} \in [0, 1]`, ().
     :param d: Relative se(3) configuration vector, ``(6, )``.
     :param d_dot: Time derivative of relative se(3) configuration vector, ``(6, )``.

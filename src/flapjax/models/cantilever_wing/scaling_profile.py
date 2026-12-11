@@ -8,7 +8,7 @@ cantilever wing, and see how both costs scale with the number of structural node
 import copy
 import csv
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 import jax
@@ -30,7 +30,7 @@ N_TSTEP: int = (
 M_AERO: int = 4
 M_STAR_AERO: int = 8
 U_INF: Array = jnp.array((10.0, 0.0, 0.1))
-GUST_LENGTH: float = 2.0
+GUST_LENGTH: float = 4.0
 GUST_AMPLITUDE: float = 0.3
 GUST_X0: Array = jnp.array((-5.0, 0.0, 0.0))
 SKIP_DENSE_ABOVE: int = 25  # dense adjoint memory cost grows too fast to be practical beyond this many nodes
@@ -82,7 +82,7 @@ def build_wing(n_nodes: int) -> CoupledAeroelastic:
 
 
 def wrbm_sq_objective(
-    states: AeroelasticFullStates, _dv: AeroelasticDesignVariables, _i_ts: int
+        states: AeroelasticFullStates, _dv: AeroelasticDesignVariables, _i_ts: int
 ) -> Array:
     # extract wing root bending moment squared, nonzero for all time steps
     return states.structure.f_elem[0, 5] ** 2
@@ -97,7 +97,7 @@ def time_fn(fn: Callable, n_warmup: int = 1, n_loops: int = 2) -> float:
     return (time.perf_counter() - t0) / n_loops
 
 
-def append_row(row: dict[str, object], path: Path) -> None:
+def append_row(row: Mapping[str, object], path: Path) -> None:
     # write outputs to file as the script runs
     path.parent.mkdir(parents=True, exist_ok=True)
     write_header = not path.exists()
@@ -110,11 +110,11 @@ def append_row(row: dict[str, object], path: Path) -> None:
 
 
 def make_adjoint_step(
-    wing: CoupledAeroelastic,
-    case: AeroelasticCase,
-    matrix_free: bool,
-    gmres_precond: bool = True,
-    preconditioner: Callable[[Array], Array] | None = None,
+        wing: CoupledAeroelastic,
+        case: AeroelasticCase,
+        matrix_free: bool,
+        gmres_precond: bool = True,
+        preconditioner: Callable[[Array], Array] | None = None,
 ) -> Callable:
     def step() -> object:
         return wing.dynamic_adjoint(
@@ -248,7 +248,8 @@ def plot_sweep(csv_path: Path, out_path: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.5))
 
     for metric, pts in by_metric.items():
-        xs, ys = zip(*pts)
+        xs = [n for n, _ in pts]
+        ys = [t for _, t in pts]
         axes[0].plot(xs, ys, marker="o", label=metric)
     axes[0].set_xscale("log")
     axes[0].set_yscale("log")
@@ -262,7 +263,9 @@ def plot_sweep(csv_path: Path, out_path: Path) -> None:
     for metric, pts in by_metric.items():
         if metric == "primal":
             continue
-        xs, ys = zip(*[(n, t / primal_by_n[n]) for n, t in pts if n in primal_by_n])
+        scaled = [(n, t / primal_by_n[n]) for n, t in pts if n in primal_by_n]
+        xs = [n for n, _ in scaled]
+        ys = [t for _, t in scaled]
         axes[1].plot(xs, ys, marker="o", label=metric)
     axes[1].set_xscale("log")
     axes[1].set_xlabel("number of structural nodes")

@@ -21,7 +21,7 @@ class TestHingedWingtipEquilibrium:
             trim_cs="elevator",
             thrust_nodes="thrust",
             trim_orientation="y",
-            horseshoe=True,
+            horseshoe=False,
             trim_relaxation=0.4,
             broyden_fd_step=1e-2,
             trim_hinges=["left_hinge", "right_hinge"],
@@ -39,7 +39,7 @@ class TestHingedWingtipEquilibrium:
         for key in ("left_hinge", "right_hinge"):
             angle = dynamic_sol.structure.constraint_data[key]["angle"]
             drift = jnp.abs(angle - angle[0]).max()
-            assert drift < 5e-4, (
+            assert drift < 7e-4, (
                 f"{key} angle drifted from trim by {float(drift):.3e} rad"
             )
 

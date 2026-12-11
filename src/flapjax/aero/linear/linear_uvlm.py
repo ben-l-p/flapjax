@@ -30,7 +30,7 @@ from flapjax.algebra.array_utils import (
     construct_named_block_jacobian,
     split_to_vertex,
 )
-from flapjax.algebra.base import ADMode, jacrev_custom
+from flapjax.algebra.base import ADMode, JacOptions, jacrev_custom
 from flapjax.utils.linear import (
     LinearComponent,
     LinearModel,
@@ -783,9 +783,7 @@ class LinearUVLM(
 
         jacobians: dict[str, dict[str, Array]] = {}
         for res_name, (res_func, args, diff_arg_names) in residuals.items():
-            res_jac_options: dict[str, Callable[..., Array] | None] = {
-                arg: None for arg in diff_arg_names
-            }
+            res_jac_options: JacOptions = dict.fromkeys(diff_arg_names)
 
             res_mode: ADMode = (
                 mode.get(res_name, "reverse") if isinstance(mode, dict) else mode

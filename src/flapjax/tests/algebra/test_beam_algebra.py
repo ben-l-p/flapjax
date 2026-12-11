@@ -520,11 +520,10 @@ class TestIdentitiesSO3:
     x = jnp.linspace(0.1, 0.3, 3)  # test R3 vector
     a = 0.75  # constant, result shouldn't depend on the choice
 
-    # all formula are given in canonical form
-    tilde = vec_to_skew  # [3] -> [3, 3]
-    hat = vec_to_skew  # [3] -> [3, 3]
-    t = t_so3  # [3] -> [3, 3]
-    t_inv = t_inv_so3  # [3] -> [3, 3]
+    tilde = staticmethod(vec_to_skew)  # [3] -> [3, 3]
+    hat = staticmethod(vec_to_skew)  # [3] -> [3, 3]
+    t = staticmethod(t_so3)  # [3] -> [3, 3]
+    t_inv = staticmethod(t_inv_so3)  # [3] -> [3, 3]
 
     @staticmethod
     def exp(x_):  # [3, 3] -> [3, 3]
@@ -574,10 +573,10 @@ class TestIdentitySO3Identity(TestIdentitiesSO3):
 class TestIdentitiesSE3(TestIdentitiesSO3):
     x = jnp.linspace(0.1, 0.6, 6)
 
-    tilde = ha_to_ha_tilde  # (6,) -> (4, 4)
-    hat = ha_to_ha_hat  # (6,) -> (4, 4)
-    t = t_se3  # (6,) -> (6, 6)
-    t_inv = t_inv_se3  # (6,) -> (6, 6)
+    tilde = staticmethod(ha_to_ha_tilde)  # (6,) -> (4, 4)
+    hat = staticmethod(ha_to_ha_hat)  # (6,) -> (4, 4)
+    t = staticmethod(t_se3)  # (6,) -> (6, 6)
+    t_inv = staticmethod(t_inv_se3)  # (6,) -> (6, 6)
 
     @staticmethod
     def exp(x_):  # (4, 4) -> (4, 4)

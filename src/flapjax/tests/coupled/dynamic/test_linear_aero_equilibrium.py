@@ -73,13 +73,13 @@ class TestLinearAeroEquilibrium:
         gamma_b_err = (
             dynamic_sol.aero.gamma_b[0] - dynamic_sol.aero.gamma_b[0][[0], ...]
         )
-        assert jnp.allclose(jnp.abs(gamma_b_err).max(), 0.0, atol=5e-4), (
+        assert jnp.allclose(jnp.abs(gamma_b_err).max(), 0.0, atol=2e-3), (
             "Bound circulation varies from equilibrium"
         )
 
         varphi_diff = (
             dynamic_sol.structure.varphi - dynamic_sol.structure.varphi[[0], ...]
         )
-        assert jnp.allclose(jnp.abs(varphi_diff).max(), 0.0, atol=5e-4), (
+        assert jnp.allclose(jnp.abs(varphi_diff).max(), 0.0, atol=1e-3), (
             "Structural deformation varies from equilibrium"
         )

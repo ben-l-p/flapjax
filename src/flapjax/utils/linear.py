@@ -4,7 +4,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import prod
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import jax
 from jax import Array
@@ -43,17 +43,19 @@ if TYPE_CHECKING:
     )
 
 type InputUnflattened = (
-    AeroInputUnflattened | StructureInputUnflattened | AeroelasticInputUnflattened
+        AeroInputUnflattened | StructureInputUnflattened | AeroelasticInputUnflattened
 )
 type StateUnflattened = (
-    AeroStateUnflattened | StructureStateUnflattened | AeroelasticStateUnflattened
+        AeroStateUnflattened | StructureStateUnflattened | AeroelasticStateUnflattened
 )
 type OutputUnflattened = (
-    AeroOutputUnflattened | StructureOutputUnflattened | AeroelasticOutputUnflattened
+        AeroOutputUnflattened | StructureOutputUnflattened | AeroelasticOutputUnflattened
 )
 type ReferenceObject = StructureCase | AeroCase | AeroelasticCase
 
 type LinearResult = AeroLinearResult | StructureLinearResult | AeroelasticLinearResult
+
+type UnflattenedFields = dict[str, Any]
 
 
 @make_pytree
@@ -74,11 +76,11 @@ class SliceEntry:
 
 
 class LinearModel[
-    R: ReferenceObject,
-    I: InputUnflattened,
-    S: StateUnflattened,
-    O: OutputUnflattened,
-    Res: LinearResult,
+R: ReferenceObject,
+I: InputUnflattened,
+S: StateUnflattened,
+O: OutputUnflattened,
+Res: LinearResult,
 ](ABC):  # the definition of R, I, S, O, Res are provided in subclass implementations
     r"""
     Base class to represent a linearised system.
@@ -95,13 +97,13 @@ class LinearModel[
 
         self._reference: R = reference
 
-        self._reference_inputs: dict[str, Array | ArrayList | None] = (
+        self._reference_inputs: UnflattenedFields = (
             self.extract_reference_inputs()
         )
-        self._reference_states: dict[str, Array | ArrayList | None] = (
+        self._reference_states: UnflattenedFields = (
             self.extract_reference_states()
         )
-        self._reference_outputs: dict[str, Array | ArrayList | None] = (
+        self._reference_outputs: UnflattenedFields = (
             self.extract_reference_outputs()
         )
 
@@ -119,81 +121,93 @@ class LinearModel[
 
     @property
     @abstractmethod
-    def reference(self) -> R: ...
+    def reference(self) -> R:
+        ...
 
     @abstractmethod
-    def extract_reference_inputs(self) -> dict[str, Array | ArrayList | None]: ...
+    def extract_reference_inputs(self) -> UnflattenedFields:
+        ...
 
     @abstractmethod
-    def extract_reference_states(self) -> dict[str, Array | ArrayList | None]: ...
+    def extract_reference_states(self) -> UnflattenedFields:
+        ...
 
     @abstractmethod
-    def extract_reference_outputs(self) -> dict[str, Array | ArrayList | None]: ...
+    def extract_reference_outputs(self) -> UnflattenedFields:
+        ...
 
     @property
     @abstractmethod
     def input_object(
-        self,
-    ) -> type[I]: ...
+            self,
+    ) -> type[I]:
+        ...
 
     @property
     @abstractmethod
     def state_object(
-        self,
-    ) -> type[S]: ...
+            self,
+    ) -> type[S]:
+        ...
 
     @property
     @abstractmethod
     def output_object(
-        self,
-    ) -> type[O]: ...
+            self,
+    ) -> type[O]:
+        ...
 
     @abstractmethod
     def _make_input_slices(
-        self, reference: R
-    ) -> tuple[dict[str, LinearComponent], int]: ...
+            self, reference: R
+    ) -> tuple[dict[str, LinearComponent], int]:
+        ...
 
     @abstractmethod
     def _make_state_slices(
-        self, reference: R
-    ) -> tuple[dict[str, LinearComponent], int]: ...
+            self, reference: R
+    ) -> tuple[dict[str, LinearComponent], int]:
+        ...
 
     @abstractmethod
     def _make_output_slices(
-        self, reference: R
-    ) -> tuple[dict[str, LinearComponent], int]: ...
+            self, reference: R
+    ) -> tuple[dict[str, LinearComponent], int]:
+        ...
 
     @abstractmethod
-    def linearise(self) -> LinearSystem: ...
+    def linearise(self) -> LinearSystem:
+        ...
 
     @abstractmethod
     def run(
-        self,
-        u: I,
-        x0: S | None = None,
-    ) -> Res: ...
+            self,
+            u: I,
+            x0: S | None = None,
+    ) -> Res:
+        ...
 
     @property
     def reference_inputs(
-        self,
+            self,
     ) -> I:
         return self.input_object(**self._reference_inputs)
 
     @property
     def reference_states(
-        self,
+            self,
     ) -> S:
         return self.state_object(**self._reference_states)
 
     @property
     def reference_outputs(
-        self,
+            self,
     ) -> O:
         return self.output_object(**self._reference_outputs)
 
     @staticmethod
     def _make_slices(
-        slice_entries: Sequence[SliceEntry],
+            slice_entries: Sequence[SliceEntry],
     ) -> tuple[dict[str, LinearComponent], int]:
         r"""
         Helper function to create slices classes for the vectors, and count the number of elements.
@@ -203,7 +217,8 @@ class LinearModel[
         """
         # make slices
         cnt = 0
-        out_dict = {}
+        out_dict: dict[str, LinearComponent] = {}
+        size: int
         for entry in slice_entries:
             if not entry.enabled:  # if disabled
                 out_dict[entry.name] = LinearComponent(False, None, None)
@@ -212,13 +227,13 @@ class LinearModel[
                     raise ValueError("Entry.shapes is None")
 
                 if isinstance(entry.shapes, tuple):
-                    size: int = prod(entry.shapes)
+                    size = prod(entry.shapes)
                     slices = slice(cnt, cnt + size)
                     cnt += size
                 elif isinstance(entry.shapes, ArrayListShape):
-                    slices: list[slice] = []
+                    slices = []
                     for shape in entry.shapes:
-                        size: int = prod(shape)
+                        size = prod(shape)
                         slices.append(slice(cnt, cnt + size))
                         cnt += size
                 else:
@@ -230,8 +245,8 @@ class LinearModel[
 
     @staticmethod
     def _unpack_vector(
-        x: Array, slices: dict[str, LinearComponent], add_t: bool = False
-    ) -> dict[str, Array | ArrayList | None]:
+            x: Array, slices: dict[str, LinearComponent], add_t: bool = False
+    ) -> UnflattenedFields:
         r"""
         Unpack a vector into its components based on the provided slices.
         :param x: Vector to unpack, ``(n_elements, )`` or ``(n_tstep, n_elements)``
@@ -334,9 +349,9 @@ class LinearModel[
 
     @staticmethod
     def _pack_vector(
-        slices: dict[str, LinearComponent],
-        vec_length: int,
-        arrs: dict[str, Array | ArrayList | None],
+            slices: dict[str, LinearComponent],
+            vec_length: int,
+            arrs: dict[str, Array | ArrayList | None],
     ) -> Array:
         r"""
         Pack an unflattened object into a vector based on the provided slices.
@@ -400,9 +415,9 @@ class LinearModel[
 
     @staticmethod
     def _pack_vector_t(
-        slices: dict[str, LinearComponent],
-        vec_length: int,
-        arrs: dict[str, Array | ArrayList | None],
+            slices: dict[str, LinearComponent],
+            vec_length: int,
+            arrs: dict[str, Array | ArrayList | None],
     ) -> Array:
         r"""
         Pack a time history of unflattened objects into a time history of vectors.
@@ -484,10 +499,10 @@ class LinearModel[
 
     @staticmethod
     def _get_total(
-        input_: dict[str, Array | ArrayList | None],
-        reference: dict[str, Array | ArrayList | None],
-        add_t: bool = False,
-    ) -> dict[str, Array | ArrayList | None]:
+            input_: dict[str, Array | ArrayList | None],
+            reference: dict[str, Array | ArrayList | None],
+            add_t: bool = False,
+    ) -> UnflattenedFields:
         r"""
         Get the total value by adding the reference to the input perturbation.
         :param input_: Dictionary mapping of names to ArrayList perturbation entries
@@ -504,6 +519,7 @@ class LinearModel[
                 if isinstance(entry, Array):
                     if (this_input := input_[name]) is None:
                         raise ValueError("Invalid input")
+                    assert isinstance(this_input, Array), "Invalid input type"
                     if add_t:
                         out[name] = entry[None, ...] + this_input
                     else:
@@ -602,8 +618,8 @@ class LinearModel[
 
     @staticmethod
     def _get_zero(
-        slices: dict[str, LinearComponent],
-    ) -> dict[str, Array | ArrayList | None]:
+            slices: dict[str, LinearComponent],
+    ) -> UnflattenedFields:
         r"""
         Get a zero unflattened object based on the provided slices.
         :param slices: Dictionary mapping of names to linear components.
@@ -666,7 +682,7 @@ class LinearModel[
             cnt = 0
             for shape in component.shapes:
                 size = prod(shape)
-                arrs.append(vec[cnt : cnt + size].reshape(shape))
+                arrs.append(vec[cnt: cnt + size].reshape(shape))
             return arrs
         else:
             raise TypeError("Invalid shape for unflattened object")
@@ -686,14 +702,14 @@ class LinearSystem:
     )
 
     def __init__(
-        self,
-        a: Array,
-        b: Array,
-        c: Array,
-        d: Array,
-        dt: float | Array,
-        continuous_time: bool = False,
-        removed_u_np1: bool = False,
+            self,
+            a: Array,
+            b: Array,
+            c: Array,
+            d: Array,
+            dt: float | Array,
+            continuous_time: bool = False,
+            removed_u_np1: bool = False,
     ) -> None:
         r"""
         Initialise the LinearSystem with state-space linear operators.
@@ -727,7 +743,7 @@ class LinearSystem:
             self.removed_u_np1 = True
 
     def continuous_to_discrete(
-        self, method: Literal["zoh", "tustin"] = "tustin"
+            self, method: Literal["zoh", "tustin"] = "tustin"
     ) -> LinearSystem:
         r"""
         Convert the continuous-time linear system to a discrete-time linear system.
@@ -764,7 +780,7 @@ class LinearSystem:
                 exp_aug = jsp.linalg.expm(self.dt * aug)
 
                 a_d = exp_aug[: self.a.shape[0], : self.a.shape[1]]
-                b_d = exp_aug[: self.a.shape[0], self.a.shape[1] :]
+                b_d = exp_aug[: self.a.shape[0], self.a.shape[1]:]
             case "tustin":
                 # Tustin bilinear transformation
                 mat_inv = jnp.linalg.inv(jnp.eye(self.a.shape[0]) - a_c * 0.5 * self.dt)
@@ -826,9 +842,9 @@ class LinearSystem:
 
 
 def conjugate_partner_mask(
-    freq_hz: Array,
-    damping: Array,
-    tiebreaker: Array,
+        freq_hz: Array,
+        damping: Array,
+        tiebreaker: Array,
 ) -> Array:
     r"""
     Return a boolean mask identifying the second member of each complex-conjugate mode pair.

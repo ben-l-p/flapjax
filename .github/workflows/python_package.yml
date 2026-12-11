@@ -27,6 +27,9 @@ jobs:
       - name: Check version parity
         run: uv run python .github/scripts/check_version_parity.py
 
+      - name: Lint
+        run: uv run ruff check src
+
       - name: Build both wheels
         run: |
           uv build --wheel

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from flapjax.aero.data_structures import AeroCase
 from flapjax.algebra.array_utils import ArrayList, ArrayListShape, vect_to_arrs
 from flapjax.plotting.aerogrid import plot_grid_to_vtk
-from flapjax.utils.data_structures import DesignVariables
+from flapjax.utils.data_structures import DesignVariableEntries, DesignVariables
 from flapjax.utils.print_utils import warn
 from flapjax.utils.utils import make_pytree
 
@@ -70,12 +70,13 @@ class AeroFullStates:
         Obtain the shapes of all arrays within the data structure.
         :return: Dictionary of {name: shape} pairs of all arrays or ArrayLists within the data structure.
         """
-        return OrderedDict(
-            gamma_b=self.gamma_b.shape,
-            gamma_w=self.gamma_w.shape,
-            gamma_b_dot=self.gamma_b_dot.shape,
-            zeta_w=self.zeta_w.shape,
-        )
+        shapes_: dict[str, tuple[int, ...] | ArrayListShape | None] = {
+            "gamma_b": self.gamma_b.shape,
+            "gamma_w": self.gamma_w.shape,
+            "gamma_b_dot": self.gamma_b_dot.shape,
+            "zeta_w": self.zeta_w.shape,
+        }
+        return OrderedDict(shapes_)
 
     @staticmethod
     def from_vector(
@@ -159,13 +160,7 @@ class AeroDesignVariables(DesignVariables):
         self.f_shape: tuple[int, ...] = f_shape
         self.f_size: int = prod(f_shape)
 
-        self.shapes: dict[
-            str,
-            tuple[int, ...]
-            | ArrayListShape
-            | dict[str, tuple[int, ...] | ArrayListShape]
-            | None,
-        ] = self.get_shapes()
+        self.shapes = self.get_shapes()
         self.mapping, self.n_x = self.make_index_mapping()
 
     def __iadd__(self, other: AeroDesignVariables) -> Self:
@@ -264,7 +259,7 @@ class AeroDesignVariables(DesignVariables):
             f_shape=(adj.shape[1],),
         )
 
-    def to_dict(self) -> dict[str, Array | ArrayList | dict[str, Array] | None]:
+    def to_dict(self) -> DesignVariableEntries:
         r"""
         Extract the design variables as a dictionary.
         :return: Dictionary of design variable name and value pairs.

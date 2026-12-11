@@ -70,6 +70,7 @@ class TestClampedBeamDynamicAdjoint:
         grads, _ = beam.dynamic_adjoint(
             structure=solution,
             objective=objective,
+            dt=dt,
             matrix_free=matrix_free,
             p_q0_p_x=None,
             approx_grads=False,

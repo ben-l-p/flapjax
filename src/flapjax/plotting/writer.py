@@ -7,13 +7,13 @@ import numpy as np
 import vtk
 
 # noinspection PyUnresolvedReferences
-from vtk.util import numpy_support as vns
+from vtk.util import numpy_support as vns  # pyright: ignore[reportMissingImports]
 
 _VTK_ID_DTYPE = np.dtype(vns.get_numpy_array_type(vtk.VTK_ID_TYPE))
 
 
 def to_host(arr: Any) -> np.ndarray:
-    """Convert an array to a contiguous Numpy array."""
+    """Convert an array to a contiguous NumPy array."""
     return np.ascontiguousarray(np.asarray(jax.device_get(arr)))
 
 
@@ -25,7 +25,7 @@ def configure_fast_writer(writer: vtk.vtkXMLWriter) -> None:
 
 
 def make_vtk_points(coords: np.ndarray) -> vtk.vtkPoints:
-    """Build a ``vtkPoints`` object from an ``(n, 3)`` Numpy array."""
+    """Build a ``vtkPoints`` object from an ``(n, 3)`` NumPy array."""
     coords = np.ascontiguousarray(coords, dtype=np.float64)
     points = vtk.vtkPoints()
     points.SetData(vns.numpy_to_vtk(coords, deep=True))
@@ -63,7 +63,7 @@ def make_poly_line_cell_array(conn: np.ndarray) -> vtk.vtkCellArray:
 
 
 def numpy_to_vtk_scalar(arr: np.ndarray, name: str) -> vtk.vtkDataArray:
-    """Convert a Numpy vector to a named VTK data array."""
+    """Convert a NumPy vector to a named VTK data array."""
     arr = np.ascontiguousarray(arr).ravel()
     data = vns.numpy_to_vtk(arr, deep=True)
     data.SetName(name)
@@ -71,7 +71,7 @@ def numpy_to_vtk_scalar(arr: np.ndarray, name: str) -> vtk.vtkDataArray:
 
 
 def numpy_to_vtk_vector(arr: np.ndarray, name: str) -> vtk.vtkDataArray:
-    """Convert a ``(n, 3)`` Numpy array to a named 3-component VTK data array."""
+    """Convert a ``(n, 3)`` NumPy array to a named 3-component VTK data array."""
     arr = np.ascontiguousarray(arr).reshape(-1, 3)
     data = vns.numpy_to_vtk(arr, deep=True)
     data.SetName(name)

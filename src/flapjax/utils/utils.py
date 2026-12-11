@@ -114,7 +114,7 @@ def nested_list_to_tuple(a: list[Any]) -> tuple[Any, ...]:
     Convert nested lists to nested tuples.
     """
 
-    def inner_func(a_):
+    def inner_func(a_: Any) -> Any:
         try:
             return tuple(nested_list_to_tuple(i) for i in a_)
         except TypeError:

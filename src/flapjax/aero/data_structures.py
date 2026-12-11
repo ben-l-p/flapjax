@@ -4,7 +4,7 @@ import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import ClassVar
+from typing import ClassVar, overload
 
 from jax import Array, vmap
 from jax import numpy as jnp
@@ -73,41 +73,50 @@ class AeroCase:
         "exclude_edge",
     )
 
+    _f_unsteady: ArrayList | None
+    _c: ArrayList | None
+    _nc: ArrayList | None
+    _alpha: ArrayList | None
+    _cl: ArrayList | None
+    _cd: ArrayList | None
+    _cm: ArrayList | None
+    _gamma_b_dot: ArrayList | None
+
     def __init__(
-        self,
-        zeta_b: ArrayList,
-        zeta_b_dot: ArrayList,
-        zeta_w: ArrayList,
-        c: ArrayList | None,
-        n: ArrayList | None,
-        gamma_b: ArrayList,
-        gamma_b_dot: ArrayList | None,
-        gamma_w: ArrayList,
-        f_steady: ArrayList,
-        f_unsteady: ArrayList | None,
-        alpha: ArrayList | None,
-        cl: ArrayList | None,
-        cd: ArrayList | None,
-        cm: ArrayList | None,
-        cs_ang: dict[str, Array],
-        cs_vel: dict[str, Array],
-        kernels: Sequence[KernelFunction],
-        mirror_point: Array | None,
-        mirror_normal: Array | None,
-        mirror_edge_low: ArrayList | None,
-        mirror_edge_high: ArrayList | None,
-        flowfield: FlowField,
-        surf_b_names: Sequence[str],
-        surf_w_names: Sequence[str],
-        t: Array,
-        i_ts: Array | int,
-        dof_mapping: ArrayList,
-        beam_m: Sequence[bool],
-        static_horseshoe: bool,
-        free_wake: bool,
-        gamma_dot_relaxation: float | Array,
-        batch_size: int | None,
-        exclude_edge: Sequence[tuple[bool, bool]] | None = None,
+            self,
+            zeta_b: ArrayList,
+            zeta_b_dot: ArrayList,
+            zeta_w: ArrayList,
+            c: ArrayList | None,
+            n: ArrayList | None,
+            gamma_b: ArrayList,
+            gamma_b_dot: ArrayList | None,
+            gamma_w: ArrayList,
+            f_steady: ArrayList,
+            f_unsteady: ArrayList | None,
+            alpha: ArrayList | None,
+            cl: ArrayList | None,
+            cd: ArrayList | None,
+            cm: ArrayList | None,
+            cs_ang: dict[str, Array],
+            cs_vel: dict[str, Array],
+            kernels: Sequence[KernelFunction],
+            mirror_point: Array | None,
+            mirror_normal: Array | None,
+            mirror_edge_low: ArrayList | None,
+            mirror_edge_high: ArrayList | None,
+            flowfield: FlowField,
+            surf_b_names: Sequence[str],
+            surf_w_names: Sequence[str],
+            t: Array,
+            i_ts: Array | int,
+            dof_mapping: ArrayList,
+            beam_m: Sequence[bool],
+            static_horseshoe: bool,
+            free_wake: bool,
+            gamma_dot_relaxation: float | Array,
+            batch_size: int | None,
+            exclude_edge: Sequence[tuple[bool, bool]] | None = None,
     ) -> None:
         r"""
         :param zeta_b: Bound grid coordinates, batched: ``(n_surf, )(n_tstep, zeta_m, zeta_n, 3)`` /
@@ -153,17 +162,17 @@ class AeroCase:
         self.zeta_b: ArrayList = zeta_b
         self.zeta_b_dot: ArrayList = zeta_b_dot
         self.zeta_w: ArrayList = zeta_w
-        self.c: ArrayList | None = c
-        self.nc: ArrayList | None = n
+        self.c = c
+        self.nc = n
         self.gamma_b: ArrayList = gamma_b
-        self.gamma_b_dot: ArrayList | None = gamma_b_dot
+        self.gamma_b_dot = gamma_b_dot
         self.gamma_w: ArrayList = gamma_w
         self.f_steady: ArrayList = f_steady
-        self.f_unsteady: ArrayList | None = f_unsteady
-        self.alpha: ArrayList | None = alpha
-        self.cl: ArrayList | None = cl
-        self.cd: ArrayList | None = cd
-        self.cm: ArrayList | None = cm
+        self.f_unsteady = f_unsteady
+        self.alpha = alpha
+        self.cl = cl
+        self.cd = cd
+        self.cm = cm
         self.cs_ang: dict[str, Array] = cs_ang
         self.cs_vel: dict[str, Array] = cs_vel
         self.t: Array = t
@@ -217,9 +226,11 @@ class AeroCase:
 
     @property
     def c(self) -> ArrayList:
-        if self._c is None:
-            self._c = compute_c(zetas=self.zeta_b)
-        return self._c
+        c_ = self._c
+        if c_ is None:
+            c_ = compute_c(zetas=self.zeta_b)
+            self._c = c_
+        return c_
 
     @c.setter
     def c(self, value: ArrayList | None) -> None:
@@ -227,9 +238,11 @@ class AeroCase:
 
     @property
     def nc(self) -> ArrayList:
-        if self._nc is None:
-            self._nc = compute_nc(zetas=self.zeta_b)
-        return self._nc
+        nc_ = self._nc
+        if nc_ is None:
+            nc_ = compute_nc(zetas=self.zeta_b)
+            self._nc = nc_
+        return nc_
 
     @nc.setter
     def nc(self, value: ArrayList | None) -> None:
@@ -237,10 +250,12 @@ class AeroCase:
 
     @property
     def alpha(self) -> ArrayList:
-        if self._alpha is None:
+        alpha_ = self._alpha
+        if alpha_ is None:
             # return zeros if None
-            self._alpha = ArrayList.zeros_like(self.gamma_b)
-        return self._alpha
+            alpha_ = ArrayList.zeros_like(self.gamma_b)
+            self._alpha = alpha_
+        return alpha_
 
     @alpha.setter
     def alpha(self, value: ArrayList | None) -> None:
@@ -248,10 +263,12 @@ class AeroCase:
 
     @property
     def cl(self) -> ArrayList:
-        if self._cl is None:
+        cl_ = self._cl
+        if cl_ is None:
             # default to the flat-plate value
-            self._cl = 2.0 * jnp.pi * self.alpha
-        return self._cl
+            cl_ = 2.0 * jnp.pi * self.alpha
+            self._cl = cl_
+        return cl_
 
     @cl.setter
     def cl(self, value: ArrayList | None) -> None:
@@ -259,9 +276,11 @@ class AeroCase:
 
     @property
     def cd(self) -> ArrayList:
-        if self._cd is None:
-            self._cd = ArrayList.zeros_like(self.gamma_b)
-        return self._cd
+        cd_ = self._cd
+        if cd_ is None:
+            cd_ = ArrayList.zeros_like(self.gamma_b)
+            self._cd = cd_
+        return cd_
 
     @cd.setter
     def cd(self, value: ArrayList | None) -> None:
@@ -269,9 +288,11 @@ class AeroCase:
 
     @property
     def cm(self) -> ArrayList:
-        if self._cm is None:
-            self._cm = ArrayList.zeros_like(self.gamma_b)
-        return self._cm
+        cm_ = self._cm
+        if cm_ is None:
+            cm_ = ArrayList.zeros_like(self.gamma_b)
+            self._cm = cm_
+        return cm_
 
     @cm.setter
     def cm(self, value: ArrayList | None) -> None:
@@ -279,7 +300,8 @@ class AeroCase:
 
     @property
     def gamma_b_dot(self) -> ArrayList:
-        if self._gamma_b_dot is None:
+        gamma_b_dot_ = self._gamma_b_dot
+        if gamma_b_dot_ is None:
             # compute based on gamma_b
             if self.is_batched:
                 dt = self.t[1] - self.t[0]
@@ -294,10 +316,11 @@ class AeroCase:
                         out_axes=0,
                     )(idx)
 
-                self._gamma_b_dot = ArrayList([_per_surface(gb) for gb in self.gamma_b])
+                gamma_b_dot_ = ArrayList([_per_surface(gb) for gb in self.gamma_b])
             else:
-                self._gamma_b_dot = ArrayList.zeros_like(self.gamma_b)
-        return self._gamma_b_dot
+                gamma_b_dot_ = ArrayList.zeros_like(self.gamma_b)
+            self._gamma_b_dot = gamma_b_dot_
+        return gamma_b_dot_
 
     @gamma_b_dot.setter
     def gamma_b_dot(self, value: ArrayList | None) -> None:
@@ -374,7 +397,7 @@ class AeroCase:
             arr[i_surf] = arr[i_surf].at[i_ts, ...].set(val)
 
     def get_surf_snapshot(
-        self, i_ts: int | Array, i_surf: int | Array
+            self, i_ts: int | Array, i_surf: int | Array
     ) -> _AeroSurfacePlot:
         r"""Get single-surface plot data for a given ``(timestep, surface)`` pair on
         a batched AeroCase.
@@ -482,11 +505,11 @@ class AeroCase:
             self.cm[i_surf] = self.cm[i_surf].at[i_ts, ...].set(snapshot.cm[i_surf])
 
     def plot(
-        self,
-        directory: os.PathLike | str,
-        plot_bound: bool = True,
-        plot_wake: bool = True,
-        index: int | Sequence[int] | Array | slice | None = None,
+            self,
+            directory: os.PathLike | str,
+            plot_bound: bool = True,
+            plot_wake: bool = True,
+            index: int | Sequence[int] | Array | slice | None = None,
     ) -> Sequence[Path]:
         r"""Plot aerodynamic surfaces to VTU files (with per-surface PVD when
         batched).
@@ -545,11 +568,11 @@ class AeroCase:
         return pvd_paths
 
     def project_forcing_to_beam(
-        self,
-        i_ts: int,
-        rmat: Array,
-        zeta_b0: ArrayList,
-        include_unsteady: bool,
+            self,
+            i_ts: int,
+            rmat: Array,
+            zeta_b0: ArrayList,
+            include_unsteady: bool,
     ) -> Array:
         r"""Project aerodynamic forcing at ``i_ts`` onto the beam grid (global frame).
         :param i_ts: Time step index (ignored for snapshot).
@@ -587,7 +610,7 @@ class AeroCase:
         return self.t
 
     def get_v_background[T: Array | ArrayList](
-        self, x_target: T, i_ts: int | None = None
+            self, x_target: T, i_ts: int | None = None
     ) -> T:
         r"""Background velocity at specified points and time step."""
         t_val = self._t_at(i_ts)
@@ -598,7 +621,7 @@ class AeroCase:
         raise NotImplementedError
 
     def get_v_ind[T: Array | ArrayList](
-        self, x_target: T, i_ts: int | None = None
+            self, x_target: T, i_ts: int | None = None
     ) -> T:
         r"""Induced velocity at specified points and time step."""
         return compute_v_ind(
@@ -613,13 +636,25 @@ class AeroCase:
             batch_size=self.batch_size,
         )
 
-    def get_v_tot[T: Array | ArrayList](
-        self, x_target: T, i_ts: int | None = None
-    ) -> T:
+    @overload
+    def get_v_tot(self, x_target: Array, i_ts: int | None = None) -> Array:
+        ...
+
+    @overload
+    def get_v_tot(self, x_target: ArrayList, i_ts: int | None = None) -> ArrayList:
+        ...
+
+    def get_v_tot(
+            self, x_target: Array | ArrayList, i_ts: int | None = None
+    ) -> Array | ArrayList:
         r"""Total (induced + background) velocity at specified points and time step."""
-        return self.get_v_ind(x_target=x_target, i_ts=i_ts) + self.get_v_background(
-            x_target=x_target, i_ts=i_ts
-        )
+        v_ind = self.get_v_ind(x_target=x_target, i_ts=i_ts)
+        v_background = self.get_v_background(x_target=x_target, i_ts=i_ts)
+        if isinstance(v_ind, Array) and isinstance(v_background, Array):
+            return v_ind + v_background
+        if isinstance(v_ind, ArrayList) and isinstance(v_background, ArrayList):
+            return v_ind + v_background
+        raise TypeError("Mismatched induced and background velocity types")
 
     def __getitem__(self, idx: int) -> AeroCase:
         r"""Extract a snapshot at time index ``idx`` from a batched AeroCase."""
@@ -724,24 +759,24 @@ class _AeroSurfacePlot:
     """Helper class for plotting a single surface at a single timestep to VTU."""
 
     def __init__(
-        self,
-        zeta_b: Array,
-        zeta_b_dot: Array,
-        zeta_w: Array,
-        gamma_b: Array,
-        gamma_b_dot: Array,
-        gamma_w: Array,
-        f_steady: Array,
-        f_unsteady: Array,
-        alpha: Array,
-        cl: Array,
-        cd: Array,
-        cm: Array,
-        dof_mapping: Array,
-        beam_m: bool,
-        surf_b_name: str,
-        surf_w_name: str,
-        i_ts: int,
+            self,
+            zeta_b: Array,
+            zeta_b_dot: Array,
+            zeta_w: Array,
+            gamma_b: Array,
+            gamma_b_dot: Array,
+            gamma_w: Array,
+            f_steady: Array,
+            f_unsteady: Array,
+            alpha: Array,
+            cl: Array,
+            cd: Array,
+            cm: Array,
+            dof_mapping: Array,
+            beam_m: bool,
+            surf_b_name: str,
+            surf_w_name: str,
+            i_ts: int,
     ) -> None:
         self.zeta_b = zeta_b
         self.zeta_b_dot = zeta_b_dot
@@ -762,10 +797,10 @@ class _AeroSurfacePlot:
         self.i_ts = i_ts
 
     def plot(
-        self,
-        directory: str | os.PathLike,
-        plot_bound: bool = True,
-        plot_wake: bool = True,
+            self,
+            directory: str | os.PathLike,
+            plot_bound: bool = True,
+            plot_wake: bool = True,
     ) -> Sequence[Path]:
         Path(directory).mkdir(parents=True, exist_ok=True)
         paths: list[Path] = []

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from functools import singledispatchmethod
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar, Protocol
@@ -41,11 +41,9 @@ from flapjax.algebra.array_utils import (
     ArrayListShape,
     check_arr_dtype,
     check_arr_shape,
-    construct_named_block_jacobian,
     neighbour_average,
     split_to_vertex,
 )
-from flapjax.algebra.base import ADMode, jacrev_custom
 from flapjax.algebra.se3 import vect_product as se3_vect_product
 from flapjax.algebra.test_routines import check_if_all_se3_a, check_if_all_se3_g
 from flapjax.structure.utils import transform_nodal_vect
@@ -312,9 +310,9 @@ class UVLM:
                 f"Expected {self.n_surf} polar_data entries, got {len(polar_data_)}"
             )
 
-        polar_function_: list[PolarFunction | None] = (
-            list(polar_function) if polar_function is not None else [None] * self.n_surf
-        )
+        polar_function_: list[PolarFunction | None] = [None] * self.n_surf
+        if polar_function is not None:
+            polar_function_ = list(polar_function)
         if len(polar_function_) != self.n_surf:
             raise ValueError(
                 f"Expected {self.n_surf} polar_function entries, got {len(polar_function_)}"
@@ -747,7 +745,7 @@ class UVLM:
         initialised bound grid coordinates based on hg0.
         :return: Initial wake grid coordinates, ``(zeta_m_star, zeta_n, 3)``
         """
-        zeta_b: ArrayList = zeta_b if zeta_b is not None else self.zeta_b_ref
+        zeta_b = zeta_b if zeta_b is not None else self.zeta_b_ref
 
         zeta0_w = ArrayList([])
         for i_surf, this_delta_w in enumerate(self.delta_w):
@@ -1609,38 +1607,38 @@ class UVLM:
             dv_full: AeroelasticDesignVariables,
             struct_obj: BeamStructure,
     ) -> Array:
+        # noinspection GrazieStyle
         r"""
-        Bound circulation residual used for adjoint computations.
+                Bound circulation residual used for adjoint computations.
 
-        :math:`\mathbf{r}_{\Gamma_b} = \left(\boldsymbol{\mathcal{A}}_{b, n} \cdot \mathbf{n}_n\right)^{-1} \left[\left(
-        \boldsymbol{\mathcal{A}}_{w, n} \boldsymbol{\Gamma}_{w, n} +\mathbf{v}_{bc, n} - \dot{\boldsymbol{\zeta}}_c\right)
-        \cdot \mathbf{n}_n\right] + \boldsymbol{\Gamma}_{b, n}`
+                :math:`\mathbf{r}_{\Gamma_b} = \left(\boldsymbol{\mathcal{A}}_{b, n} \cdot \mathbf{n}_n\right)^{-1} \left[\left(
+                \boldsymbol{\mathcal{A}}_{w, n} \boldsymbol{\Gamma}_{w, n} +\mathbf{v}_{bc, n} - \dot{\boldsymbol{\zeta}}_c\right)
+                \cdot \mathbf{n}_n\right] + \boldsymbol{\Gamma}_{b, n}`
 
-        :param i_ts: Time step index.
-        :param t_n: Time at step n.
-        :param varphi_n: varphi vector at timestep n.
-        :param v_n: Beam velocity vector at timestep n.
-        :param gamma_b_n: Bound circulation vector at timestep n.
-        :param gamma_w_n: Wake circulation vector at timestep n.
-        :param zeta_w_n: Wake grid vector at timestep n.
-        :param dv: Aeroelastic design variables.
-        :param dv_full: Aeroelastic design variables without omissions for the variables where gradients aren't
-        requested.
-        :param struct_obj: Beam structure.
-        :return: Bound circulation residual.
-        """
+                :param i_ts: Time step index.
+                :param t_n: Time at step n.
+                :param varphi_n: varphi vector at timestep n.
+                :param v_n: Beam velocity vector at timestep n.
+                :param gamma_b_n: Bound circulation vector at timestep n.
+                :param gamma_w_n: Wake circulation vector at timestep n.
+                :param zeta_w_n: Wake grid vector at timestep n.
+                :param dv: Aeroelastic design variables.
+                :param dv_full: Aeroelastic design variables without omissions for the variables where gradients aren't requested.
+                :param struct_obj: Beam structure.
+                :return: Bound circulation residual.
+                """
 
         varphi_n = varphi_n.reshape(-1, 6)
         v_n = v_n.reshape(-1, 6)
-        gamma_b_n = ArrayList.from_vector(
+        gamma_b_n_ = ArrayList.from_vector(
             vect=gamma_b_n,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
-        gamma_w_n = ArrayList.from_vector(
+        gamma_w_n_ = ArrayList.from_vector(
             vect=gamma_w_n,
             shapes=ArrayListShape([(gd.m_star, gd.n) for gd in self.grid_disc]),
         )
-        zeta_w_n = ArrayList.from_vector(
+        zeta_w_n_ = ArrayList.from_vector(
             vect=zeta_w_n,
             shapes=ArrayListShape(
                 [(gd.m_star + 1, gd.n + 1, 3) for gd in self.grid_disc]
@@ -1686,8 +1684,8 @@ class UVLM:
         )
         c_dot_n_bar = ArrayList([_pg(cd) for cd in c_dot_n])
 
-        zeta_w_bar_n = ArrayList([_pg(z) for z in zeta_w_n])
-        gamma_w_bar_n = ArrayList([beta ** 2 * gw for gw in gamma_w_n])
+        zeta_w_bar_n = ArrayList([_pg(z) for z in zeta_w_n_])
+        gamma_w_bar_n = ArrayList([beta ** 2 * gw for gw in gamma_w_n_])
 
         aic_solve = compute_aic_solve(
             cs=c_n_bar,
@@ -1728,7 +1726,7 @@ class UVLM:
             [g / beta ** 2 for g in self._vec_to_gamma_b_list(gamma_b_bar_vec_n)]
         )
 
-        return (gamma_b_nm1_update - gamma_b_n).ravel()
+        return (gamma_b_nm1_update - gamma_b_n_).ravel()
 
     def wake_prop_res_func(
             self,
@@ -1766,28 +1764,28 @@ class UVLM:
         varphi_nm1 = varphi_nm1.reshape(-1, 6)
         varphi_n = varphi_n.reshape(-1, 6)
 
-        gamma_b_nm1 = ArrayList.from_vector(
+        gamma_b_nm1_ = ArrayList.from_vector(
             vect=gamma_b_nm1,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_w_nm1 = ArrayList.from_vector(
+        gamma_w_nm1_ = ArrayList.from_vector(
             vect=gamma_w_nm1,
             shapes=ArrayListShape([(gd.m_star, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_w_n = ArrayList.from_vector(
+        gamma_w_n_ = ArrayList.from_vector(
             vect=gamma_w_n,
             shapes=ArrayListShape([(gd.m_star, gd.n) for gd in self.grid_disc]),
         )
-        zeta_w_nm1 = ArrayList.from_vector(
+        zeta_w_nm1_ = ArrayList.from_vector(
             vect=zeta_w_nm1,
             shapes=ArrayListShape(
                 [(gd.m_star + 1, gd.n + 1, 3) for gd in self.grid_disc]
             ),
         )
 
-        zeta_w_n = ArrayList.from_vector(
+        zeta_w_n_ = ArrayList.from_vector(
             vect=zeta_w_n,
             shapes=ArrayListShape(
                 [(gd.m_star + 1, gd.n + 1, 3) for gd in self.grid_disc]
@@ -1811,8 +1809,8 @@ class UVLM:
             if self.free_wake:
                 v += compute_v_ind(
                     cs=x_,
-                    zetas=ArrayList([*zeta_b_nm1, *zeta_w_nm1]),
-                    gammas=ArrayList([*gamma_b_nm1, *gamma_w_nm1]),
+                    zetas=ArrayList([*zeta_b_nm1, *zeta_w_nm1_]),
+                    gammas=ArrayList([*gamma_b_nm1_, *gamma_w_nm1_]),
                     kernels=[*inner_case.kernels_b, *inner_case.kernels_w],
                     # only wake edge filament is excluded
                     exclude_edges=[
@@ -1826,10 +1824,10 @@ class UVLM:
             return v
 
         zeta_w_nm1_update, gamma_w_nm1_update = propagate_wake(
-            gamma_b_nm1=gamma_b_nm1,
-            gamma_w_nm1=gamma_w_nm1,
+            gamma_b_nm1=gamma_b_nm1_,
+            gamma_w_nm1=gamma_w_nm1_,
             zeta_b_n=zeta_b_n,
-            zeta_w_nm1=zeta_w_nm1,
+            zeta_w_nm1=zeta_w_nm1_,
             delta_w=inner_case.delta_w,
             v_func=v_wake_prop,
             dt=inner_case.dt,
@@ -1837,8 +1835,8 @@ class UVLM:
             linearise_variable_wake=False,
         )
 
-        return (zeta_w_nm1_update - zeta_w_n).ravel(), (
-                gamma_w_nm1_update - gamma_w_n
+        return (zeta_w_nm1_update - zeta_w_n_).ravel(), (
+                gamma_w_nm1_update - gamma_w_n_
         ).ravel()
 
     def gamma_b_dot_res_func(
@@ -1865,30 +1863,30 @@ class UVLM:
         """
         del dv  # intentionally unused
 
-        gamma_b_nm1 = ArrayList.from_vector(
+        gamma_b_nm1_ = ArrayList.from_vector(
             vect=gamma_b_nm1,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_b_n = ArrayList.from_vector(
+        gamma_b_n_ = ArrayList.from_vector(
             vect=gamma_b_n,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_b_dot_nm1 = ArrayList.from_vector(
+        gamma_b_dot_nm1_ = ArrayList.from_vector(
             vect=gamma_b_dot_nm1,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_b_dot_n = ArrayList.from_vector(
+        gamma_b_dot_n_ = ArrayList.from_vector(
             vect=gamma_b_dot_n,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
         return (
-                self.gamma_dot_relaxation / self.dt * (gamma_b_n - gamma_b_nm1)
-                + (1.0 - self.gamma_dot_relaxation) * gamma_b_dot_nm1
-                - gamma_b_dot_n
+                self.gamma_dot_relaxation / self.dt * (gamma_b_n_ - gamma_b_nm1_)
+                + (1.0 - self.gamma_dot_relaxation) * gamma_b_dot_nm1_
+                - gamma_b_dot_n_
         ).ravel()
 
     def f_aero_res_func(
@@ -1935,22 +1933,22 @@ class UVLM:
         varphi_n = varphi_n.reshape(-1, 6)
         v_n = v_n.reshape(-1, 6)
 
-        gamma_b_n = ArrayList.from_vector(
+        gamma_b_n_ = ArrayList.from_vector(
             vect=gamma_b_n,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_w_n = ArrayList.from_vector(
+        gamma_w_n_ = ArrayList.from_vector(
             vect=gamma_w_n,
             shapes=ArrayListShape([(gd.m_star, gd.n) for gd in self.grid_disc]),
         )
 
-        gamma_b_dot_n = ArrayList.from_vector(
+        gamma_b_dot_n_ = ArrayList.from_vector(
             vect=gamma_b_dot_n,
             shapes=ArrayListShape([(gd.m, gd.n) for gd in self.grid_disc]),
         )
 
-        zeta_w_n = ArrayList.from_vector(
+        zeta_w_n_ = ArrayList.from_vector(
             vect=zeta_w_n,
             shapes=ArrayListShape(
                 [(gd.m_star + 1, gd.n + 1, 3) for gd in self.grid_disc]
@@ -1971,7 +1969,7 @@ class UVLM:
         zeta_b_n = inner_case.hg_to_zeta_b(hg_n=hg_n, cs_ang_n=cs_ang_n)
         if block_grid_gradients:
             zeta_b_n = jax.lax.stop_gradient(zeta_b_n)
-            zeta_w_n = jax.lax.stop_gradient(zeta_w_n)
+            zeta_w_n_ = jax.lax.stop_gradient(zeta_w_n_)
 
         zeta_b_dot_n = inner_case.hg_dot_to_zeta_b_dot(
             hg_n=hg_n, hg_dot_n=hg_dot_n, cs_ang_n=cs_ang_n, cs_vel_n=cs_vel_n
@@ -1981,8 +1979,8 @@ class UVLM:
         def v_total_func(x_: Array) -> Array:
             return inner_case.flowfield.vmap_call(x=x_, t=t_n) + compute_v_ind(
                 cs=x_,
-                zetas=ArrayList([*zeta_b_n, *zeta_w_n]),
-                gammas=ArrayList([*gamma_b_n, *gamma_w_n]),
+                zetas=ArrayList([*zeta_b_n, *zeta_w_n_]),
+                gammas=ArrayList([*gamma_b_n_, *gamma_w_n_]),
                 kernels=[*inner_case.kernels_b, *inner_case.kernels_w],
                 # only wake edge filament is excluded
                 exclude_edges=[
@@ -1997,8 +1995,8 @@ class UVLM:
         f_steady = compute_steady_forcing(
             zeta_b=zeta_b_n,
             zeta_dot_b=zeta_b_dot_n,
-            gamma_b=gamma_b_n,
-            gamma_w=gamma_w_n,
+            gamma_b=gamma_b_n_,
+            gamma_w=gamma_w_n_,
             rho=inner_case.flowfield.rho,
             v_func=v_total_func,
             v_inputs=None,
@@ -2013,7 +2011,7 @@ class UVLM:
                 [
                     split_to_vertex(
                         inner_case.flowfield.rho
-                        * gamma_b_dot_n[i_surf][..., None]
+                        * gamma_b_dot_n_[i_surf][..., None]
                         * nc_n[i_surf],
                         (0, 1),
                     )
@@ -2057,40 +2055,41 @@ class UVLM:
             struct_obj: BeamStructure,
             approx_grads: bool,
     ) -> Array:
+        # noinspection GrazieStyle
         r"""
-        Compute the residual vector to the UVLM equations. These are given as:
+                Compute the residual vector to the UVLM equations. These are given as:
 
-        :math:`\left(\boldsymbol{\mathcal{A}}_{b, n} \cdot \mathbf{n}_n\right)^{-1} \left[\left(
-        \boldsymbol{\mathcal{A}}_{w, n} \boldsymbol{\Gamma}_{w, n} +\mathbf{v}_{bc, n} - \dot{\mathbf{c}}\right)
-        \cdot \mathbf{n}_n\right] + \boldsymbol{\Gamma}_{b, n}`
+                :math:`\left(\boldsymbol{\mathcal{A}}_{b, n} \cdot \mathbf{n}_n\right)^{-1} \left[\left(
+                \boldsymbol{\mathcal{A}}_{w, n} \boldsymbol{\Gamma}_{w, n} +\mathbf{v}_{bc, n} - \dot{\mathbf{c}}\right)
+                \cdot \mathbf{n}_n\right] + \boldsymbol{\Gamma}_{b, n}`
 
-        :math:`\boldsymbol{\mathcal{W}}_{\Gamma}(\mathbf{\Gamma}_{b, {n-1}}, \mathbf{\Gamma}_{w, {n-1}})
-        - \mathbf{\Gamma}_{w, n}`
+                :math:`\boldsymbol{\mathcal{W}}_{\Gamma}(\mathbf{\Gamma}_{b, {n-1}}, \mathbf{\Gamma}_{w, {n-1}})
+                - \mathbf{\Gamma}_{w, n}`
 
-        :math:`\frac{g}{h} \left[\mathbf{\Gamma}_{b, n} - \mathbf{\Gamma}_{b, n-1}\right] + (1-g)
-        \dot{\mathbf{\Gamma}}_{b, n-1} - \dot{\mathbf{\Gamma}}_{b, n}`
+                :math:`\frac{g}{h} \left[\mathbf{\Gamma}_{b, n} - \mathbf{\Gamma}_{b, n-1}\right] + (1-g)
+                \dot{\mathbf{\Gamma}}_{b, n-1} - \dot{\mathbf{\Gamma}}_{b, n}`
 
-        :math:`\boldsymbol{\mathcal{W}}_{\zeta}(\boldsymbol{\zeta}_{b, n}, \boldsymbol{\zeta}_{w, n-1})
-        - \boldsymbol{\zeta}_{w, n}`
+                :math:`\boldsymbol{\mathcal{W}}_{\zeta}(\boldsymbol{\zeta}_{b, n}, \boldsymbol{\zeta}_{w, n-1})
+                - \boldsymbol{\zeta}_{w, n}`
 
-        :math:`\boldsymbol{\mathcal{F}}_{\text{aero}, n}(\mathbf{\Gamma}_{b, n}, \mathbf{\Gamma}_{w, n},
-        \dot{\mathbf{\Gamma}}_{b, n}, \boldsymbol{\zeta}_{b, n}, \dot{\boldsymbol{\zeta}}_{b, n},
-        \boldsymbol{\zeta}_{w, n}) - \mathbf{f}_{\text{aero}, n}`
+                :math:`\boldsymbol{\mathcal{F}}_{\text{aero}, n}(\mathbf{\Gamma}_{b, n}, \mathbf{\Gamma}_{w, n},
+                \dot{\mathbf{\Gamma}}_{b, n}, \boldsymbol{\zeta}_{b, n}, \dot{\boldsymbol{\zeta}}_{b, n},
+                \boldsymbol{\zeta}_{w, n}) - \mathbf{f}_{\text{aero}, n}`
 
-        :param i_ts: Time step index.
-        :param varphi_nm1: Beam minimal coordinates at timestep n-1, ``(n_nodes, 6)``.
-        :param varphi_n: Beam maximal coordinates at timestep n, ``(n_nodes, 6)``.
-        :param v_n: Beam velocity at timestep n, ``(n_nodes, 6)``.
-        :param t_n: Time at step n.
-        :param q_n: Aero minimal states at timestep n.
-        :param q_nm1: Aero minimal states at timestep n-1.
-        :param dv: Aeroelastic design variables.
-        :param dv_full: Aeroelastic design variables without omissions.
-        :param f_aero_beam_n: Aerodynamic forcing for the beam at timestep n, in the local frame.
-        :param struct_obj: Beam structure.
-        :param approx_grads: If true, eliminate grid gradients from the aerodynamic force residual.
-        :return: Residual vector.
-        """
+                :param i_ts: Time step index.
+                :param varphi_nm1: Beam minimal coordinates at timestep n-1, ``(n_nodes, 6)``.
+                :param varphi_n: Beam maximal coordinates at timestep n, ``(n_nodes, 6)``.
+                :param v_n: Beam velocity at timestep n, ``(n_nodes, 6)``.
+                :param t_n: Time at step n.
+                :param q_n: Aero minimal states at timestep n.
+                :param q_nm1: Aero minimal states at timestep n-1.
+                :param dv: Aeroelastic design variables.
+                :param dv_full: Aeroelastic design variables without omissions.
+                :param f_aero_beam_n: Aerodynamic forcing for the beam at timestep n, in the local frame.
+                :param struct_obj: Beam structure.
+                :param approx_grads: If true, eliminate grid gradients from the aerodynamic force residual.
+                :return: Residual vector.
+                """
 
         zeta_w_res, gamma_w_res = self.wake_prop_res_func(
             i_ts=i_ts,
@@ -2147,338 +2146,4 @@ class UVLM:
                     solve_dofs=tuple(range(struct_obj.n_dof)),
                 ),
             )
-        )
-
-    # Jacobian-options for jacrev_custom for the aerodynamic residuals (bound circulation, wake
-    # propagation, bound circulation rate, and aerodynamic forcing)
-    JAC_OPTIONS: ClassVar[dict[str, dict[str, None]]] = {
-        "gamma_b": dict.fromkeys(
-            ("varphi_n", "v_n", "gamma_b_n", "gamma_w_n", "zeta_w_n", "dv")
-        ),
-        "gamma_w": dict.fromkeys(
-            (
-                "varphi_nm1",
-                "varphi_n",
-                "gamma_b_nm1",
-                "gamma_w_nm1",
-                "gamma_w_n",
-                "zeta_w_nm1",
-                "zeta_w_n",
-                "dv",
-            )
-        ),
-        "zeta_w": dict.fromkeys(
-            (
-                "varphi_nm1",
-                "varphi_n",
-                "gamma_b_nm1",
-                "gamma_w_nm1",
-                "gamma_w_n",
-                "zeta_w_nm1",
-                "zeta_w_n",
-                "dv",
-            )
-        ),
-        "gamma_b_dot": dict.fromkeys(
-            ("gamma_b_nm1", "gamma_b_n", "gamma_b_dot_nm1", "gamma_b_dot_n", "dv")
-        ),
-        "f_aero": dict.fromkeys(
-            (
-                "varphi_n",
-                "v_n",
-                "gamma_b_n",
-                "gamma_w_n",
-                "gamma_b_dot_n",
-                "zeta_w_n",
-                "dv",
-                "f_aero_beam_n",
-            )
-        ),
-    }
-
-    def timestep_residual_jacobians(
-            self,
-            i_ts: int | Array,
-            varphi_nm1: Array,
-            varphi_n: Array,
-            v_n: Array,
-            t_n: Array,
-            q_n: AeroFullStates,
-            q_nm1: AeroFullStates,
-            dv: AeroelasticDesignVariables,
-            dv_full: AeroelasticDesignVariables,
-            f_aero_beam_n: Array,
-            struct_obj: BeamStructure,
-            approx_grads: bool,
-            solve_dofs: tuple[int, ...],
-            jac_options: dict[str, dict[str, Any]],
-            compute_wake_gradients: bool = True,
-            mode: ADMode = "reverse",
-            map_batch_size: int | None = None,
-    ) -> tuple[
-        Array,
-        Array,
-        AeroelasticDesignVariables,
-        Array,
-        Array,
-    ]:
-        r"""
-        Compute the Jacobians of the aerodynamic problem.
-        :param i_ts: Time step index.
-        :param varphi_nm1: Minimal structural coordinates at timestep n-1, ``(n_nodes, 6)``.
-        :param varphi_n: Minimal structural coordinates at timestep n, ``(n_nodes, 6)``.
-        :param v_n: Structural velocity at timestep n, ``(n_nodes, 6)``.
-        :param t_n: Time at timestep n.
-        :param q_n: Aerodynamic minimal states at timestep n.
-        :param q_nm1: Aerodynamic minimal states at timestep n-1.
-        :param dv: Aeroelastic design variables.
-        :param dv_full: Aeroelastic design variables without omissions.
-        :param f_aero_beam_n: Aerodynamic forcing in local frame of reference at timestep n, ``(n_nodes, 6)``.
-        :param struct_obj: Structural object.
-        :param approx_grads: If true, eliminate grid gradients from force computation.
-        :param solve_dofs: Degrees of freedom to solve for. This removes non-active forcing entries.
-        :param jac_options: Dictionary of optional functions which can be used to substitute Jacobian evaluations from
-        AD.
-        :param compute_wake_gradients: If False, skip Jacobians involving the wake for ``zeta_w`` and ``gamma_w``.
-        :param mode: AD mode for obtaining gradients, either ``forward`` or ``reverse``.
-        :param map_batch_size: Batch size for vectorising Jacobian construction.
-        :return: Gradients of aerodynamic residual with respect to previous states, current states, and design
-        variables. Additionally, includes Jacobians of the aerodynamic residual with respect to the structural
-        displacement and velocity.
-        """
-
-        varphi_nm1 = varphi_nm1.ravel()
-        varphi_n = varphi_n.ravel()
-        v_n = v_n.ravel()
-        gamma_b_nm1 = q_nm1.gamma_b.ravel()
-        gamma_b_n = q_n.gamma_b.ravel()
-        gamma_w_nm1 = q_nm1.gamma_w.ravel()
-        gamma_w_n = q_n.gamma_w.ravel()
-        gamma_b_dot_nm1 = q_nm1.gamma_b_dot.ravel()
-        gamma_b_dot_n = q_n.gamma_b_dot.ravel()
-        zeta_w_nm1 = q_nm1.zeta_w.ravel()
-        zeta_w_n = q_n.zeta_w.ravel()
-
-        if not compute_wake_gradients:
-            # optionally omit wake computations
-            jac_options: dict[str, dict[str, Callable[..., Array] | None]] = {
-                k: dict(v) for k, v in jac_options.items()
-            }
-
-            # remove entries that involve the wake
-            for res_name, wake_keys in (
-                    ("gamma_b", ("zeta_w_n", "gamma_w_n")),
-                    ("gamma_w", ("zeta_w_n", "zeta_w_nm1")),
-                    ("f_aero", ("zeta_w_n", "gamma_w_n")),
-            ):
-                for key in wake_keys:
-                    jac_options[res_name].pop(key, None)
-
-        # stop AD tape where required
-        gamma_b_gamma_w_n_input = (
-            jax.lax.stop_gradient(gamma_w_n)
-            if not compute_wake_gradients
-            else gamma_w_n
-        )
-        gamma_b_zeta_w_n_input = (
-            jax.lax.stop_gradient(zeta_w_n) if not compute_wake_gradients else zeta_w_n
-        )
-
-        d_gamma_b = jacrev_custom(
-            func=self.gamma_b_res_func,
-            jac_options=jac_options["gamma_b"],
-            mode=mode,
-            map_batch_size=map_batch_size,
-        )(
-            i_ts=i_ts,
-            t_n=t_n,
-            varphi_n=varphi_n,
-            v_n=v_n,
-            gamma_b_n=gamma_b_n,
-            gamma_w_n=gamma_b_gamma_w_n_input,
-            zeta_w_n=gamma_b_zeta_w_n_input,
-            dv=dv,
-            dv_full=dv_full,
-            struct_obj=struct_obj,
-        )
-
-        if compute_wake_gradients:
-            d_gamma_w = jacrev_custom(
-                func=lambda **kwargs: self.wake_prop_res_func(**kwargs)[1],
-                jac_options=jac_options["gamma_w"],
-                mode=mode,
-                map_batch_size=map_batch_size,
-            )(
-                i_ts=i_ts,
-                t_n=t_n,
-                varphi_nm1=varphi_nm1,
-                varphi_n=varphi_n,
-                gamma_b_nm1=gamma_b_nm1,
-                gamma_w_nm1=gamma_w_nm1,
-                gamma_w_n=gamma_w_n,
-                zeta_w_nm1=zeta_w_nm1,
-                zeta_w_n=zeta_w_n,
-                dv=dv,
-                dv_full=dv_full,
-                struct_obj=struct_obj,
-            )
-
-            d_zeta_w = jacrev_custom(
-                func=lambda **kwargs: self.wake_prop_res_func(**kwargs)[0],
-                jac_options=jac_options["zeta_w"],
-                mode=mode,
-                map_batch_size=map_batch_size,
-            )(
-                i_ts=i_ts,
-                t_n=t_n,
-                varphi_nm1=varphi_nm1,
-                varphi_n=varphi_n,
-                gamma_b_nm1=gamma_b_nm1,
-                gamma_w_nm1=gamma_w_nm1,
-                gamma_w_n=gamma_w_n,
-                zeta_w_nm1=zeta_w_nm1,
-                zeta_w_n=zeta_w_n,
-                dv=dv,
-                dv_full=dv_full,
-                struct_obj=struct_obj,
-            )
-        else:
-            # skip computations
-            d_gamma_w = {}
-            d_zeta_w = {}
-
-        d_gamma_b_dot = jacrev_custom(
-            func=self.gamma_b_dot_res_func,
-            jac_options=jac_options["gamma_b_dot"],
-            mode=mode,
-            map_batch_size=map_batch_size,
-        )(
-            gamma_b_nm1=gamma_b_nm1,
-            gamma_b_n=gamma_b_n,
-            gamma_b_dot_nm1=gamma_b_dot_nm1,
-            gamma_b_dot_n=gamma_b_dot_n,
-            dv=dv,
-        )
-
-        f_aero_gamma_w_n_input = (
-            jax.lax.stop_gradient(gamma_w_n)
-            if not compute_wake_gradients
-            else gamma_w_n
-        )
-        f_aero_zeta_w_n_input = (
-            jax.lax.stop_gradient(zeta_w_n) if not compute_wake_gradients else zeta_w_n
-        )
-
-        d_f_aero = jacrev_custom(
-            func=self.f_aero_res_func,
-            jac_options=jac_options["f_aero"],
-            mode=mode,
-            map_batch_size=map_batch_size,
-        )(
-            i_ts=i_ts,
-            t_n=t_n,
-            varphi_n=varphi_n,
-            v_n=v_n,
-            gamma_b_n=gamma_b_n,
-            gamma_w_n=f_aero_gamma_w_n_input,
-            gamma_b_dot_n=gamma_b_dot_n,
-            zeta_w_n=f_aero_zeta_w_n_input,
-            dv=dv,
-            dv_full=dv_full,
-            struct_obj=struct_obj,
-            f_aero_beam_n=f_aero_beam_n.ravel(),
-            block_grid_gradients=approx_grads,
-            solve_dofs=solve_dofs,
-        )
-        # slice f_aero Jacobian to get forcing only on active degrees of freedom
-        d_f_aero["f_aero_beam_n"] = d_f_aero["f_aero_beam_n"][:, jnp.array(solve_dofs)]
-
-        # Jacobians block widths and heights, assembled in degree of freedom order
-        n_solve_dof = len(solve_dofs)
-        aero_entries_list: list[dict[str, Any]] = [d_gamma_b]
-        aero_heights_list: list[int] = [gamma_b_n.size]
-        aero_n_keys_list: list[str] = ["gamma_b_n"]
-        aero_nm1_keys_list: list[str] = ["gamma_b_nm1"]
-        if compute_wake_gradients:
-            aero_entries_list.append(d_gamma_w)
-            aero_heights_list.append(gamma_w_n.size)
-            aero_n_keys_list.append("gamma_w_n")
-            aero_nm1_keys_list.append("gamma_w_nm1")
-        aero_entries_list.append(d_gamma_b_dot)
-        aero_heights_list.append(gamma_b_n.size)
-        aero_n_keys_list.append("gamma_b_dot_n")
-        aero_nm1_keys_list.append("gamma_b_dot_nm1")
-
-        if compute_wake_gradients:
-            aero_entries_list.append(d_zeta_w)
-            aero_heights_list.append(zeta_w_n.size)
-            aero_n_keys_list.append("zeta_w_n")
-            aero_nm1_keys_list.append("zeta_w_nm1")
-        aero_entries_list.append(d_f_aero)
-        aero_heights_list.append(n_solve_dof)
-        aero_n_keys_list.append("f_aero_beam_n")
-        aero_nm1_keys_list.append("f_aero_beam_nm1")
-
-        aero_entries = tuple(aero_entries_list)
-        aero_heights: tuple[int, ...] = tuple(aero_heights_list)
-        aero_n_keys = tuple(aero_n_keys_list)
-        aero_nm1_keys = tuple(aero_nm1_keys_list)
-        aero_widths = aero_heights
-
-        struct_sizes = (
-            struct_obj.n_dof,
-            struct_obj.n_dof,
-            struct_obj.n_dof,
-            struct_obj.n_dof,
-        )
-
-        d_aero_res_d_q_nm1 = construct_named_block_jacobian(
-            entries=aero_entries,
-            keys=aero_nm1_keys,
-            widths=aero_widths,
-            heights=aero_heights,
-        )
-
-        d_aero_res_d_q_n = construct_named_block_jacobian(
-            entries=aero_entries,
-            keys=aero_n_keys,
-            widths=aero_widths,
-            heights=aero_heights,
-        )
-
-        # residual of aero problem w.r.t. structural states
-        d_struct_res_d_q_nm1 = construct_named_block_jacobian(
-            entries=aero_entries,
-            keys=("varphi_nm1", "v_nm1", "v_dot_nm1", "a_nm1"),
-            widths=struct_sizes,
-            heights=aero_heights,
-        )
-
-        d_struct_res_d_q_n = construct_named_block_jacobian(
-            entries=aero_entries,
-            keys=("varphi_n", "v_n", "v_dot_n", "a_n"),
-            widths=struct_sizes,
-            heights=aero_heights,
-        )
-
-        # handle design gradients: include a row per included residual, mirroring
-        # the aero block layout above.
-        dv_rows: list[Any] = [d_gamma_b["dv"]]
-        if compute_wake_gradients:
-            dv_rows.append(d_gamma_w["dv"])
-        dv_rows.append(d_gamma_b_dot["dv"])
-        if compute_wake_gradients:
-            dv_rows.append(d_zeta_w["dv"])
-        dv_rows.append(d_f_aero["dv"])
-
-        from flapjax.coupled.data_structures import AeroelasticDesignVariables
-
-        d_res_d_dv = AeroelasticDesignVariables.concatenate(*dv_rows)
-
-        return (
-            d_aero_res_d_q_nm1,
-            d_aero_res_d_q_n,
-            d_res_d_dv,
-            d_struct_res_d_q_nm1,
-            d_struct_res_d_q_n,
         )

@@ -48,9 +48,9 @@ class TestMultibodyHingeDynamicAdjoint:
             return float(sol.v[n_check, -1, 1])
 
         def objective(
-            ss: StructureFullStates,
-            _: StructureDesignVariables,
-            i_ts: int | Array | None,
+                ss: StructureFullStates,
+                _: StructureDesignVariables,
+                i_ts: int | Array | None,
         ) -> Array:
             assert ss.v is not None
             return jax.lax.select(
@@ -64,6 +64,7 @@ class TestMultibodyHingeDynamicAdjoint:
         grads, _ = beam.dynamic_adjoint(
             structure=solution,
             objective=objective,
+            dt=dt,
             matrix_free=matrix_free,
             p_q0_p_x=None,
             approx_grads=False,

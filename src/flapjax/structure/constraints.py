@@ -11,6 +11,7 @@ from flapjax.algebra.se3 import exp_se3, hg_inv, hg_to_d, t_se3
 from flapjax.utils.utils import make_pytree
 
 
+# noinspection PyMethodMayBeStatic
 class SoftConstraint(ABC):
     r"""
     Base class for a single-node structural soft constraint (applied without Lagrange multipliers).
@@ -52,12 +53,14 @@ class SoftConstraint(ABC):
         :param hg0: Full nodal initial-frame array, ``(n_nodes, 4, 4)``.
         """
 
+    # noinspection unused-parameter
     def postprocess(self, hg: Array) -> dict[str, Array]:
         r"""
         Extract derived quantities from the converged solution that are given in the returned structure object.
         :param hg: Nodal SE(3) frames, ``(n_nodes, 4, 4)`` or ``(n_tstep, n_nodes, 4, 4)``.
         :return: Dict of named result arrays.
         """
+        return {}
 
 
 @make_pytree
@@ -69,11 +72,11 @@ class SpringDamper(SoftConstraint):
     _static: ClassVar[tuple[str, ...]] = ("node_index", "_hg_ref_from_hg0")
 
     def __init__(
-        self,
-        node_index: int,
-        k: Array,
-        hg_ref: Array | None = None,
-        c: Array | None = None,
+            self,
+            node_index: int,
+            k: Array,
+            hg_ref: Array | None = None,
+            c: Array | None = None,
     ) -> None:
         r"""
         :param node_index: Index of the node to attach to.
@@ -117,11 +120,11 @@ class PrescribedMotion(SoftConstraint):
     _static: ClassVar[tuple[str, ...]] = ("node_index",)
 
     def __init__(
-        self,
-        node_index: int,
-        k: Array,
-        hg_ref_t: Array,
-        c: Array | None = None,
+            self,
+            node_index: int,
+            k: Array,
+            hg_ref_t: Array,
+            c: Array | None = None,
     ) -> None:
         r"""
         :param node_index: Index of the node to drive.
@@ -147,6 +150,7 @@ class PrescribedMotion(SoftConstraint):
         return self.c
 
 
+# noinspection PyMethodMayBeStatic
 class HardConstraint(ABC):
     r"""
     Base class for a constraint applied through Lagrange multipliers.
@@ -201,11 +205,11 @@ class HardConstraint(ABC):
         r"""Number of scalar constraints."""
 
     def jacobian_local(
-        self,
-        hg_base_i: Array,
-        hg_base_j: Array,
-        phi_i: Array | None = None,
-        phi_j: Array | None = None,
+            self,
+            hg_base_i: Array,
+            hg_base_j: Array,
+            phi_i: Array | None = None,
+            phi_j: Array | None = None,
     ) -> tuple[Array, Array]:
         r"""
         Compute constraint Jacobian blocks via forward-mode AD.
@@ -235,11 +239,11 @@ class HardConstraint(ABC):
         return jac_i, jac_j
 
     def a_vel_local(
-        self,
-        hg_i: Array,
-        hg_j: Array,
-        v_i: Array,
-        v_j: Array,
+            self,
+            hg_i: Array,
+            hg_j: Array,
+            v_i: Array,
+            v_j: Array,
     ) -> tuple[Array, Array]:
         r"""
         Velocity Jacobian blocks :math:`\partial g_{vel}/\partial v_i` and
@@ -260,13 +264,13 @@ class HardConstraint(ABC):
         return jax.jacfwd(vel_violation_vi)(v_i), jax.jacfwd(vel_violation_vj)(v_j)
 
     def a_phi_local(
-        self,
-        hg_base_i: Array,
-        hg_base_j: Array,
-        v_i: Array,
-        v_j: Array,
-        phi_i: Array | None = None,
-        phi_j: Array | None = None,
+            self,
+            hg_base_i: Array,
+            hg_base_j: Array,
+            v_i: Array,
+            v_j: Array,
+            phi_i: Array | None = None,
+            phi_j: Array | None = None,
     ) -> tuple[Array, Array]:
         r"""
         Configuration Jacobian blocks of :meth:`vel_violation` with respect to SE(3)
@@ -308,11 +312,11 @@ class HardConstraint(ABC):
         return False
 
     def f_res(
-        self,
-        hg_i: Array,
-        hg_j: Array,
-        v_i: Array,
-        v_j: Array,
+            self,
+            hg_i: Array,
+            hg_j: Array,
+            v_i: Array,
+            v_j: Array,
     ) -> tuple[Array, Array]:
         r"""
         Internal force contributions at nodes i and j.
@@ -400,15 +404,15 @@ class MultibodyHinge(HardConstraint):
     )
 
     def __init__(
-        self,
-        node_i: int,
-        node_j: int | None = None,
-        *,
-        axis: Array,
-        hg_rel_ref: Array | None = None,
-        spring_stiffness: float = 0.0,
-        damping: float = 0.0,
-        prescribed_angle: Array | float | None = None,
+            self,
+            node_i: int,
+            node_j: int | None = None,
+            *,
+            axis: Array,
+            hg_rel_ref: Array | None = None,
+            spring_stiffness: float = 0.0,
+            damping: float = 0.0,
+            prescribed_angle: Array | float | None = None,
     ) -> None:
         r"""
         :param node_i: Index of first node.
@@ -471,11 +475,11 @@ class MultibodyHinge(HardConstraint):
         return self.spring_stiffness != 0.0 or self.damping != 0.0
 
     def f_res(
-        self,
-        hg_i: Array,
-        hg_j: Array,
-        v_i: Array,
-        v_j: Array,
+            self,
+            hg_i: Array,
+            hg_j: Array,
+            v_i: Array,
+            v_j: Array,
     ) -> tuple[Array, Array]:
         r"""
         Spring-damper force contributions at nodes i and j.
@@ -506,7 +510,7 @@ class MultibodyHinge(HardConstraint):
 
         def _potential(d_ij: Array) -> Array:
             theta = self.hinge_angle(hg_i @ exp_se3(d_ij[:6]), hg_j @ exp_se3(d_ij[6:]))
-            return 0.5 * self.spring_stiffness * theta**2
+            return 0.5 * self.spring_stiffness * theta ** 2
 
         return jax.jacfwd(jax.grad(_potential))(jnp.zeros(12))
 
@@ -539,15 +543,18 @@ class GroundedHinge(HardConstraint):
     """
 
     _static: ClassVar[tuple[str, ...]] = ("node_i", "_hg_ref_from_hg0")
-    n_constraints: ClassVar[int] = 5
     is_grounded: ClassVar[bool] = True
 
+    @property
+    def n_constraints(self) -> int:
+        return 5
+
     def __init__(
-        self,
-        node_i: int,
-        *,
-        axis: Array,
-        hg_ref: Array | None = None,
+            self,
+            node_i: int,
+            *,
+            axis: Array,
+            hg_ref: Array | None = None,
     ) -> None:
         r"""
         :param node_i: Index of the constrained node.
@@ -556,7 +563,7 @@ class GroundedHinge(HardConstraint):
             or ``None`` to default to the node's initial pose.
         """
         self.node_i: int = int(node_i)
-        self.node_j: None = None
+        self.node_j = None
 
         self.projection, self.axis = _hinge_projection(axis)
 
@@ -594,11 +601,11 @@ class GroundedHinge(HardConstraint):
             return {"angle": jax.vmap(_angle)(hg)}
 
     def jacobian_local(
-        self,
-        hg_base_i: Array,
-        hg_base_j: Array,
-        phi_i: Array | None = None,
-        phi_j: Array | None = None,
+            self,
+            hg_base_i: Array,
+            hg_base_j: Array,
+            phi_i: Array | None = None,
+            phi_j: Array | None = None,
     ) -> tuple[Array, Array]:
         _phi_i = jnp.zeros(6) if phi_i is None else phi_i
 

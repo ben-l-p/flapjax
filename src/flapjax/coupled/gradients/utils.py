@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from jax import Array
 
+
 # helper functions for the trim routine to create groups of control surfaces or thrust nodes who should share a common
 # value
 
@@ -14,8 +15,8 @@ def group_key(group: Sequence[str]) -> str:
 
 
 def expand_groups(
-    group_values: dict[str, Array],
-    groups: Sequence[Sequence[str]],
+        group_values: dict[str, Array],
+        groups: Sequence[Sequence[str]],
 ) -> dict[str, Array]:
     """Expand a group-keyed dict into a per-member dict so tied members share one value."""
     per_member: dict[str, Array] = {}
@@ -27,8 +28,8 @@ def expand_groups(
 
 
 def parse_groups(
-    value: Sequence[str | Sequence[str]] | str | None,
-    arg_name: str,
+        value: Sequence[str | Sequence[str]] | str | None,
+        arg_name: str,
 ) -> list[tuple[str, ...]]:
     r"""
     Convert a user-specified group of control surfaces or thrust nodes into a list of tuples, where each tuple contains
@@ -53,7 +54,7 @@ def parse_groups(
                     )
                 groups.append(tuple(item))
             else:
-                raise ValueError(
+                raise TypeError(
                     f"{arg_name} entries must be a string or sequence of strings. Got {type(item)}."
                 )
         return groups

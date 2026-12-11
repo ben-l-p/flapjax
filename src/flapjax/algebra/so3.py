@@ -43,7 +43,7 @@ def _safe_norm(b: Array) -> Array:
 
 def alpha(b: Array) -> Array:
     r"""
-    Computes the alpha function for SO(3) operations, :math:`\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|`.
+    Computes the alpha function for SO(3) operations :math:`\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|`.
     Formulation from Geometrically exact beam finite element formulated on the special Euclidean group SE(3), by
     Sonneville et al., 2013, Eq A.4. Expressed with the sinc function to keep it valid even as the angle approaches zero.
     :param b: Input vector, ``(3, )``.

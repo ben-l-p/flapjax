@@ -7,7 +7,7 @@ from jax import Array, vmap
 from jax import numpy as jnp
 from jax.scipy.linalg import lu_factor, lu_solve
 
-from flapjax.algebra.array_utils import check_arr_shape
+from flapjax.algebra.array_utils import ArrayList, check_arr_shape
 from flapjax.algebra.se3 import exp_se3
 from flapjax.structure.data_structures import StructureCase
 from flapjax.structure.linear.data_structures import (
@@ -87,6 +87,8 @@ class LinearBeam(
             )
 
         # compute m, k, mode_shapes so that the superclass has access when initialised.
+        self.mode_shapes: Array | None = None
+        self.mode_shapes_left: Array | None = None
         if self.modal_states:
             assert n_modes is not None
             self.m, self.k, self.mode_shapes, self.mode_shapes_left = beam.make_modal_m_k(
@@ -96,8 +98,6 @@ class LinearBeam(
             )
         else:
             self.m, self.k = beam.make_nodal_m_k(case=reference, int_order=int_order)
-            self.mode_shapes = None
-            self.mode_shapes_left = None
 
         # Rayleigh damping matrix
         self.alpha_m: float = beam.alpha_m
@@ -128,6 +128,7 @@ class LinearBeam(
         :return: Modal property, ``(n_modes, )``.
         """
 
+        assert self.mode_shapes_left is not None, "Modal projection requires modal states"
         return self.mode_shapes_left @ q_nodal
 
     def modal_to_nodal(self, q_modal: Array) -> Array:
@@ -138,11 +139,12 @@ class LinearBeam(
         :return: Nodal property, ``(n_free_dofs, )``.
         """
 
+        assert self.mode_shapes is not None, "Modal projection requires modal states"
         return q_modal @ self.mode_shapes
 
     def extract_reference_inputs(
             self,
-    ) -> dict[str, Array | None]:
+    ) -> dict[str, Array | ArrayList | None]:
         # combine follower and dead reference forces into a single global-frame reference
         rmat_ref = self.reference.hg[:, :3, :3]
         follower_global = (
@@ -174,7 +176,7 @@ class LinearBeam(
 
     def extract_reference_states(
             self,
-    ) -> dict[str, Array | None]:
+    ) -> dict[str, Array | ArrayList | None]:
         return {
             "q": jnp.zeros(self.n_modes)
             if self.modal_states
@@ -186,7 +188,7 @@ class LinearBeam(
 
     def extract_reference_outputs(
             self,
-    ) -> dict[str, Array | None]:
+    ) -> dict[str, Array | ArrayList | None]:
         return {
             "q": jnp.zeros(self.n_modes)
             if self.modal_outputs

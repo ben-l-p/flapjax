@@ -18,8 +18,12 @@ from flapjax.aero.linear.data_structures import (
 )
 from flapjax.aero.linear.linear_uvlm import LinearInputProjection
 from flapjax.aero.utils import project_forcing_to_beam
-from flapjax.algebra.array_utils import ArrayList, construct_named_block_jacobian
-from flapjax.algebra.base import ADMode, jacrev_custom
+from flapjax.algebra.array_utils import (
+    ArrayList,
+    ArrayListShape,
+    construct_named_block_jacobian,
+)
+from flapjax.algebra.base import ADMode, JacOptions, jacrev_custom
 from flapjax.algebra.se3 import exp_se3, ha_to_ha_tilde
 from flapjax.coupled import AeroelasticCase
 from flapjax.coupled.linear.data_structures import (
@@ -47,6 +51,26 @@ from flapjax.utils.utils import make_pytree
 
 if TYPE_CHECKING:
     from flapjax.coupled.coupled import BaseCoupledAeroelastic
+
+
+def gust_penetration_vector(
+        omega: Array,
+        vertex_x: Array,
+        u_inf: float | Array,
+) -> Array:
+    r"""
+    Build the frequency-dependent gust-to-upwash mapping vector with delay.
+
+    :param omega: Sampling frequencies in rad/s, ``(n_freq,)``.
+    :param vertex_x: Streamwise coordinate of each grid vertex, ``(n_vertices,)``.
+    :param u_inf: Freestream velocity magnitude in m/s.
+    :return: Delayed vector, ``(n_freq, 3 * n_vertices)``.
+    """
+    n_verts = vertex_x.shape[0]
+    phase = jnp.exp(-1j * omega[:, None] * vertex_x[None, :] / u_inf)
+    g_full = jnp.zeros((omega.shape[0], 3 * n_verts), dtype=complex)
+    g_full = g_full.at[:, 2::3].set(phase)
+    return g_full
 
 
 @make_pytree
@@ -619,11 +643,11 @@ class LinearCoupled(
             self,
     ) -> tuple[
         dict[str, tuple[Callable[..., Any], dict[str, Any], Sequence[str]]],
-        dict[str, dict[str, Callable[..., Array]]],
+        dict[str, JacOptions],
     ]:
         r"""
-        :return: Tuple. First entry is dictionaries with keys being the function name (e.g., gamma_b, gamma_w), with
-        each entry containing the relevant stepping function, the arguments for the function, and the name of the
+        :return: Tuple. First entry is dictionaries with keys being the function name (e.g., gamma_b, gamma_w).
+        Each entry containing the relevant stepping function, the arguments for the function, and the name of the
         arguments for which to obtain derivatives. Second entry is a dictionary of explicit Jacobians functions that
         take the same arguments as the first output.
         """
@@ -728,28 +752,28 @@ class LinearCoupled(
             )
 
         # define Jacobians we know nicely as jac_options
-        jac_options = {
-            "q": {
-                "q_n": lambda *args, **kwargs: self.structure.sys.a[
-                    : self.n_beam_state_dof, : self.n_beam_state_dof
-                ],
-                "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
-                    : self.n_beam_state_dof, self.n_beam_state_dof:
-                ],
-            },
-            "q_dot": {
-                "q_n": lambda *args, **kwargs: self.structure.sys.a[
-                    self.n_beam_state_dof:, : self.n_beam_state_dof
-                ],
-                "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
-                    self.n_beam_state_dof:, self.n_beam_state_dof:
-                ],
-            },
+        q_options: JacOptions = {
+            "q_n": lambda *args, **kwargs: self.structure.sys.a[
+                : self.n_beam_state_dof, : self.n_beam_state_dof
+            ],
+            "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
+                : self.n_beam_state_dof, self.n_beam_state_dof:
+            ],
         }
+        q_dot_options: JacOptions = {
+            "q_n": lambda *args, **kwargs: self.structure.sys.a[
+                self.n_beam_state_dof:, : self.n_beam_state_dof
+            ],
+            "q_dot_n": lambda *args, **kwargs: self.structure.sys.a[
+                self.n_beam_state_dof:, self.n_beam_state_dof:
+            ],
+        }
+        jac_options: dict[str, JacOptions] = {"q": q_options, "q_dot": q_dot_options}
         if self.aero.unsteady_force:
-            jac_options["gamma_b_nm1"] = {
+            gamma_b_nm1_options: JacOptions = {
                 "gamma_b_n_vec": lambda *args, **kwargs: jnp.eye(ref.aero.gamma_b.size)
             }
+            jac_options["gamma_b_nm1"] = gamma_b_nm1_options
 
         return linear_args, jac_options
 
@@ -813,13 +837,13 @@ class LinearCoupled(
             self,
             mode: ADMode | dict[str, ADMode] = "reverse",
             batch_size: int | None = None,
-            jac_options: dict[str, dict[str, Callable[..., Any] | None]] | None = None,
+            jac_options: dict[str, JacOptions] | None = None,
     ) -> dict[str, dict[str, Array]]:
         """
         Assemble the per-residual Jacobians for the coupled linearisation.
         """
         res_args, jac_options_exp = self.compute_jacobians()
-        jac_options_total: dict[str, dict[str, Callable[..., Any] | None]] = (
+        jac_options_total: dict[str, JacOptions] = (
                                                                                  jac_options if jac_options is not None else {}
                                                                              ) | jac_options_exp
 
@@ -831,9 +855,7 @@ class LinearCoupled(
             if res_name in aero_residual_names:
                 continue
 
-            res_jac_options: dict[str, Callable[..., Any] | None] = {
-                arg: None for arg in diff_arg_names
-            }
+            res_jac_options: JacOptions = dict.fromkeys(diff_arg_names)
             if res_name in jac_options_total:
                 for arg, entry in jac_options_total[res_name].items():
                     if arg in res_jac_options:
@@ -1105,6 +1127,12 @@ class LinearCoupled(
                 component = self.state_slices[name]
                 if not component.enabled:
                     return None
+                assert isinstance(component.slices, Sequence), (
+                    "Expected per-surface slices"
+                )
+                assert isinstance(component.shapes, ArrayListShape), (
+                    "Expected per-surface shapes"
+                )
                 return ArrayList(
                     [
                         evecs_ordered[:, s].reshape((n_plot_vtk, *shape))
@@ -1208,9 +1236,12 @@ class LinearCoupled(
             a_ref = self.sys.a
 
             # structural and aero index ranges in the coupled state vector
-            q_start = self.state_slices["q"].slices.start
-            q_dot_end = self.state_slices["q_dot"].slices.stop
-            struct_slice = slice(q_start, q_dot_end)
+            q_slice = self.state_slices["q"].slices
+            q_dot_slice = self.state_slices["q_dot"].slices
+            assert isinstance(q_slice, slice) and isinstance(q_dot_slice, slice), (
+                "Expected single slices for the structural states"
+            )
+            struct_slice = slice(q_slice.start, q_dot_slice.stop)
 
             # reference structural discrete-time A_d
             a_struct_ref = self.structure.sys.a
@@ -1236,7 +1267,7 @@ class LinearCoupled(
             a_new = a_new.at[struct_slice, struct_slice].add(a_struct_new)
 
             vel_ratio = velocity_ / u_ref
-            a_new = a_new.at[:q_start, q_state_slice].multiply(vel_ratio)
+            a_new = a_new.at[: q_slice.start, q_state_slice].multiply(vel_ratio)
 
             # eigenvalue computation
             evals_d, evecs = jnp.linalg.eig(a_new)
@@ -1334,8 +1365,6 @@ class LinearCoupled(
             the raw transfer function is returned.
         :return: Complex FRF, ``(n_freq, n_outputs)``.
         """
-        from flapjax.coupled.linear_gradients.frf import gust_penetration_vector
-
         u_inf = (
             flowfield.u_inf
             if flowfield is not None

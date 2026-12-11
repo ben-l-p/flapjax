@@ -5,7 +5,7 @@ from jax.scipy.linalg import block_diag
 from flapjax.structure import BeamStructure
 
 PARAMS = [
-    pytest.param(v, b, y, id=f"v_{['x','y','z'][v]}-beam_{['x','y','z'][b]}")
+    pytest.param(v, b, y, id=f"v_{['x', 'y', 'z'][v]}-beam_{['x', 'y', 'z'][b]}")
     for b, y in [(0, jnp.array([[0.0, 1.0, 0.0]])),
                  (1, jnp.array([[0.0, 0.0, 1.0]])),
                  (2, jnp.array([[1.0, 0.0, 0.0]]))]
@@ -26,10 +26,10 @@ class TestTwoLumpedMassConstRotVelocity:
 
         if beam_direction_index != v_direction_index:
             dx = (
-                m_lumped
-                * r_ext**2
-                * omega**2
-                / (k_coeffs[0] + m_lumped * r_ext * omega**2)
+                    m_lumped
+                    * r_ext ** 2
+                    * omega ** 2
+                    / (k_coeffs[0] + m_lumped * r_ext * omega ** 2)
             )
         else:
             dx = 0.0
@@ -91,11 +91,11 @@ class TestTwoLumpedMassConstRotVelocity:
         expected_theta = omega * jnp.arange(n_tstep) * dt
 
         if beam_direction_index != v_direction_index:
-            expected_f = m_lumped * r_ext * omega**2
+            expected_f = m_lumped * r_ext * omega ** 2
             x0_expected = jnp.zeros((n_tstep, 3))
 
             third_dir = (
-                {0, 1, 2} - {beam_direction_index, v_direction_index}
+                    {0, 1, 2} - {beam_direction_index, v_direction_index}
             ).pop()
             third_dir_sign = jnp.sum(
                 jnp.cross(
@@ -144,6 +144,7 @@ class TestTwoLumpedMassConstRotVelocity:
         assert jnp.allclose(output.v_dot, 0.0), "Accelerations are not zero."
 
         if beam_direction_index != v_direction_index:
+            assert third_dir is not None and third_dir_sign is not None
             assert jnp.allclose(
                 output.v[:, 0, third_dir], omega * r_ext * third_dir_sign
             ), "Linear velocity incorrect for node 0"

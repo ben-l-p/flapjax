@@ -80,7 +80,7 @@ of the key points to note are:
 - Solvers may take a while to start iterating, and look as if they are stuck. JAX traces code to create a computational
   graph of the function to be JIT-compiled. In exteme cases, this can take a few minutes to compile.
 - Internal numerics use the `jax.numpy` library, which mostly mirrors the regular `numpy` library. This requires us to
-  use jax-type arrays for our inputs/outputs, which are not compatible with regular numpy arrays in many contexts:
+  use jax-type arrays for our inputs/outputs, which are not compatible with regular NumPy arrays in many contexts:
 
   ```python
   # numpy arrays - do not use, may cause unexpected behaviour

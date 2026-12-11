@@ -68,9 +68,9 @@ class TestLumpedMassTranslationAdjoint:
         x_t_out = solution.x[:, 0, 0]
 
         def objective(
-            ss: StructureFullStates,
-            _: StructureDesignVariables,
-            i_ts: int | Array | None,
+                ss: StructureFullStates,
+                _: StructureDesignVariables,
+                i_ts: int | Array | None,
         ) -> Array:
             return jax.lax.select(
                 i_ts == n_tstep - 1,
@@ -85,6 +85,7 @@ class TestLumpedMassTranslationAdjoint:
         grads, _ = beam.dynamic_adjoint(
             structure=solution,
             objective=objective,
+            dt=dt,
             approx_grads=False,
             grads_to_compute=StructureGradsToCompute(
                 k_cs=True,

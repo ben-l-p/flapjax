@@ -18,10 +18,12 @@ class TestParallelSpaghetti:
         t = jnp.arange(n_tstep) * dt
 
         cases = []
+        f_2d = None
         for m in mult:
             case, f_2d, _ = generate_flying_spaghetti(n_nodes=20, t=t)
             case.k_cs *= m
             cases.append(case)
+        assert f_2d is not None
 
         stacked_case = jax.tree_util.tree_map(lambda *xs: jnp.stack(xs), *cases)
 

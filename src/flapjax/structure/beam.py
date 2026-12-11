@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from functools import partial
-from typing import TYPE_CHECKING, ClassVar, Literal, cast, overload
+from typing import TYPE_CHECKING, ClassVar, Literal, overload
 
 import equinox.internal as eqxi
 import jax
@@ -26,6 +26,7 @@ from flapjax.algebra.so3 import vec_to_skew
 from flapjax.plotting.modal import plot_modes_vtu
 from flapjax.structure.constraints import HardConstraint, SoftConstraint
 from flapjax.structure.data_structures import (
+    AeroelasticCase,
     OptionalJacobians,
     StructureCase,
     StructureMinimalStates,
@@ -66,7 +67,6 @@ from flapjax.utils.utils import (
 if TYPE_CHECKING:
     from flapjax.aero.utils import DynamicAeroSolver
     from flapjax.aero.uvlm import UVLM
-    from flapjax.coupled.data_structures import AeroelasticCase
 
 DEFAULT_STRUCT_CONVERGENCE_SETTINGS = ConvergenceSettings(
     max_n_iter=25,
@@ -187,7 +187,7 @@ class BaseBeamStructure:
             alpha_m: float = 0.0,
             beta_k: float = 0.0,
             struct_convergence_settings: ConvergenceSettings = DEFAULT_STRUCT_CONVERGENCE_SETTINGS,
-            constraints: (dict[str, SoftConstraint | HardConstraint] | None) = None,
+            constraints: (Mapping[str, SoftConstraint | HardConstraint] | None) = None,
     ) -> None:
         r"""
         Initialise BaseBeamStructure class with all non-design parameters.
@@ -219,8 +219,8 @@ class BaseBeamStructure:
 
         if constraints is None:
             named_constraints: dict[str, SoftConstraint | HardConstraint] = {}
-        elif isinstance(constraints, dict):
-            named_constraints = constraints
+        elif isinstance(constraints, Mapping):
+            named_constraints = dict(constraints)
         else:
             raise ValueError("Invalid constraint input")
 
@@ -392,7 +392,7 @@ class BaseBeamStructure:
             m_cs: Array | None,
             m_lumped: Array | None = None,
             orientation_euler: Array | None = None,
-            thrust_reference: dict[str, Array | float] | None = None,
+            thrust_reference: Mapping[str, Array | float] | None = None,
             *,
             remove_checks: bool = False,
     ) -> None:
@@ -1490,6 +1490,7 @@ class BaseBeamStructure:
         # hard constraint tangent contributions (e.g. hinge spring-damper)
         for con in self.multibody_constraints:
             if con.has_f_res:
+                assert con.node_j is not None, "Constraint with f_res has no node_j"
                 dofs_i = con.node_i * 6 + jnp.arange(6)
                 dofs_j = con.node_j * 6 + jnp.arange(6)
                 dofs_ij = jnp.concatenate([dofs_i, dofs_j])
@@ -1584,6 +1585,7 @@ class BaseBeamStructure:
             dofs_i = con.node_i * 6 + jnp.arange(6)
             jac_full = jac_full.at[offset: offset + nc, dofs_i].set(jac_i)
             if not con.is_grounded:
+                assert con.node_j is not None, "Non-grounded constraint has no node_j"
                 dofs_j = con.node_j * 6 + jnp.arange(6)
                 jac_full = jac_full.at[offset: offset + nc, dofs_j].set(jac_j)
             offset += nc
@@ -1633,6 +1635,7 @@ class BaseBeamStructure:
             dofs_i = con.node_i * 6 + jnp.arange(6)
             a_full = a_full.at[offset: offset + nc, dofs_i].set(av_i)
             if not con.is_grounded:
+                assert con.node_j is not None, "Non-grounded constraint has no node_j"
                 dofs_j = con.node_j * 6 + jnp.arange(6)
                 a_full = a_full.at[offset: offset + nc, dofs_j].set(av_j)
             offset += nc
@@ -1680,6 +1683,7 @@ class BaseBeamStructure:
             dofs_i = con.node_i * 6 + jnp.arange(6)
             a_full = a_full.at[offset: offset + nc, dofs_i].set(ap_i)
             if not con.is_grounded:
+                assert con.node_j is not None, "Non-grounded constraint has no node_j"
                 dofs_j = con.node_j * 6 + jnp.arange(6)
                 a_full = a_full.at[offset: offset + nc, dofs_j].set(ap_j)
             offset += nc
@@ -1730,7 +1734,7 @@ class BaseBeamStructure:
             violation_parts.append(viol_h)
 
         if n_nh > 0:
-            assert v is not None
+            assert v is not None and gamma_prime is not None
             vel_viol_nh = self._compute_nonholonomic_vel_violation(hg_eval, v)
             a_vel_solve = self._compute_nonholonomic_a_vel(hg_eval, v, solve_dofs)
             a_phi_solve = self._compute_nonholonomic_a_phi(hg_jac, v, solve_dofs, phi)
@@ -2179,9 +2183,12 @@ class BaseBeamStructure:
                     c_l_lumped, v, v_dot
                 )
                 this_f_iner = self.add_lumped_contributions_to_vec(
-                    this_f_iner.ravel(), (f_iner_lumped + f_gyr_lumped).ravel()
+                    this_f_iner.ravel(), f_iner_lumped.ravel()
                 ).reshape(-1, 6)
-            this_f_res += this_f_iner
+                this_f_gyr = self.add_lumped_contributions_to_vec(
+                    this_f_gyr.ravel(), f_gyr_lumped.ravel()
+                ).reshape(-1, 6)
+            this_f_res += this_f_iner + this_f_gyr
         else:
             this_f_iner = None
             this_f_gyr = None
@@ -2354,6 +2361,7 @@ class BaseBeamStructure:
         # hard constraint force contributions (e.g. hinge spring-damper)
         for con in self.multibody_constraints:
             if con.has_f_res:
+                assert con.node_j is not None, "Constraint with f_res has no node_j"
                 v_i = v[con.node_i] if dynamic else jnp.zeros(6)
                 v_j = v[con.node_j] if dynamic else jnp.zeros(6)
                 f_i, f_j = con.f_res(hg[con.node_i], hg[con.node_j], v_i, v_j)
@@ -3065,6 +3073,23 @@ class BaseBeamStructure:
                 cs_ang_n = {k: v[i_ts] for k, v in cs_ang_t_.items()}
                 cs_vel_n = {k: v[i_ts] for k, v in cs_vel_t_.items()}
                 assert fsi_convergence_status is not None
+
+                def _fsi_continue(status: ConvergenceStatus) -> Array:
+                    r"""
+                    FSI loop condition.
+
+                    The aerodynamics is solved at the start of each iteration, against the
+                    structural state left by the previous one. A loop that exits after a single
+                    iteration therefore stores the aerodynamic state solved at the predictor
+                    structure rather than at the converged structure, where it does not satisfy
+                    its own residual.
+                    """
+                    return ~status.get_status() | (
+                            (status.i_iter < 2)
+                            & ~status.has_nan
+                            & ~status.final_iter
+                    )
+
                 (
                     _,
                     struct_sol,
@@ -3075,7 +3100,7 @@ class BaseBeamStructure:
                     q_alpha,
                     *_,
                 ) = eqxi.while_loop(
-                    lambda args_: ~cast(ConvergenceStatus, args_[4]).get_status(),
+                    lambda args_: _fsi_continue(args_[4]),
                     lambda args_: fsi_convergence_loop(*args_),
                     (
                         i_ts,
@@ -3213,6 +3238,10 @@ class BaseBeamStructure:
                 f_iner + f_gyr
             )
             struct_sol.f_res = struct_sol.f_res.at[i_ts, ...].set(f_res)
+
+            struct_sol.thrust = {
+                k: v.at[i_ts].set(thrust_n[k]) for k, v in struct_sol.thrust.items()
+            }
 
             if include_aero and aero_sol is not None:
                 assert cs_ang_t_ is not None and cs_vel_t_ is not None
@@ -3596,10 +3625,6 @@ class BaseBeamStructure:
         if include_aero:
             if aero_case is None:
                 raise ValueError("aero_case cannot be None")
-
-            from flapjax.coupled.data_structures import (
-                AeroelasticCase,
-            )  # import here to prevent circular references
 
             return AeroelasticCase(structure=struct_case, aero=aero_case)
         else:

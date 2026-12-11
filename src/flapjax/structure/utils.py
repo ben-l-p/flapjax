@@ -8,7 +8,6 @@ from jax import numpy as jnp
 
 from flapjax.algebra.integration import gauss_legendre, gauss_lobatto
 from flapjax.algebra.se3 import ha_to_ha_check, ha_to_ha_hat, p, q, q_dot
-from flapjax.utils.print_utils import warn
 
 
 def _split_connectivity(
@@ -369,13 +368,7 @@ def nodal_cut_loads(
     :return: ``(..., n_node, 6)`` cut loads in the global frame.
     """
     n_node = pos.shape[-2]
-    root_nodes = tuple(sorted({dof // 6 for dof in prescribed_dofs}))
-    if not root_nodes:
-        warn(
-            "nodal_cut_loads: `prescribed_dofs` is empty (free-flying structure). Falling back to node 0 as the "
-            "load-path root."
-        )
-        root_nodes = (0,)
+    root_nodes = tuple(sorted({dof // 6 for dof in prescribed_dofs})) or (0,)
     descendant_matrix = jnp.asarray(_descendant_matrix(conn, n_node, root_nodes))
 
     f_lin = f_ext_global[..., :3]

@@ -2905,7 +2905,7 @@ wing = CoupledAeroelastic(beam, uvlm)</div>
     <span class="n">u_inf</span><span class="o">=</span><span class="n">u_inf</span><span class="p">,</span>
     <span class="n">rho</span><span class="o">=</span><span class="mf">1.225</span><span class="p">,</span>  <span class="c1"># flowfield density</span>
     <span class="n">relative_motion</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">gust_length</span><span class="o">=</span><span class="mf">10.0</span><span class="p">,</span>
+    <span class="n">gust_length</span><span class="o">=</span><span class="mf">20.0</span><span class="p">,</span>
     <span class="n">gust_amplitude</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span>
     <span class="n">gust_x0</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="o">-</span><span class="mf">25.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
 <span class="p">)</span>
@@ -2928,7 +2928,7 @@ flowfield = OneMinusCosineFlowField(
     u_inf=u_inf,
     rho=1.225,  # flowfield density
     relative_motion=True,
-    gust_length=10.0,
+    gust_length=20.0,
     gust_amplitude=4.0,
     gust_x0=jnp.array((-25.0, 0.0, 0.0)),
 )

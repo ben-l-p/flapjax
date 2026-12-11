@@ -2410,7 +2410,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">partial</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -2429,7 +2429,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <div class="clipboard-copy-txt" id="cell-1">from copy import deepcopy
 from functools import partial
 from pathlib import Path
-from typing import Literal, cast
+from typing import Literal
 
 import jax
 import numpy as np
@@ -2499,7 +2499,7 @@ from flapjax.utils.print_utils import set_verbosity</div>
 <span class="n">cmap</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s2">"viridis"</span><span class="p">)</span>
 
 <span class="c1"># noinspection PyArgumentList</span>
-<span class="n">norm</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Normalize</span><span class="p">,</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">u_inf_mags</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">u_inf_mags</span><span class="o">.</span><span class="n">max</span><span class="p">())))</span>
+<span class="n">norm</span> <span class="o">=</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">u_inf_mags</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">u_inf_mags</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
 
 <span class="c1"># optionally write the frequency/damping ratio of the first 3 modes per case to a .txt file</span>
 <span class="n">write_txt_output</span> <span class="o">=</span> <span class="kc">True</span>
@@ -2524,7 +2524,7 @@ u_inf_mags = jnp.linspace(30.0, 110.0, n_vel)  # velocity sweep
 cmap = plt.get_cmap("viridis")
 
 # noinspection PyArgumentList
-norm = cast(Normalize, Normalize(vmin=float(u_inf_mags.min()), vmax=float(u_inf_mags.max())))
+norm = Normalize(vmin=float(u_inf_mags.min()), vmax=float(u_inf_mags.max()))
 
 # optionally write the frequency/damping ratio of the first 3 modes per case to a .txt file
 write_txt_output = True

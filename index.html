@@ -2372,7 +2372,7 @@ of the key points to note are:</p>
 <li>Solvers may take a while to start iterating, and look as if they are stuck. JAX traces code to create a computational
   graph of the function to be JIT-compiled. In exteme cases, this can take a few minutes to compile.</li>
 <li>Internal numerics use the <code>jax.numpy</code> library, which mostly mirrors the regular <code>numpy</code> library. This requires us to
-  use jax-type arrays for our inputs/outputs, which are not compatible with regular numpy arrays in many contexts:</li>
+  use jax-type arrays for our inputs/outputs, which are not compatible with regular NumPy arrays in many contexts:</li>
 </ul>
 <div class="highlight"><pre><span></span><code><span class="c1"># numpy arrays - do not use, may cause unexpected behaviour</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

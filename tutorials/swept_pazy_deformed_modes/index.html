@@ -2821,11 +2821,21 @@ for label, model in zip(tip_mass_types + ("ROTATED",), swept_models):
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">tip_z_all</span><span class="p">,</span> <span class="n">freqs_all</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span>
-    <span class="o">*</span><span class="p">[</span><span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">modes_at_velocity</span><span class="p">,</span> <span class="n">wing</span><span class="o">=</span><span class="n">model</span><span class="p">),</span> <span class="n">u_inf_mags</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">)</span> <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">swept_models</span><span class="p">])</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">mode_results</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">jax</span><span class="o">.</span><span class="n">lax</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">partial</span><span class="p">(</span><span class="n">modes_at_velocity</span><span class="p">,</span> <span class="n">wing</span><span class="o">=</span><span class="n">model</span><span class="p">),</span> <span class="n">u_inf_mags</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">swept_models</span>
+<span class="p">]</span>
+<span class="c1"># unpack by index rather than zip(*...) so the element types stay resolvable</span>
+<span class="n">tip_z_all</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">mode_results</span><span class="p">)</span>
+<span class="n">freqs_all</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">mode_results</span><span class="p">)</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-8">tip_z_all, freqs_all = zip(
-    *[jax.lax.map(partial(modes_at_velocity, wing=model), u_inf_mags, batch_size=batch_size) for model in swept_models])</div>
+<div class="clipboard-copy-txt" id="cell-8">mode_results = [
+    jax.lax.map(partial(modes_at_velocity, wing=model), u_inf_mags, batch_size=batch_size)
+    for model in swept_models
+]
+# unpack by index rather than zip(*...) so the element types stay resolvable
+tip_z_all: tuple[Array, ...] = tuple(result[0] for result in mode_results)
+freqs_all: tuple[Array, ...] = tuple(result[1] for result in mode_results)</div>
 </div>
 </div>
 </div>
@@ -2866,35 +2876,47 @@ for label, model in zip(tip_mass_types + ("ROTATED",), swept_models):
     <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
     <span class="n">model_names</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"LE"</span><span class="p">,</span> <span class="s2">"TE"</span><span class="p">,</span> <span class="s2">"LE_CORRECTED"</span><span class="p">,</span> <span class="s2">"ROTATED"</span><span class="p">)</span>
-    <span class="n">tip_z_by_name</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">model_names</span><span class="p">,</span> <span class="n">tip_z_all</span><span class="p">))</span>
-    <span class="n">freqs_by_name</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">model_names</span><span class="p">,</span> <span class="n">freqs_all</span><span class="p">))</span>
+    <span class="n">tip_z_by_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">model_names</span><span class="p">,</span> <span class="n">tip_z_all</span><span class="p">))</span>
+    <span class="n">freqs_by_name</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">model_names</span><span class="p">,</span> <span class="n">freqs_all</span><span class="p">))</span>
 
     <span class="n">freq_order</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"LE"</span><span class="p">,</span> <span class="s2">"LE_CORRECTED"</span><span class="p">,</span> <span class="s2">"TE"</span><span class="p">,</span> <span class="s2">"ROTATED"</span><span class="p">)</span>
-    <span class="n">header</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_freq_</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span>
-        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_disp"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span>
+    <span class="n">freq_header</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_freq_</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+    <span class="n">disp_header</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">_disp"</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span><span class="p">]</span>
+    <span class="n">header</span> <span class="o">=</span> <span class="n">freq_header</span> <span class="o">+</span> <span class="n">disp_header</span>
+
+    <span class="n">freq_columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">freqs_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">][:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
     <span class="p">]</span>
-    <span class="n">columns</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">freqs_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">][:,</span> <span class="n">i</span><span class="p">])</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span> <span class="o">+</span> <span class="p">[</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tip_z_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">])</span> <span class="o">/</span> <span class="n">b</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span>
+    <span class="n">disp_columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">tip_z_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">/</span> <span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">freq_order</span>
     <span class="p">]</span>
-    <span class="n">data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">columns</span><span class="p">)</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"deformed_modes.txt"</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+
+    <span class="n">data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">freq_columns</span> <span class="o">+</span> <span class="n">disp_columns</span><span class="p">)</span>
+    <span class="n">out_file</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"deformed_modes.txt"</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">out_file</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-9">if write_txt_output:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     model_names = ("LE", "TE", "LE_CORRECTED", "ROTATED")
-    tip_z_by_name = dict(zip(model_names, tip_z_all))
-    freqs_by_name = dict(zip(model_names, freqs_all))
+    tip_z_by_name: dict[str, Array] = dict(zip(model_names, tip_z_all))
+    freqs_by_name: dict[str, Array] = dict(zip(model_names, freqs_all))
 
     freq_order = ("LE", "LE_CORRECTED", "TE", "ROTATED")
-    header = [f"{name}_freq_{i + 1}" for name in freq_order for i in range(5)] + [
-        f"{name}_disp" for name in freq_order
+    freq_header = [f"{name}_freq_{i + 1}" for name in freq_order for i in range(5)]
+    disp_header = [f"{name}_disp" for name in freq_order]
+    header = freq_header + disp_header
+
+    freq_columns: list[np.ndarray] = [
+        np.asarray(freqs_by_name[name][:, i]) for name in freq_order for i in range(5)
     ]
-    columns = [np.asarray(freqs_by_name[name][:, i]) for name in freq_order for i in range(5)] + [
-        np.asarray(tip_z_by_name[name]) / b for name in freq_order
+    disp_columns: list[np.ndarray] = [
+        np.asarray(tip_z_by_name[name] / b) for name in freq_order
     ]
-    data = np.column_stack(columns)
-    np.savetxt(output_dir / "deformed_modes.txt", data, header=" ".join(header), comments="")</div>
+
+    data: np.ndarray = np.column_stack(freq_columns + disp_columns)
+    out_file: Path = output_dir / "deformed_modes.txt"
+    np.savetxt(out_file, data, header=" ".join(header), comments="")</div>
 </div>
 </div>
 </div>

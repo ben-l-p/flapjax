@@ -2237,6 +2237,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#flapjax.algebra.base.resolve_adjoint_i_ts_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_adjoint_i_ts_range
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#flapjax.algebra.base.jacrev_custom" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3465,6 +3476,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#flapjax.algebra.base.resolve_adjoint_i_ts_range" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve_adjoint_i_ts_range
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#flapjax.algebra.base.jacrev_custom" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4177,8 +4199,8 @@ non-uniform arrays in various calculations.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">133</span>
-<span class="normal">134</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">132</span>
+<span class="normal">133</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">arrs</span><span class="p">)</span>
 </code></pre></div></td></tr></table></div>
                   </details>
@@ -4284,12 +4306,12 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">185</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">184</span>
+<span class="normal">185</span>
 <span class="normal">186</span>
 <span class="normal">187</span>
 <span class="normal">188</span>
-<span class="normal">189</span>
-<span class="normal">190</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]:</span>
+<span class="normal">189</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">to_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Array</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Convert the ArrayList to a standard Python list of arrays.</span>
 <span class="sd">    :return: List of arrays.</span>
@@ -4373,13 +4395,13 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">192</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">191</span>
+<span class="normal">192</span>
 <span class="normal">193</span>
 <span class="normal">194</span>
 <span class="normal">195</span>
 <span class="normal">196</span>
-<span class="normal">197</span>
-<span class="normal">198</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">197</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Get the array at the given index.</span>
 <span class="sd">    :param idx: Index of the array to get.</span>
@@ -4433,12 +4455,12 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">206</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">205</span>
+<span class="normal">206</span>
 <span class="normal">207</span>
 <span class="normal">208</span>
 <span class="normal">209</span>
-<span class="normal">210</span>
-<span class="normal">211</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ravel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">210</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">ravel</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Flatten the sequence of arrays into a single 1D array.</span>
 <span class="sd">    :return: Flattened 1D array.</span>
@@ -4544,7 +4566,8 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">213</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">212</span>
+<span class="normal">213</span>
 <span class="normal">214</span>
 <span class="normal">215</span>
 <span class="normal">216</span>
@@ -4564,8 +4587,7 @@ non-uniform arrays in various calculations.</p>
 <span class="normal">230</span>
 <span class="normal">231</span>
 <span class="normal">232</span>
-<span class="normal">233</span>
-<span class="normal">234</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
+<span class="normal">233</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@classmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">from_vector</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">vect</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">shapes</span><span class="p">:</span> <span class="n">ArrayListShape</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayList</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Unravel a 1D vector into a sequence of arrays with the given shapes.</span>
@@ -4613,14 +4635,14 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">236</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">235</span>
+<span class="normal">236</span>
 <span class="normal">237</span>
 <span class="normal">238</span>
 <span class="normal">239</span>
 <span class="normal">240</span>
 <span class="normal">241</span>
-<span class="normal">242</span>
-<span class="normal">243</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">index_all</span><span class="p">(</span>
+<span class="normal">242</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">index_all</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="o">*</span><span class="n">idx</span><span class="p">:</span> <span class="n">EllipsisType</span> <span class="o">|</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">slice</span> <span class="o">|</span> <span class="n">Array</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayList</span><span class="p">:</span>
@@ -4726,7 +4748,8 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">245</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">244</span>
+<span class="normal">245</span>
 <span class="normal">246</span>
 <span class="normal">247</span>
 <span class="normal">248</span>
@@ -4743,8 +4766,7 @@ non-uniform arrays in various calculations.</p>
 <span class="normal">259</span>
 <span class="normal">260</span>
 <span class="normal">261</span>
-<span class="normal">262</span>
-<span class="normal">263</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="normal">262</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">einsum</span><span class="p">(</span><span class="n">subscript</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">operands</span><span class="p">:</span> <span class="n">ArrayList</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayList</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Perform Einstein summation on sequences of arrays.</span>
@@ -4845,14 +4867,14 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">265</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">264</span>
+<span class="normal">265</span>
 <span class="normal">266</span>
 <span class="normal">267</span>
 <span class="normal">268</span>
 <span class="normal">269</span>
 <span class="normal">270</span>
-<span class="normal">271</span>
-<span class="normal">272</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
+<span class="normal">271</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@staticmethod</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">zeros_like</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">ArrayList</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayList</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Create a new ArrayList with the same shape as the input_, but filled with zeros.</span>
@@ -4901,10 +4923,10 @@ non-uniform arrays in various calculations.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">292</span>
+                    <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">291</span>
+<span class="normal">292</span>
 <span class="normal">293</span>
-<span class="normal">294</span>
-<span class="normal">295</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shapes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">294</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shapes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]]</span> <span class="o">=</span> <span class="n">shapes</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">n_arrays</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">sizes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">prod</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span> <span class="k">for</span> <span class="n">shape</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">]</span>
@@ -4942,11 +4964,11 @@ non-uniform arrays in various calculations.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">309</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">308</span>
+<span class="normal">309</span>
 <span class="normal">310</span>
 <span class="normal">311</span>
-<span class="normal">312</span>
-<span class="normal">313</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">total_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="normal">312</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">total_size</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Get the total number of entries in the ArrayList.</span>
 <span class="sd">    """</span>
@@ -5075,7 +5097,8 @@ be of any size.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">17</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">16</span>
+<span class="normal">17</span>
 <span class="normal">18</span>
 <span class="normal">19</span>
 <span class="normal">20</span>
@@ -5097,8 +5120,7 @@ be of any size.</p>
 <span class="normal">36</span>
 <span class="normal">37</span>
 <span class="normal">38</span>
-<span class="normal">39</span>
-<span class="normal">40</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_arr_shape</span><span class="p">(</span>
+<span class="normal">39</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_arr_shape</span><span class="p">(</span>
         <span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">expected_shape</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Asserts that the shape of the given array matches the expected shape.</span>
@@ -5234,7 +5256,8 @@ be of any size.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">43</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">42</span>
+<span class="normal">43</span>
 <span class="normal">44</span>
 <span class="normal">45</span>
 <span class="normal">46</span>
@@ -5253,8 +5276,7 @@ be of any size.</p>
 <span class="normal">59</span>
 <span class="normal">60</span>
 <span class="normal">61</span>
-<span class="normal">62</span>
-<span class="normal">63</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_arr_dtype</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">expected_dtype</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="normal">62</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">check_arr_dtype</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">expected_dtype</span><span class="p">:</span> <span class="nb">type</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Asserts that the data type of the given array matches the expected type.</span>
 <span class="sd">    :param arr: Input array to check.</span>
 <span class="sd">    :param expected_dtype: Expected underlying data type of the array.</span>
@@ -5353,13 +5375,13 @@ be of any size.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">66</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">65</span>
+<span class="normal">66</span>
 <span class="normal">67</span>
 <span class="normal">68</span>
 <span class="normal">69</span>
 <span class="normal">70</span>
-<span class="normal">71</span>
-<span class="normal">72</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">flatten_to_1d</span><span class="p">(</span><span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">71</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">flatten_to_1d</span><span class="p">(</span><span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Convert a list of ND arrays into a single 1D vector by flattening and concatenating</span>
 <span class="sd">    :param arrs: List of arrays to flatten and concatenate</span>
@@ -5462,7 +5484,8 @@ be of any size.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">75</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">74</span>
+<span class="normal">75</span>
 <span class="normal">76</span>
 <span class="normal">77</span>
 <span class="normal">78</span>
@@ -5474,8 +5497,7 @@ be of any size.</p>
 <span class="normal">84</span>
 <span class="normal">85</span>
 <span class="normal">86</span>
-<span class="normal">87</span>
-<span class="normal">88</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">block_axis</span><span class="p">(</span><span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">]],</span> <span class="n">axes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">87</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">block_axis</span><span class="p">(</span><span class="n">arrs</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Sequence</span><span class="p">[</span><span class="n">Array</span><span class="p">]],</span> <span class="n">axes</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Form a block matrix along two given axes</span>
 <span class="sd">    :param arrs: Double nested sequence of arrays ``()()(n, m)``</span>
@@ -5585,7 +5607,8 @@ be of any size.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 91</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 90</span>
+<span class="normal"> 91</span>
 <span class="normal"> 92</span>
 <span class="normal"> 93</span>
 <span class="normal"> 94</span>
@@ -5613,8 +5636,7 @@ be of any size.</p>
 <span class="normal">116</span>
 <span class="normal">117</span>
 <span class="normal">118</span>
-<span class="normal">119</span>
-<span class="normal">120</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">neighbour_average</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">119</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">neighbour_average</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Find the pairwise average of the array along the specified axes.</span>
 <span class="sd">    :param arr: Input array to average.</span>
@@ -5658,9 +5680,17 @@ be of any size.</p>
 
 
 <a href="#flapjax.algebra.array_utils.split_to_vertex" class="headerlink" title="Permanent link">&para;</a></h4>
+          <div class="doc-overloads">
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">split_to_vertex</span><span class="p">(</span>
     <span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span>
+</code></pre></div><div class="doc-signature highlight"><pre><span></span><code><span class="nf">split_to_vertex</span><span class="p">(</span>
+    <span class="n">arr</span><span class="p">:</span> <span class="n">ArrayList</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ArrayList</span>
+</code></pre></div>          </div>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">split_to_vertex</span><span class="p">(</span>
+    <span class="n">arr</span><span class="p">:</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5685,7 +5715,7 @@ the forcing generated by a panel into its four corners.</p>
                 <code>arr</code>
             </td>
             <td>
-                  <code><span title="jax.Array">Array</span></code>
+                  <code><span title="jax.Array">Array</span> | <a class="autorefs autorefs-internal" title="ArrayList (flapjax.algebra.array_utils.ArrayList)" href="#flapjax.algebra.array_utils.ArrayList">ArrayList</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5727,7 +5757,7 @@ the forcing generated by a panel into its four corners.</p>
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="jax.Array">Array</span></code>
+                  <code><span title="jax.Array">Array</span> | <a class="autorefs autorefs-internal" title="ArrayList (flapjax.algebra.array_utils.ArrayList)" href="#flapjax.algebra.array_utils.ArrayList">ArrayList</a></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5741,14 +5771,7 @@ the forcing generated by a panel into its four corners.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">316</span>
-<span class="normal">317</span>
-<span class="normal">318</span>
-<span class="normal">319</span>
-<span class="normal">320</span>
-<span class="normal">321</span>
-<span class="normal">322</span>
-<span class="normal">323</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">323</span>
 <span class="normal">324</span>
 <span class="normal">325</span>
 <span class="normal">326</span>
@@ -5776,8 +5799,20 @@ the forcing generated by a panel into its four corners.</p>
 <span class="normal">348</span>
 <span class="normal">349</span>
 <span class="normal">350</span>
-<span class="normal">351</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="nd">@singledispatch</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">split_to_vertex</span><span class="p">(</span><span class="n">arr</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">351</span>
+<span class="normal">352</span>
+<span class="normal">353</span>
+<span class="normal">354</span>
+<span class="normal">355</span>
+<span class="normal">356</span>
+<span class="normal">357</span>
+<span class="normal">358</span>
+<span class="normal">359</span>
+<span class="normal">360</span>
+<span class="normal">361</span>
+<span class="normal">362</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">split_to_vertex</span><span class="p">(</span>
+        <span class="n">arr</span><span class="p">:</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span><span class="p">,</span> <span class="n">axes</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Split the array into its vertex components along the specified axes. This corresponds to the process of splitting</span>
 <span class="sd">    the forcing generated by a panel into its four corners.</span>
@@ -5809,6 +5844,9 @@ the forcing generated by a panel into its four corners.</p>
         <span class="n">new_arr_</span> <span class="o">=</span> <span class="n">new_arr_</span><span class="o">.</span><span class="n">at</span><span class="p">[</span><span class="nb">tuple</span><span class="p">(</span><span class="n">index2</span><span class="p">)]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">arr_</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">new_arr_</span>
 
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">ArrayList</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ArrayList</span><span class="p">([</span><span class="n">split_to_vertex</span><span class="p">(</span><span class="n">sub_arr</span><span class="p">,</span> <span class="n">axes</span><span class="p">)</span> <span class="k">for</span> <span class="n">sub_arr</span> <span class="ow">in</span> <span class="n">arr</span><span class="p">])</span>
+
     <span class="k">for</span> <span class="n">ax</span> <span class="ow">in</span> <span class="n">axes</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">)</span> <span class="k">else</span> <span class="p">[</span><span class="n">axes</span><span class="p">]:</span>
         <span class="n">arr</span> <span class="o">=</span> <span class="n">_single_split_to_vertex</span><span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">ax</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">arr</span>
@@ -5831,7 +5869,7 @@ the forcing generated by a panel into its four corners.</p>
     <span class="n">shapes</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">[</span>
         <span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="n">ArrayListShape</span> <span class="o">|</span> <span class="kc">None</span>
     <span class="p">],</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -5898,7 +5936,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
       <tbody>
           <tr class="doc-section-item">
             <td>
-                  <code><span title="collections.OrderedDict">OrderedDict</span>[<span title="str">str</span>, <span title="jax.Array">Array</span> | <a class="autorefs autorefs-internal" title="ArrayList (flapjax.algebra.array_utils.ArrayList)" href="#flapjax.algebra.array_utils.ArrayList">ArrayList</a> | None]</code>
+                  <code><span title="collections.OrderedDict">OrderedDict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -5912,13 +5950,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">359</span>
-<span class="normal">360</span>
-<span class="normal">361</span>
-<span class="normal">362</span>
-<span class="normal">363</span>
-<span class="normal">364</span>
-<span class="normal">365</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">365</span>
 <span class="normal">366</span>
 <span class="normal">367</span>
 <span class="normal">368</span>
@@ -5941,9 +5973,15 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">385</span>
 <span class="normal">386</span>
 <span class="normal">387</span>
-<span class="normal">388</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vect_to_arrs</span><span class="p">(</span>
+<span class="normal">388</span>
+<span class="normal">389</span>
+<span class="normal">390</span>
+<span class="normal">391</span>
+<span class="normal">392</span>
+<span class="normal">393</span>
+<span class="normal">394</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">vect_to_arrs</span><span class="p">(</span>
         <span class="n">vect</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">shapes</span><span class="p">:</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">|</span> <span class="n">ArrayListShape</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span>
-<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Array</span> <span class="o">|</span> <span class="n">ArrayList</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">OrderedDict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Reconstruct a dictionary with a combination of key-Array and key-ArrayList pairs. The shapes of the arrays and array</span>
 <span class="sd">    lists are specified in the shapes argument, which is an ordered dictionary mapping</span>
@@ -6102,13 +6140,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/array_utils.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">391</span>
-<span class="normal">392</span>
-<span class="normal">393</span>
-<span class="normal">394</span>
-<span class="normal">395</span>
-<span class="normal">396</span>
-<span class="normal">397</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">397</span>
 <span class="normal">398</span>
 <span class="normal">399</span>
 <span class="normal">400</span>
@@ -6141,7 +6173,13 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">427</span>
 <span class="normal">428</span>
 <span class="normal">429</span>
-<span class="normal">430</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">construct_named_block_jacobian</span><span class="p">(</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">construct_named_block_jacobian</span><span class="p">(</span>
         <span class="n">entries</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">dict</span><span class="p">,</span> <span class="o">...</span><span class="p">],</span>
         <span class="n">keys</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
         <span class="n">widths</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">int</span><span class="p">],</span>
@@ -6299,13 +6337,13 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">19</span>
-<span class="normal">20</span>
-<span class="normal">21</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">21</span>
 <span class="normal">22</span>
 <span class="normal">23</span>
 <span class="normal">24</span>
-<span class="normal">25</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">matrix2</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">matrix2</span><span class="p">(</span><span class="n">mat</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Computes the square of a matrix.</span>
 <span class="sd">    :param mat: Matrix, ``(n, n)``.</span>
@@ -6389,13 +6427,13 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">28</span>
-<span class="normal">29</span>
-<span class="normal">30</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">30</span>
 <span class="normal">31</span>
 <span class="normal">32</span>
 <span class="normal">33</span>
-<span class="normal">34</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clip_to_pi</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Array</span><span class="p">):</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">clip_to_pi</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="n">Array</span><span class="p">):</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Clips an angle value to be within `[-pi, pi]`.</span>
 <span class="sd">    :param val: Scalar to bound.</span>
@@ -6480,13 +6518,13 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">37</span>
-<span class="normal">38</span>
-<span class="normal">39</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">39</span>
 <span class="normal">40</span>
 <span class="normal">41</span>
 <span class="normal">42</span>
-<span class="normal">43</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">chi</span><span class="p">(</span><span class="n">rmat</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">chi</span><span class="p">(</span><span class="n">rmat</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Converts a 3x3 rotation matrix to a 6x6 matrix used in spatial transformations.</span>
 <span class="sd">    :param rmat: Rotation matrix, ``(a, b)``.</span>
@@ -6641,9 +6679,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">46</span>
-<span class="normal">47</span>
-<span class="normal">48</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">48</span>
 <span class="normal">49</span>
 <span class="normal">50</span>
 <span class="normal">51</span>
@@ -6685,8 +6721,10 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">87</span>
 <span class="normal">88</span>
 <span class="normal">89</span>
-<span class="normal">90</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">finite_difference</span><span class="p">(</span>
-    <span class="n">i_</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">delta</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="normal">90</span>
+<span class="normal">91</span>
+<span class="normal">92</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">finite_difference</span><span class="p">(</span>
+        <span class="n">i_</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">delta</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">axis</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Compute the finite difference of the data at a given time step. This assumes that ``data[:i_+1]`` is available.</span>
@@ -6714,9 +6752,9 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_order2</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
         <span class="k">return</span> <span class="p">(</span>
-            <span class="mf">3.0</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span>
-            <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span>
-            <span class="o">+</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+                <span class="mf">3.0</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">0</span><span class="p">)]</span>
+                <span class="o">-</span> <span class="mf">4.0</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span>
+                <span class="o">+</span> <span class="n">data</span><span class="p">[</span><span class="n">_slice_order</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
         <span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">delta</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_err</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
@@ -6724,11 +6762,11 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
     <span class="c1"># use lower int_order when not enough data is available</span>
     <span class="c1"># for the instance where only a single data point is available, gradient is set to zero</span>
-    <span class="n">order</span><span class="p">:</span> <span class="n">Array</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="n">order</span><span class="p">,</span> <span class="n">i_</span><span class="p">))</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+    <span class="n">order_</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="n">order</span><span class="p">,</span> <span class="n">i_</span><span class="p">))</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">cond</span><span class="p">(</span>
-        <span class="n">order</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span>
+        <span class="n">order_</span> <span class="o">==</span> <span class="mi">0</span><span class="p">,</span>
         <span class="n">_order0</span><span class="p">,</span>
-        <span class="k">lambda</span><span class="p">:</span> <span class="n">cond</span><span class="p">(</span><span class="n">order</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">_order1</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">cond</span><span class="p">(</span><span class="n">order</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="n">_order2</span><span class="p">,</span> <span class="n">_err</span><span class="p">)),</span>
+        <span class="k">lambda</span><span class="p">:</span> <span class="n">cond</span><span class="p">(</span><span class="n">order_</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="n">_order1</span><span class="p">,</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">cond</span><span class="p">(</span><span class="n">order_</span> <span class="o">==</span> <span class="mi">2</span><span class="p">,</span> <span class="n">_order2</span><span class="p">,</span> <span class="n">_err</span><span class="p">)),</span>
     <span class="p">)</span>
 </code></pre></div></td></tr></table></div>
             </details>
@@ -6826,9 +6864,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 93</span>
-<span class="normal"> 94</span>
-<span class="normal"> 95</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal"> 95</span>
 <span class="normal"> 96</span>
 <span class="normal"> 97</span>
 <span class="normal"> 98</span>
@@ -6840,7 +6876,9 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">104</span>
 <span class="normal">105</span>
 <span class="normal">106</span>
-<span class="normal">107</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">exp_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">exp_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Computes the matrix exponential using truncated summation.</span>
 <span class="sd">    :param a: Algebra matrix to exponentiate, ``(n, n)``.</span>
@@ -6951,9 +6989,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">110</span>
-<span class="normal">111</span>
-<span class="normal">112</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">112</span>
 <span class="normal">113</span>
 <span class="normal">114</span>
 <span class="normal">115</span>
@@ -6967,7 +7003,9 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">123</span>
 <span class="normal">124</span>
 <span class="normal">125</span>
-<span class="normal">126</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log_sum</span><span class="p">(</span><span class="n">g</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">log_sum</span><span class="p">(</span><span class="n">g</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Computes the matrix logarithm using truncated summation.</span>
 <span class="sd">    :param g: Group matrix to exponentiate, ``(n, n)``.</span>
@@ -7078,9 +7116,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">129</span>
-<span class="normal">130</span>
-<span class="normal">131</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">131</span>
 <span class="normal">132</span>
 <span class="normal">133</span>
 <span class="normal">134</span>
@@ -7092,7 +7128,9 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">140</span>
 <span class="normal">141</span>
 <span class="normal">142</span>
-<span class="normal">143</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">t_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">143</span>
+<span class="normal">144</span>
+<span class="normal">145</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">t_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Computes the tangent operator truncated summation. This is used to validate other implementations.</span>
 <span class="sd">    :param a: Adjoint action matrix, ``(n, n)``</span>
@@ -7203,9 +7241,7 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">146</span>
-<span class="normal">147</span>
-<span class="normal">148</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">148</span>
 <span class="normal">149</span>
 <span class="normal">150</span>
 <span class="normal">151</span>
@@ -7219,7 +7255,9 @@ lists are specified in the shapes argument, which is an ordered dictionary mappi
 <span class="normal">159</span>
 <span class="normal">160</span>
 <span class="normal">161</span>
-<span class="normal">162</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">t_inv_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+<span class="normal">162</span>
+<span class="normal">163</span>
+<span class="normal">164</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">t_inv_sum</span><span class="p">(</span><span class="n">a</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">order</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">BASE_SUMMATION_ORDER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Computes the inverse tangent operator truncated summation.</span>
 <span class="sd">    :param a: Adjoint action matrix, ``(n, n)``</span>
@@ -7352,9 +7390,7 @@ argument names provided to the returned function.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">165</span>
-<span class="normal">166</span>
-<span class="normal">167</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">167</span>
 <span class="normal">168</span>
 <span class="normal">169</span>
 <span class="normal">170</span>
@@ -7366,10 +7402,12 @@ argument names provided to the returned function.</p>
 <span class="normal">176</span>
 <span class="normal">177</span>
 <span class="normal">178</span>
-<span class="normal">179</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacrev_kwargs</span><span class="p">(</span>
-    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
-    <span class="n">argnames</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-    <span class="n">allow_int</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+<span class="normal">179</span>
+<span class="normal">180</span>
+<span class="normal">181</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacrev_kwargs</span><span class="p">(</span>
+        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
+        <span class="n">argnames</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+        <span class="n">allow_int</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Custom reverse Jacobian routine which allows for keyword arguments.</span>
@@ -7480,9 +7518,7 @@ dynamic-adjoint residual blocks whose input state size is smaller than the resid
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">182</span>
-<span class="normal">183</span>
-<span class="normal">184</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">184</span>
 <span class="normal">185</span>
 <span class="normal">186</span>
 <span class="normal">187</span>
@@ -7492,9 +7528,11 @@ dynamic-adjoint residual blocks whose input state size is smaller than the resid
 <span class="normal">191</span>
 <span class="normal">192</span>
 <span class="normal">193</span>
-<span class="normal">194</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacfwd_kwargs</span><span class="p">(</span>
-    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
-    <span class="n">argnames</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+<span class="normal">194</span>
+<span class="normal">195</span>
+<span class="normal">196</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacfwd_kwargs</span><span class="p">(</span>
+        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
+        <span class="n">argnames</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Forward-mode counterpart of :func:`jacrev_kwargs`. Prefer this when the input dimension for the selected</span>
@@ -7514,6 +7552,272 @@ dynamic-adjoint residual blocks whose input state size is smaller than the resid
 <div class="doc doc-object doc-function">
 
 
+<h4 id="flapjax.algebra.base.resolve_adjoint_i_ts_range" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">resolve_adjoint_i_ts_range</span>
+
+
+<a href="#flapjax.algebra.base.resolve_adjoint_i_ts_range" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="doc-signature highlight"><pre><span></span><code><span class="nf">resolve_adjoint_i_ts_range</span><span class="p">(</span>
+    <span class="n">n_tstep</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+    <span class="n">i_ts_adjoint_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+    <span class="n">get_full_states</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Array</span><span class="p">],</span> <span class="n">Any</span><span class="p">],</span>
+    <span class="n">objective</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span> <span class="n">Array</span><span class="p">],</span>
+    <span class="n">dv</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Array</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Resolve a dynamic adjoint sweep's <code>(start, end)</code> time-step range, auto-detecting <code>end</code>.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>n_tstep</code>
+            </td>
+            <td>
+                  <code><span title="int">int</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Number of time steps in the trajectory.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>i_ts_adjoint_range</code>
+            </td>
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="int">int</span> | None, <span title="int">int</span> | None]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>(start, end)</code> as passed to <code>dynamic_adjoint</code>; either may be <code>None</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>get_full_states</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[[<span title="jax.Array">Array</span>], <span title="typing.Any">Any</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Callable returning the full states at a given time step index.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>objective</code>
+            </td>
+            <td>
+                  <code><span title="collections.abc.Callable">Callable</span>[[<span title="typing.Any">Any</span>, <span title="typing.Any">Any</span>, <span title="jax.Array">Array</span>], <span title="jax.Array">Array</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Objective function <code>(full_states, dv, i_ts) -&gt; Array</code>, as passed to <code>dynamic_adjoint</code>.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>dv</code>
+            </td>
+            <td>
+                  <code><span title="typing.Any">Any</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Design variables obtained via <code>get_design_variables</code> for the same <code>grads_to_compute</code> that will
+be used by the adjoint sweep.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="int">int</span>, <span title="int">int</span> | <span title="jax.Array">Array</span>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Resolved <code>(i_ts_start_adj, i_ts_end_adj)</code>.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+            <details class="mkdocstrings-source">
+              <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">428</span>
+<span class="normal">429</span>
+<span class="normal">430</span>
+<span class="normal">431</span>
+<span class="normal">432</span>
+<span class="normal">433</span>
+<span class="normal">434</span>
+<span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span>
+<span class="normal">444</span>
+<span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span>
+<span class="normal">473</span>
+<span class="normal">474</span>
+<span class="normal">475</span>
+<span class="normal">476</span>
+<span class="normal">477</span>
+<span class="normal">478</span>
+<span class="normal">479</span>
+<span class="normal">480</span>
+<span class="normal">481</span>
+<span class="normal">482</span>
+<span class="normal">483</span>
+<span class="normal">484</span>
+<span class="normal">485</span>
+<span class="normal">486</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">resolve_adjoint_i_ts_range</span><span class="p">(</span>
+        <span class="n">n_tstep</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+        <span class="n">i_ts_adjoint_range</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+        <span class="n">get_full_states</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Array</span><span class="p">],</span> <span class="n">Any</span><span class="p">],</span>
+        <span class="n">objective</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span> <span class="n">Array</span><span class="p">],</span>
+        <span class="n">dv</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Array</span><span class="p">]:</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
+<span class="sd">    Resolve a dynamic adjoint sweep's ``(start, end)`` time-step range, auto-detecting ``end``.</span>
+<span class="sd">    :param n_tstep: Number of time steps in the trajectory.</span>
+<span class="sd">    :param i_ts_adjoint_range: ``(start, end)`` as passed to ``dynamic_adjoint``; either may be ``None``.</span>
+<span class="sd">    :param get_full_states: Callable returning the full states at a given time step index.</span>
+<span class="sd">    :param objective: Objective function ``(full_states, dv, i_ts) -&gt; Array``, as passed to ``dynamic_adjoint``.</span>
+<span class="sd">    :param dv: Design variables obtained via ``get_design_variables`` for the same ``grads_to_compute`` that will</span>
+<span class="sd">    be used by the adjoint sweep.</span>
+<span class="sd">    :return: Resolved ``(i_ts_start_adj, i_ts_end_adj)``.</span>
+<span class="sd">    """</span>
+    <span class="n">i_ts_start_adj</span><span class="p">,</span> <span class="n">i_ts_end_adj</span> <span class="o">=</span> <span class="n">i_ts_adjoint_range</span>
+    <span class="n">i_ts_start_adj_</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">i_ts_start_adj</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">i_ts_start_adj</span>
+    <span class="k">if</span> <span class="n">i_ts_start_adj_</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"i_ts_adjoint_range start must be &gt;= 1, got </span><span class="si">{</span><span class="n">i_ts_start_adj_</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">i_ts_end_adj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">i_ts_end_adj</span> <span class="o">&gt;</span> <span class="n">n_tstep</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"i_ts_adjoint_range end must be &lt;= n_tstep - 1 = </span><span class="si">{</span><span class="n">n_tstep</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">, got "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i_ts_end_adj</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">i_ts_end_adj</span> <span class="o">&lt;</span> <span class="n">i_ts_start_adj_</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"i_ts_adjoint_range end (</span><span class="si">{</span><span class="n">i_ts_end_adj</span><span class="si">}</span><span class="s2">) must be &gt;= start "</span>
+                <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">i_ts_start_adj_</span><span class="si">}</span><span class="s2">)"</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="n">i_ts_start_adj_</span><span class="p">,</span> <span class="n">i_ts_end_adj</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_step_has_nonzero_grad</span><span class="p">(</span><span class="n">i_ts</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
+        <span class="n">full_states_i</span> <span class="o">=</span> <span class="n">get_full_states</span><span class="p">(</span><span class="n">i_ts</span><span class="p">)</span>
+        <span class="n">p_j_p_q</span><span class="p">,</span> <span class="n">p_j_p_x</span> <span class="o">=</span> <span class="n">jacrev</span><span class="p">(</span>
+            <span class="k">lambda</span> <span class="n">fs</span><span class="p">,</span> <span class="n">dv_</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="n">objective</span><span class="p">(</span><span class="n">fs</span><span class="p">,</span> <span class="n">dv_</span><span class="p">,</span> <span class="n">i_ts</span><span class="p">)),</span>
+            <span class="n">argnums</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span>
+            <span class="n">allow_int</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="p">)(</span><span class="n">full_states_i</span><span class="p">,</span> <span class="n">dv</span><span class="p">)</span>
+        <span class="n">leaves</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">tree_util</span><span class="o">.</span><span class="n">tree_leaves</span><span class="p">((</span><span class="n">p_j_p_q</span><span class="p">,</span> <span class="n">p_j_p_x</span><span class="p">))</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">leaves</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">jnp</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">jnp</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">leaf</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">leaf</span> <span class="ow">in</span> <span class="n">leaves</span><span class="p">]))</span>
+
+    <span class="n">nonzero</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">_step_has_nonzero_grad</span><span class="p">)(</span><span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_tstep</span><span class="p">))</span>
+    <span class="n">step_idx</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">n_tstep</span><span class="p">)</span>
+    <span class="n">last_nonzero_idx</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">nonzero</span><span class="p">,</span> <span class="n">step_idx</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))</span>
+    <span class="n">i_ts_end_adj_resolved</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span>
+        <span class="n">jnp</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">last_nonzero_idx</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">n_tstep</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">last_nonzero_idx</span><span class="p">),</span>
+        <span class="n">i_ts_start_adj_</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># concretise eagerly when possible</span>
+        <span class="k">return</span> <span class="n">i_ts_start_adj_</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">i_ts_end_adj_resolved</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">jax</span><span class="o">.</span><span class="n">errors</span><span class="o">.</span><span class="n">ConcretizationTypeError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">i_ts_start_adj_</span><span class="p">,</span> <span class="n">i_ts_end_adj_resolved</span>
+</code></pre></div></td></tr></table></div>
+            </details>
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="flapjax.algebra.base.jacrev_custom" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">jacrev_custom</span>
 
@@ -7521,9 +7825,7 @@ dynamic-adjoint residual blocks whose input state size is smaller than the resid
 <a href="#flapjax.algebra.base.jacrev_custom" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="doc-signature highlight"><pre><span></span><code><span class="nf">jacrev_custom</span><span class="p">(</span>
     <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
-    <span class="n">jac_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span>
-        <span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Array</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span>
-    <span class="p">],</span>
+    <span class="n">jac_options</span><span class="p">:</span> <span class="n">JacOptions</span><span class="p">,</span>
     <span class="n">mode</span><span class="p">:</span> <span class="n">ADMode</span> <span class="o">=</span> <span class="s2">"reverse"</span><span class="p">,</span>
     <span class="n">map_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span>
@@ -7566,7 +7868,7 @@ dynamic-adjoint residual blocks whose input state size is smaller than the resid
                 <code>jac_options</code>
             </td>
             <td>
-                  <code><span title="dict">dict</span>[<span title="str">str</span>, <span title="collections.abc.Callable">Callable</span>[[<span title="dict">dict</span>[<span title="str">str</span>, <span title="typing.Any">Any</span>]], <span title="jax.Array">Array</span>] | None]</code>
+                  <code><span title="flapjax.algebra.base.JacOptions">JacOptions</span></code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -7641,72 +7943,72 @@ expense of computation time.</p>
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/flapjax/algebra/base.py</code></summary>
-              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">426</span>
-<span class="normal">427</span>
-<span class="normal">428</span>
-<span class="normal">429</span>
-<span class="normal">430</span>
-<span class="normal">431</span>
-<span class="normal">432</span>
-<span class="normal">433</span>
-<span class="normal">434</span>
-<span class="normal">435</span>
-<span class="normal">436</span>
-<span class="normal">437</span>
-<span class="normal">438</span>
-<span class="normal">439</span>
-<span class="normal">440</span>
-<span class="normal">441</span>
-<span class="normal">442</span>
-<span class="normal">443</span>
-<span class="normal">444</span>
-<span class="normal">445</span>
-<span class="normal">446</span>
-<span class="normal">447</span>
-<span class="normal">448</span>
-<span class="normal">449</span>
-<span class="normal">450</span>
-<span class="normal">451</span>
-<span class="normal">452</span>
-<span class="normal">453</span>
-<span class="normal">454</span>
-<span class="normal">455</span>
-<span class="normal">456</span>
-<span class="normal">457</span>
-<span class="normal">458</span>
-<span class="normal">459</span>
-<span class="normal">460</span>
-<span class="normal">461</span>
-<span class="normal">462</span>
-<span class="normal">463</span>
-<span class="normal">464</span>
-<span class="normal">465</span>
-<span class="normal">466</span>
-<span class="normal">467</span>
-<span class="normal">468</span>
-<span class="normal">469</span>
-<span class="normal">470</span>
-<span class="normal">471</span>
-<span class="normal">472</span>
-<span class="normal">473</span>
-<span class="normal">474</span>
-<span class="normal">475</span>
-<span class="normal">476</span>
-<span class="normal">477</span>
-<span class="normal">478</span>
-<span class="normal">479</span>
-<span class="normal">480</span>
-<span class="normal">481</span>
-<span class="normal">482</span>
-<span class="normal">483</span>
-<span class="normal">484</span>
-<span class="normal">485</span>
-<span class="normal">486</span>
-<span class="normal">487</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacrev_custom</span><span class="p">(</span>
-    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
-    <span class="n">jac_options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span> <span class="n">Array</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
-    <span class="n">mode</span><span class="p">:</span> <span class="n">ADMode</span> <span class="o">=</span> <span class="s2">"reverse"</span><span class="p">,</span>
-    <span class="n">map_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+              <div class="highlight"><table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre><span></span><span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span>
+<span class="normal">506</span>
+<span class="normal">507</span>
+<span class="normal">508</span>
+<span class="normal">509</span>
+<span class="normal">510</span>
+<span class="normal">511</span>
+<span class="normal">512</span>
+<span class="normal">513</span>
+<span class="normal">514</span>
+<span class="normal">515</span>
+<span class="normal">516</span>
+<span class="normal">517</span>
+<span class="normal">518</span>
+<span class="normal">519</span>
+<span class="normal">520</span>
+<span class="normal">521</span>
+<span class="normal">522</span>
+<span class="normal">523</span>
+<span class="normal">524</span>
+<span class="normal">525</span>
+<span class="normal">526</span>
+<span class="normal">527</span>
+<span class="normal">528</span>
+<span class="normal">529</span>
+<span class="normal">530</span>
+<span class="normal">531</span>
+<span class="normal">532</span>
+<span class="normal">533</span>
+<span class="normal">534</span>
+<span class="normal">535</span>
+<span class="normal">536</span>
+<span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span>
+<span class="normal">542</span>
+<span class="normal">543</span>
+<span class="normal">544</span>
+<span class="normal">545</span>
+<span class="normal">546</span>
+<span class="normal">547</span>
+<span class="normal">548</span>
+<span class="normal">549</span>
+<span class="normal">550</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">jacrev_custom</span><span class="p">(</span>
+        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">Array</span><span class="p">],</span>
+        <span class="n">jac_options</span><span class="p">:</span> <span class="n">JacOptions</span><span class="p">,</span>
+        <span class="n">mode</span><span class="p">:</span> <span class="n">ADMode</span> <span class="o">=</span> <span class="s2">"reverse"</span><span class="p">,</span>
+        <span class="n">map_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Obtain the Jacobians of the function `func` with respect to a chosen set of arguments.</span>
@@ -8249,7 +8551,7 @@ See https://en.wikipedia.org/wiki/Gaussian_quadrature.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Computes the Lie bracket of two se(3) elements, :math:<code>\tilde{a}\tilde{b} - \tilde{b}\tilde{a}</code>.</p>
+        <p>Computes the Lie bracket of two se(3) elements :math:<code>\tilde{a}\tilde{b} - \tilde{b}\tilde{a}</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -8336,7 +8638,7 @@ See https://en.wikipedia.org/wiki/Gaussian_quadrature.</p>
 <span class="normal">30</span>
 <span class="normal">31</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">bracket_se3</span><span class="p">(</span><span class="n">a_vec</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">b_vec</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Computes the Lie bracket of two se(3) elements, :math:`\tilde{a}\tilde{b} - \tilde{b}\tilde{a}`.</span>
+<span class="sd">    Computes the Lie bracket of two se(3) elements :math:`\tilde{a}\tilde{b} - \tilde{b}\tilde{a}`.</span>
 <span class="sd">    :param a_vec: Lie algebra vector in se(3), ``(6, )``.</span>
 <span class="sd">    :param b_vec: Lie algebra vector in se(3), ``(6, )``.</span>
 <span class="sd">    :return: Lie bracket, ``(4, 4)``.</span>
@@ -10674,7 +10976,7 @@ by Sonneville, 2015, Eq 6.145, p. 90.</p>
     <div class="doc doc-contents ">
 
         <p>Time derivative of the matrix which described perturbations in the algebra element along an element with respect to
-the algebra elements at both ends of the element, :math:<code>\dot{Q}(s, \mathbf{d})</code>.</p>
+the algebra elements at both ends of the element :math:<code>\dot{Q}(s, \mathbf{d})</code>.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -10801,7 +11103,7 @@ the algebra elements at both ends of the element, :math:<code>\dot{Q}(s, \mathbf
 <span class="normal">372</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">q_dot</span><span class="p">(</span><span class="n">s_l</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">d</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">d_dot</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">ad_inv</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    Time derivative of the matrix which described perturbations in the algebra element along an element with respect to</span>
-<span class="sd">    the algebra elements at both ends of the element, :math:`\dot{Q}(s, \mathbf{d})`.</span>
+<span class="sd">    the algebra elements at both ends of the element :math:`\dot{Q}(s, \mathbf{d})`.</span>
 <span class="sd">    :param s_l: Relative position along the element :math:`\frac{s}{l0} \in [0, 1]`, ().</span>
 <span class="sd">    :param d: Relative se(3) configuration vector, ``(6, )``.</span>
 <span class="sd">    :param d_dot: Time derivative of relative se(3) configuration vector, ``(6, )``.</span>
@@ -11072,7 +11374,7 @@ gradients.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Computes the alpha function for SO(3) operations, :math:<code>\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|</code>.
+        <p>Computes the alpha function for SO(3) operations :math:<code>\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|</code>.
 Formulation from Geometrically exact beam finite element formulated on the special Euclidean group SE(3), by
 Sonneville et al., 2013, Eq A.4. Expressed with the sinc function to keep it valid even as the angle approaches zero.</p>
 
@@ -11143,7 +11445,7 @@ Sonneville et al., 2013, Eq A.4. Expressed with the sinc function to keep it val
 <span class="normal">51</span>
 <span class="normal">52</span></pre></div></td><td class="code"><div><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">alpha</span><span class="p">(</span><span class="n">b</span><span class="p">:</span> <span class="n">Array</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
-<span class="sd">    Computes the alpha function for SO(3) operations, :math:`\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|`.</span>
+<span class="sd">    Computes the alpha function for SO(3) operations :math:`\alpha(\mathbf{b}) = \sin(\|\mathbf{b}\|) / \|\mathbf{b}\|`.</span>
 <span class="sd">    Formulation from Geometrically exact beam finite element formulated on the special Euclidean group SE(3), by</span>
 <span class="sd">    Sonneville et al., 2013, Eq A.4. Expressed with the sinc function to keep it valid even as the angle approaches zero.</span>
 <span class="sd">    :param b: Input vector, ``(3, )``.</span>
@@ -13044,7 +13346,7 @@ the angle approaches zero.</p>
     <div class="doc doc-contents ">
 
         <p>For a beam with constant curvature, with base node at the origin and curvature in the positive z direction
-(i.e., existing in the x_target-y plane with z=0), obtain the coordinates along the beam length for</p>
+(i.e., existing in the x_target-y plane with z=0), obtain the coordinates along the beam length for.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -13067,7 +13369,7 @@ the angle approaches zero.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Curvature of the element, <code>()</code></p>
+                <p>Curvature of the element, <code>()</code>.</p>
               </div>
             </td>
             <td>
@@ -13083,7 +13385,7 @@ the angle approaches zero.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Position along the beam length, <code>()</code></p>
+                <p>Position along the beam length, <code>()</code>.</p>
               </div>
             </td>
             <td>
@@ -13099,7 +13401,7 @@ the angle approaches zero.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Direction of moment applied, either <code>y</code> or <code>z</code></p>
+                <p>Direction of moment applied, either <code>y</code> or <code>z</code>.</p>
               </div>
             </td>
             <td>
@@ -13161,10 +13463,10 @@ the angle approaches zero.</p>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Array</span><span class="p">:</span>
 <span class="w">    </span><span class="sa">r</span><span class="sd">"""</span>
 <span class="sd">    For a beam with constant curvature, with base node at the origin and curvature in the positive z direction</span>
-<span class="sd">    (i.e., existing in the x_target-y plane with z=0), obtain the coordinates along the beam length for</span>
-<span class="sd">    :param kappa: Curvature of the element, ``()``</span>
-<span class="sd">    :param s: Position along the beam length, ``()``</span>
-<span class="sd">    :param direction: Direction of moment applied, either ``y`` or ``z``</span>
+<span class="sd">    (i.e., existing in the x_target-y plane with z=0), obtain the coordinates along the beam length for.</span>
+<span class="sd">    :param kappa: Curvature of the element, ``()``.</span>
+<span class="sd">    :param s: Position along the beam length, ``()``.</span>
+<span class="sd">    :param direction: Direction of moment applied, either ``y`` or ``z``.</span>
 <span class="sd">    :return: Coordinate of point along the beam, ``(3, )``.</span>
 <span class="sd">    """</span>
 

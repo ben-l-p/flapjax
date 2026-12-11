@@ -2594,6 +2594,9 @@ axis on every array.</p>
 </tr>
 </tbody>
 </table>
+<p><code>f_cut</code> is computed by cutting the beam tree at each node and summing everything outboard of it; the nodes with
+prescribed DOFs are treated as the root of the load path. For a free-flying structure (no prescribed DOFs), node 0 is
+used as the root instead.</p>
 <h3 id="dynamics">Dynamics<a class="headerlink" href="#dynamics" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

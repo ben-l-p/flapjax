@@ -2686,7 +2686,6 @@ os.environ["XLA_FLAGS"] = (
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">copy</span><span class="w"> </span><span class="kn">import</span> <span class="n">deepcopy</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
@@ -2703,7 +2702,6 @@ os.environ["XLA_FLAGS"] = (
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">import time
 from copy import deepcopy
-from typing import cast
 
 import jax
 import matplotlib.pyplot as plt
@@ -2756,7 +2754,7 @@ assert jax.device_count() == n_case, (
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">u_inf_mag</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span>  <span class="c1"># free-stream velocity magnitude</span>
 <span class="n">physical_time</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">10.0</span>
 
-<span class="n">gust_lengths</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span> <span class="mf">5.0</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span> <span class="n">n_gust_length</span><span class="p">)</span>
+<span class="n">gust_lengths</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.2</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span> <span class="mf">10.0</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span> <span class="n">n_gust_length</span><span class="p">)</span>
 <span class="n">gust_amplitudes</span> <span class="o">=</span> <span class="p">(</span>
     <span class="n">jnp</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="n">n_gust_amplitude</span><span class="p">)</span> <span class="k">if</span> <span class="n">n_gust_amplitude</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">[</span><span class="mf">0.3</span><span class="p">]</span>
 <span class="p">)</span>
@@ -2764,7 +2762,7 @@ assert jax.device_count() == n_case, (
 <div class="clipboard-copy-txt" id="cell-3">u_inf_mag: float = 10.0  # free-stream velocity magnitude
 physical_time: float = 10.0
 
-gust_lengths = jnp.linspace(0.1 * u_inf_mag, 5.0 * u_inf_mag, n_gust_length)
+gust_lengths = jnp.linspace(0.2 * u_inf_mag, 10.0 * u_inf_mag, n_gust_length)
 gust_amplitudes = (
     jnp.linspace(0.0, 0.5, n_gust_amplitude) if n_gust_amplitude &gt; 1 else [0.3]
 )</div>
@@ -2925,7 +2923,7 @@ static_sol, trim_vars = base_hale.trim(
             <span class="n">relative_motion</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="n">gust_length</span><span class="o">=</span><span class="n">gust_length</span><span class="p">,</span>
             <span class="n">gust_amplitude</span><span class="o">=</span><span class="n">gust_amplitude</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span>
-            <span class="n">gust_x0</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">gust_length</span> <span class="o">-</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+            <span class="n">gust_x0</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">*</span> <span class="n">gust_length</span> <span class="o">-</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
         <span class="p">)</span>
         <span class="n">new_case</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="n">base_hale</span><span class="p">)</span>
         <span class="n">new_case</span><span class="o">.</span><span class="n">aero</span><span class="o">.</span><span class="n">flowfield</span> <span class="o">=</span> <span class="n">gust_flowfield</span>
@@ -2942,7 +2940,7 @@ for gust_length in gust_lengths:
             relative_motion=False,
             gust_length=gust_length,
             gust_amplitude=gust_amplitude * u_inf_mag,
-            gust_x0=jnp.array((-2.0 * gust_length - 10.0, 0.0, 0.0)),
+            gust_x0=jnp.array((-1.0 * gust_length - 10.0, 0.0, 0.0)),
         )
         new_case = deepcopy(base_hale)
         new_case.aero.flowfield = gust_flowfield
@@ -3062,7 +3060,7 @@ print(f"Time per case: {(t_end - t_start) / n_case:.2f} seconds")</div>
 <span class="n">cmap</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s2">"viridis"</span><span class="p">)</span>
 
 <span class="c1"># noinspection PyArgumentList</span>
-<span class="n">norm</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Normalize</span><span class="p">,</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">gust_lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">gust_lengths</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])))</span>
+<span class="n">norm</span> <span class="o">=</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">gust_lengths</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">gust_lengths</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
 
 <span class="n">titles</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Torsional"</span><span class="p">,</span> <span class="s2">"In-plane bending"</span><span class="p">,</span> <span class="s2">"Out-of-plane bending"</span><span class="p">]</span>
 
@@ -3086,7 +3084,7 @@ print(f"Time per case: {(t_end - t_start) / n_case:.2f} seconds")</div>
 cmap = plt.get_cmap("viridis")
 
 # noinspection PyArgumentList
-norm = cast(Normalize, Normalize(vmin=float(gust_lengths[0]), vmax=float(gust_lengths[-1])))
+norm = Normalize(vmin=float(gust_lengths[0]), vmax=float(gust_lengths[-1]))
 
 titles = ["Torsional", "In-plane bending", "Out-of-plane bending"]
 

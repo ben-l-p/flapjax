@@ -2827,7 +2827,7 @@ for the trim solve (clamped aircraft, moving air).</p>
     <span class="n">relative_motion</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">gust_length</span><span class="o">=</span><span class="n">gust_length</span><span class="p">,</span>
     <span class="n">gust_amplitude</span><span class="o">=</span><span class="n">gust_intensity</span> <span class="o">*</span> <span class="n">u_inf_mag</span><span class="p">,</span>
-    <span class="n">gust_x0</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="o">-</span><span class="mf">2.0</span> <span class="o">*</span> <span class="n">gust_length</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
+    <span class="n">gust_x0</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">((</span><span class="o">-</span><span class="mf">1.0</span> <span class="o">*</span> <span class="n">gust_length</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)),</span>
 <span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-3">flowfield = OneMinusCosineFlowField(
@@ -2836,7 +2836,7 @@ for the trim solve (clamped aircraft, moving air).</p>
     relative_motion=True,
     gust_length=gust_length,
     gust_amplitude=gust_intensity * u_inf_mag,
-    gust_x0=jnp.array((-2.0 * gust_length, 0.0, 0.0)),
+    gust_x0=jnp.array((-1.0 * gust_length, 0.0, 0.0)),
 )</div>
 </div>
 </div>

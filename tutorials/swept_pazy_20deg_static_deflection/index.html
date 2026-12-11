@@ -2458,7 +2458,6 @@ os.environ["XLA_FLAGS"] = (
 </clipboard-copy>
 </div>
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">cast</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">jax</span><span class="w"> </span><span class="kn">import</span> <span class="n">Array</span>
@@ -2472,7 +2471,6 @@ os.environ["XLA_FLAGS"] = (
 <span class="kn">from</span><span class="w"> </span><span class="nn">flapjax.utils.print_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">set_verbosity</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-2">import time
-from typing import cast
 
 import jax
 from jax import Array
@@ -3021,7 +3019,7 @@ tip_aoa_plot_data = (tip_aoa_alpha_0, tip_aoa_alpha_1, tip_aoa_alpha_3, tip_aoa_
 <div class="highlight-ipynb hl-python"><pre><span></span><span class="n">alphas_deg</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">rad2deg</span><span class="p">(</span><span class="n">alphas</span><span class="p">)</span>
 
 <span class="c1"># noinspection PyArgumentList</span>
-<span class="n">norm</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Normalize</span><span class="p">,</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alphas_deg</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alphas_deg</span><span class="o">.</span><span class="n">max</span><span class="p">())))</span>
+<span class="n">norm</span> <span class="o">=</span> <span class="n">Normalize</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alphas_deg</span><span class="o">.</span><span class="n">min</span><span class="p">()),</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">alphas_deg</span><span class="o">.</span><span class="n">max</span><span class="p">()))</span>
 
 <span class="n">cmap</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">get_cmap</span><span class="p">(</span><span class="s2">"viridis"</span><span class="p">)</span>
 
@@ -3047,7 +3045,7 @@ tip_aoa_plot_data = (tip_aoa_alpha_0, tip_aoa_alpha_1, tip_aoa_alpha_3, tip_aoa_
 <div class="clipboard-copy-txt" id="cell-9">alphas_deg = jnp.rad2deg(alphas)
 
 # noinspection PyArgumentList
-norm = cast(Normalize, Normalize(vmin=float(alphas_deg.min()), vmax=float(alphas_deg.max())))
+norm = Normalize(vmin=float(alphas_deg.min()), vmax=float(alphas_deg.max()))
 
 cmap = plt.get_cmap("viridis")
 

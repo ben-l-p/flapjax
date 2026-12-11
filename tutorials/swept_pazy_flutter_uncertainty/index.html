@@ -3967,12 +3967,14 @@ fd_grad_stiff, rel_err_stiff = fd_error_sweep(
         <span class="s2">"rel_step"</span><span class="p">,</span> <span class="s2">"fd_grad_mass"</span><span class="p">,</span> <span class="s2">"adjoint_mass"</span><span class="p">,</span> <span class="s2">"rel_err_mass"</span><span class="p">,</span>
         <span class="sa">f</span><span class="s2">"fd_grad_</span><span class="si">{</span><span class="n">field_stiff</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"adjoint_</span><span class="si">{</span><span class="n">field_stiff</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"rel_err_</span><span class="si">{</span><span class="n">field_stiff</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
     <span class="p">]</span>
-    <span class="n">fd_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">REL_STEPS</span><span class="p">),</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fd_grad_mass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">REL_STEPS</span><span class="p">),</span> <span class="n">mass_adj_grad</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rel_err_mass</span><span class="p">),</span>
-        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fd_grad_stiff</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">REL_STEPS</span><span class="p">),</span> <span class="n">stiff_adj_grad</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rel_err_stiff</span><span class="p">),</span>
+    <span class="n">rel_steps_np</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">REL_STEPS</span><span class="p">)</span>
+    <span class="n">fd_data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">((</span>
+        <span class="n">rel_steps_np</span><span class="p">,</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fd_grad_mass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">rel_steps_np</span><span class="p">,</span> <span class="n">mass_adj_grad</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rel_err_mass</span><span class="p">),</span>
+        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">fd_grad_stiff</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full_like</span><span class="p">(</span><span class="n">rel_steps_np</span><span class="p">,</span> <span class="n">stiff_adj_grad</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">rel_err_stiff</span><span class="p">),</span>
     <span class="p">))</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"fd_sweep.txt"</span><span class="p">,</span> <span class="n">fd_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fd_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">fd_file</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"fd_sweep.txt"</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">fd_file</span><span class="p">,</span> <span class="n">fd_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">fd_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-11">fig, ax = plt.subplots(figsize=(6, 4.5))
 ax.loglog(REL_STEPS, rel_err_mass, marker="o", label=f"Node {idx_mass + 1} mass")
@@ -3996,13 +3998,14 @@ if WRITE_TXT_OUTPUT:
         "rel_step", "fd_grad_mass", "adjoint_mass", "rel_err_mass",
         f"fd_grad_{field_stiff}", f"adjoint_{field_stiff}", f"rel_err_{field_stiff}",
     ]
-    fd_data = np.column_stack((
-        np.asarray(REL_STEPS),
-        np.asarray(fd_grad_mass), np.full_like(np.asarray(REL_STEPS), mass_adj_grad), np.asarray(rel_err_mass),
-        np.asarray(fd_grad_stiff), np.full_like(np.asarray(REL_STEPS), stiff_adj_grad), np.asarray(rel_err_stiff),
+    rel_steps_np: np.ndarray = np.asarray(REL_STEPS)
+    fd_data: np.ndarray = np.column_stack((
+        rel_steps_np,
+        np.asarray(fd_grad_mass), np.full_like(rel_steps_np, mass_adj_grad), np.asarray(rel_err_mass),
+        np.asarray(fd_grad_stiff), np.full_like(rel_steps_np, stiff_adj_grad), np.asarray(rel_err_stiff),
     ))
-    np.savetxt(OUTPUT_DIR / "fd_sweep.txt", fd_data, header=" ".join(fd_header), comments="")
-</div>
+    fd_file: Path = OUTPUT_DIR / "fd_sweep.txt"
+    np.savetxt(fd_file, fd_data, header=" ".join(fd_header), comments="")</div>
 </div>
 </div>
 </div>
@@ -4333,7 +4336,9 @@ if WRITE_TXT_OUTPUT:
 </div>
 </clipboard-copy>
 </div>
-<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">cat_names_sorted</span><span class="p">,</span> <span class="n">cat_var_sorted</span> <span class="o">=</span> <span class="nb">zip</span><span class="p">(</span><span class="o">*</span><span class="nb">sorted</span><span class="p">(</span><span class="n">CATEGORY_VAR</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<div class="highlight-ipynb hl-python"><pre><span></span><span class="n">cat_sorted</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">CATEGORY_VAR</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">kv</span><span class="p">:</span> <span class="n">kv</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">reverse</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">cat_names_sorted</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cat_sorted</span><span class="p">]</span>
+<span class="n">cat_var_sorted</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">var</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">var</span> <span class="ow">in</span> <span class="n">cat_sorted</span><span class="p">]</span>
 <span class="n">cat_pct_sorted</span> <span class="o">=</span> <span class="p">[</span><span class="mf">100.0</span> <span class="o">*</span> <span class="n">v</span> <span class="o">/</span> <span class="n">var_Uf</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">cat_var_sorted</span><span class="p">]</span>
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">6.5</span><span class="p">,</span> <span class="mf">4.5</span><span class="p">))</span>
 <span class="n">bars</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">cat_names_sorted</span><span class="p">,</span> <span class="n">cat_pct_sorted</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"tab:blue"</span><span class="p">)</span>
@@ -4343,7 +4348,9 @@ if WRITE_TXT_OUTPUT:
 <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
-<div class="clipboard-copy-txt" id="cell-14">cat_names_sorted, cat_var_sorted = zip(*sorted(CATEGORY_VAR.items(), key=lambda kv: kv[1], reverse=True))
+<div class="clipboard-copy-txt" id="cell-14">cat_sorted = sorted(CATEGORY_VAR.items(), key=lambda kv: kv[1], reverse=True)
+cat_names_sorted: list[str] = [name for name, _ in cat_sorted]
+cat_var_sorted: list[float] = [var for _, var in cat_sorted]
 cat_pct_sorted = [100.0 * v / var_Uf for v in cat_var_sorted]
 fig, ax = plt.subplots(figsize=(6.5, 4.5))
 bars = ax.bar(cat_names_sorted, cat_pct_sorted, color="tab:blue")
@@ -4437,15 +4444,17 @@ plt.show()</div>
 
     <span class="n">node_header</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"y_b"</span><span class="p">,</span> <span class="s2">"dUf_dmass"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">CG_FIELDS</span><span class="p">),</span>
                    <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">INERTIA_FIELDS</span><span class="p">)]</span>
-    <span class="n">node_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
-        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span</span><span class="p">)</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dmass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dcg</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dinertia_plot</span><span class="p">)))</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"spanwise_sensitivities_nodes.txt"</span><span class="p">,</span> <span class="n">node_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">node_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">node_data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
+        <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dmass</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dcg</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">dVf_dinertia_plot</span><span class="p">)))</span>
+    <span class="n">node_file</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"spanwise_sensitivities_nodes.txt"</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">node_file</span><span class="p">,</span> <span class="n">node_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">node_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 
     <span class="n">elem_header</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"y_b"</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="sa">f</span><span class="s2">"dUf_d</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">STIFFNESS_FIELDS</span><span class="p">)]</span>
-    <span class="n">elem_data</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span>
-        <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span_elem</span><span class="p">)</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">SENSITIVITIES</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">STIFFNESS_FIELDS</span><span class="p">]</span>
-    <span class="p">)</span>
-    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"spanwise_sensitivities_elements.txt"</span><span class="p">,</span> <span class="n">elem_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">elem_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">elem_columns</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y_span_elem</span> <span class="o">/</span> <span class="n">B_SEMISPAN</span><span class="p">)]</span>
+    <span class="n">elem_columns</span> <span class="o">+=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">SENSITIVITIES</span><span class="p">[</span><span class="n">field</span><span class="p">])</span> <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">STIFFNESS_FIELDS</span><span class="p">]</span>
+    <span class="n">elem_data</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">column_stack</span><span class="p">(</span><span class="n">elem_columns</span><span class="p">)</span>
+    <span class="n">elem_file</span><span class="p">:</span> <span class="n">Path</span> <span class="o">=</span> <span class="n">OUTPUT_DIR</span> <span class="o">/</span> <span class="s2">"spanwise_sensitivities_elements.txt"</span>
+    <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">elem_file</span><span class="p">,</span> <span class="n">elem_data</span><span class="p">,</span> <span class="n">header</span><span class="o">=</span><span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">elem_header</span><span class="p">),</span> <span class="n">comments</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 </pre></div>
 <div class="clipboard-copy-txt" id="cell-15">y_span = DATA.coords[:, 1]
 y_span_elem = 0.5 * (DATA.coords[:-1, 1] + DATA.coords[1:, 1])
@@ -4496,15 +4505,17 @@ if WRITE_TXT_OUTPUT:
 
     node_header = ["y_b", "dUf_dmass", *(f"dUf_d{field}" for field in CG_FIELDS),
                    *(f"dUf_d{field}" for field in INERTIA_FIELDS)]
-    node_data = np.column_stack(
-        (np.asarray(y_span) / B_SEMISPAN, np.asarray(dVf_dmass), np.asarray(dVf_dcg), np.asarray(dVf_dinertia_plot)))
-    np.savetxt(OUTPUT_DIR / "spanwise_sensitivities_nodes.txt", node_data, header=" ".join(node_header), comments="")
+    node_data: np.ndarray = np.column_stack(
+        (np.asarray(y_span / B_SEMISPAN), np.asarray(dVf_dmass), np.asarray(dVf_dcg), np.asarray(dVf_dinertia_plot)))
+    node_file: Path = OUTPUT_DIR / "spanwise_sensitivities_nodes.txt"
+    np.savetxt(node_file, node_data, header=" ".join(node_header), comments="")
 
     elem_header = ["y_b", *(f"dUf_d{field}" for field in STIFFNESS_FIELDS)]
-    elem_data = np.column_stack(
-        [np.asarray(y_span_elem) / B_SEMISPAN] + [np.asarray(SENSITIVITIES[field]) for field in STIFFNESS_FIELDS]
-    )
-    np.savetxt(OUTPUT_DIR / "spanwise_sensitivities_elements.txt", elem_data, header=" ".join(elem_header), comments="")</div>
+    elem_columns: list[np.ndarray] = [np.asarray(y_span_elem / B_SEMISPAN)]
+    elem_columns += [np.asarray(SENSITIVITIES[field]) for field in STIFFNESS_FIELDS]
+    elem_data: np.ndarray = np.column_stack(elem_columns)
+    elem_file: Path = OUTPUT_DIR / "spanwise_sensitivities_elements.txt"
+    np.savetxt(elem_file, elem_data, header=" ".join(elem_header), comments="")</div>
 </div>
 </div>
 </div>

@@ -2830,6 +2830,7 @@ out_dir = Path("./flying_spaghetti_optimise/")</div>
     <span class="n">grads</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">struct_</span><span class="o">.</span><span class="n">dynamic_adjoint</span><span class="p">(</span>
         <span class="n">structure</span><span class="o">=</span><span class="n">primal_sol</span><span class="p">,</span>
         <span class="n">objective</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span>
+        <span class="n">dt</span><span class="o">=</span><span class="n">dt</span><span class="p">,</span>
         <span class="n">p_q0_p_x</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="c1"># approx_grads reduces some of the cost of the gradients by removing the sensitivities of the mass and gyroscopic terms to the beam deformation</span>
         <span class="n">approx_grads</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
@@ -2918,6 +2919,7 @@ def make_sol(m_bar: np.ndarray) -&gt; tuple[float, Array]:
     grads, _ = struct_.dynamic_adjoint(
         structure=primal_sol,
         objective=cost,
+        dt=dt,
         p_q0_p_x=None,
         # approx_grads reduces some of the cost of the gradients by removing the sensitivities of the mass and gyroscopic terms to the beam deformation
         approx_grads=True,

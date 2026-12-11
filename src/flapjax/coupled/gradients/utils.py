@@ -4,7 +4,6 @@ from collections.abc import Sequence
 
 from jax import Array
 
-
 # helper functions for the trim routine to create groups of control surfaces or thrust nodes who should share a common
 # value
 

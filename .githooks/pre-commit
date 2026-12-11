@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# auto-fix lint errors in src/ before committing
+set -uo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- 'src/**/*.py')
+[ -n "$staged" ] || exit 0
+
+if command -v uv >/dev/null 2>&1; then
+    ruff=(uv run ruff)
+elif command -v ruff >/dev/null 2>&1; then
+    ruff=(ruff)
+else
+    echo "pre-commit: neither uv nor ruff found, skipping lint" >&2
+    exit 0
+fi
+
+# files already carrying unstaged edits: re-staging these would sweep in work the
+# commit wasn't meant to include, so they get reported rather than added
+dirty_before=$(git diff --name-only)
+
+stamp=$(mktemp)
+"${ruff[@]}" check src --fix
+status=$?
+
+# ruff only writes the files it fixes, so mtime tells us which ones moved
+fixed=$(find src -name '*.py' -newer "$stamp")
+rm -f "$stamp"
+
+unsafe=""
+for file in $fixed; do
+    if grep -qxF "$file" <<<"$dirty_before"; then
+        unsafe+="  $file"$'\n'
+    elif grep -qxF "$file" <<<"$staged"; then
+        git add -- "$file"
+        echo "pre-commit: fixed and re-staged $file"
+    else
+        echo "pre-commit: fixed $file (not staged, left in working tree)"
+    fi
+done
+
+if [ -n "$unsafe" ]; then
+    echo "pre-commit: ruff fixed files that also hold unstaged edits; stage them yourself:" >&2
+    printf '%s' "$unsafe" >&2
+    exit 1
+fi
+
+exit $status
